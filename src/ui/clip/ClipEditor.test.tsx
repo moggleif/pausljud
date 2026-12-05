@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/preact';
+import { useState } from 'preact/hooks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../../i18n/sv';
 import type { Clip, Track } from '../../model/types';
 import { renderWithI18n } from '../../test/renderWithI18n';
-import { ClipEditor } from './ClipEditor';
+import { ClipEditor, type ClipPreview } from './ClipEditor';
 
 const TRACK: Track = {
   uri: 'spotify:track:4cOdK2wGLETKBW3PvgPWqT',
@@ -14,15 +15,36 @@ const TRACK: Track = {
   image: '',
 };
 
+function Harness({
+  initial,
+  onChange,
+  preview,
+}: {
+  initial: Clip;
+  onChange: (clip: Clip) => void;
+  preview: ClipPreview;
+}) {
+  const [clip, setClip] = useState(initial);
+  return (
+    <ClipEditor
+      clip={clip}
+      track={TRACK}
+      preview={preview}
+      onChange={(next) => {
+        onChange(next);
+        setClip(next);
+      }}
+    />
+  );
+}
+
 function show(initial: Clip = { trackUri: TRACK.uri, startMs: 30_000, endMs: 60_000 }) {
   let clip = initial;
   const onChange = vi.fn((next: Clip) => {
     clip = next;
-    view.rerender(ui());
   });
   const preview = { play: vi.fn(), position: vi.fn(async () => 42_300) };
-  const ui = () => <ClipEditor clip={clip} track={TRACK} onChange={onChange} preview={preview} />;
-  const view = renderWithI18n(ui());
+  renderWithI18n(<Harness initial={initial} onChange={onChange} preview={preview} />);
   return { onChange, preview, current: () => clip };
 }
 
