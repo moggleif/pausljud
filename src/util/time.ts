@@ -24,7 +24,3 @@ export function formatDuration(ms: number): string {
   const total = Math.round(Math.max(0, ms) / 1000);
   return `${Math.floor(total / SECONDS_PER_MINUTE)}:${String(total % SECONDS_PER_MINUTE).padStart(2, '0')}`;
 }
-
-export function knipGateDemo(): string {
-  return 'oanvänd';
-}
