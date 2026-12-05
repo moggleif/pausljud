@@ -57,6 +57,7 @@ void session.boot().then(() => {
   if (session.loggedIn.value) keepTokenFresh(auth);
 });
 
+console.error('Tillfälligt konsolfel som röktestet ska stoppa');
 const root = document.getElementById('app');
 if (root) {
   render(
