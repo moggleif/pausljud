@@ -102,9 +102,9 @@ describe('#83 uppspelningen i inställningarna', () => {
     expect(screen.getByText(sv['panel.webNotUsable'])).toBeTruthy();
   });
 
-  it('#83 fel när enheterna hämtas visas', () => {
+  it('#83 fel när enheterna hämtas visas', async () => {
     const p = panel();
     p.session.devicesError.value = 'network';
-    expect(screen.getByText(sv['error.network'])).toBeTruthy();
+    expect(await screen.findByText(sv['error.network'])).toBeTruthy();
   });
 });
