@@ -2,16 +2,21 @@ import { describe, expect, it, vi } from 'vitest';
 import { checkBrowser, detectBrowser, WIDEVINE, type BrowserEnv } from './check';
 
 const UA = {
-  chrome: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
-  chromium: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chromium/143.0.0.0 Chrome/143.0.0.0 Safari/537.36',
-  vivaldi: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Vivaldi/7.8',
+  chrome:
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+  chromium:
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chromium/143.0.0.0 Chrome/143.0.0.0 Safari/537.36',
+  vivaldi:
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Vivaldi/7.8',
   firefox: 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0',
   edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0',
-  iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1',
+  iphone:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1',
 };
 
 const drmOk = () => vi.fn().mockResolvedValue({});
-const drmMissing = () => vi.fn().mockRejectedValue(new DOMException('Unsupported keySystem', 'NotSupportedError'));
+const drmMissing = () =>
+  vi.fn().mockRejectedValue(new DOMException('Unsupported keySystem', 'NotSupportedError'));
 
 const env = (over: Partial<BrowserEnv>): BrowserEnv => ({
   userAgent: UA.chrome,
@@ -47,14 +52,25 @@ describe('#40 webbläsarkontroll', () => {
     ['vivaldi', UA.vivaldi, ['Chromium'], 'browser.advice.vivaldi'],
     ['chromium', UA.chromium, ['Chromium'], 'browser.advice.chromium'],
     ['edge', UA.edge, ['Microsoft Edge', 'Chromium'], 'browser.advice.chrome'],
-  ] as const)('#40 %s känns igen och får rätt råd när DRM saknas', async (browser, userAgent, brands, advice) => {
-    const report = await checkBrowser(env({ userAgent, brands: brands ? [...brands] : undefined, requestMediaKeySystemAccess: drmMissing() }));
-    expect(report.browser).toBe(browser);
-    expect(report.advice[0]).toBe(advice);
-  });
+  ] as const)(
+    '#40 %s känns igen och får rätt råd när DRM saknas',
+    async (browser, userAgent, brands, advice) => {
+      const report = await checkBrowser(
+        env({
+          userAgent,
+          brands: brands ? [...brands] : undefined,
+          requestMediaKeySystemAccess: drmMissing(),
+        }),
+      );
+      expect(report.browser).toBe(browser);
+      expect(report.advice[0]).toBe(advice);
+    },
+  );
 
   it('#40 Chromium utan märkning i user agent känns igen via brands', () => {
-    expect(detectBrowser(env({ userAgent: UA.chrome, brands: ['Chromium', 'Not_A Brand'] }))).toBe('chromium');
+    expect(detectBrowser(env({ userAgent: UA.chrome, brands: ['Chromium', 'Not_A Brand'] }))).toBe(
+      'chromium',
+    );
   });
 
   it('#40 osäker kontext ger varning', async () => {

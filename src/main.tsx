@@ -50,7 +50,9 @@ const session = createSession({
 });
 
 const report = signal<BrowserReport | null>(null);
-void checkBrowser(browserEnvFromWindow()).then((result) => { report.value = result; });
+void checkBrowser(browserEnvFromWindow()).then((result) => {
+  report.value = result;
+});
 void session.boot().then(() => {
   if (session.loggedIn.value) keepTokenFresh(auth);
 });
@@ -68,7 +70,9 @@ if (root) {
         redirectUri={redirectUriFor(window.location.href)}
         copyText={(text) => navigator.clipboard.writeText(text)}
         loadTrack={(id) => getTrack(api, id)}
-        onStop={() => { void clip.stop(session.target.value); }}
+        onStop={() => {
+          void clip.stop(session.target.value);
+        }}
       />
     </I18nContext.Provider>,
     root,

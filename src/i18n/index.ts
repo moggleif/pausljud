@@ -21,14 +21,21 @@ export interface I18n {
 const isLang = (value: string | null): value is Lang => value === 'sv' || value === 'en';
 
 /** `root` är `document.documentElement` i appen, så att `<html lang>` följer valt språk. */
-export function createI18n({ store, root }: { store: KeyValueStore; root: { lang: string } }): I18n {
+export function createI18n({
+  store,
+  root,
+}: {
+  store: KeyValueStore;
+  root: { lang: string };
+}): I18n {
   const saved = store.get(LANG_STORAGE_KEY);
   const lang = signal<Lang>(isLang(saved) ? saved : DEFAULT_LANG);
   root.lang = lang.value;
 
   const t = (key: MessageKey, params: Params = {}) =>
     DICTIONARIES[lang.value][key].replace(PLACEHOLDER, (match, name: string) =>
-      name in params ? String(params[name]) : match);
+      name in params ? String(params[name]) : match,
+    );
 
   const setLang = (next: Lang) => {
     lang.value = next;

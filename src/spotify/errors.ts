@@ -22,7 +22,11 @@ export type SpotifyErrorCode =
   | 'unknown';
 
 export class SpotifyError extends Error {
-  constructor(readonly code: SpotifyErrorCode, readonly status = 0, detail = '') {
+  constructor(
+    readonly code: SpotifyErrorCode,
+    readonly status = 0,
+    detail = '',
+  ) {
     super(detail ? `${code}: ${detail}` : code);
     this.name = 'SpotifyError';
   }

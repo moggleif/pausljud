@@ -26,9 +26,14 @@ const HARMLESS_PAUSE_ERRORS = new Set(['forbidden', 'noDevice']);
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const playPath = (deviceId: string) => `/me/player/play?device_id=${encodeURIComponent(deviceId)}`;
-const pausePath = (deviceId: string) => `/me/player/pause?device_id=${encodeURIComponent(deviceId)}`;
+const pausePath = (deviceId: string) =>
+  `/me/player/pause?device_id=${encodeURIComponent(deviceId)}`;
 
-interface PendingStart { id: number; uri: string; positionMs: number }
+interface PendingStart {
+  id: number;
+  uri: string;
+  positionMs: number;
+}
 
 function isPlaying(state: SdkPlaybackState | null, pending: PendingStart): boolean {
   const track = state?.track_window.current_track;

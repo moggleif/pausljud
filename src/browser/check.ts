@@ -3,14 +3,19 @@ import type { MessageKey } from '../i18n';
 /** Spotify Web Playback SDK kräver DRM-systemet Widevine. */
 export const WIDEVINE = 'com.widevine.alpha';
 
-const DRM_CONFIG: MediaKeySystemConfiguration[] = [{
-  initDataTypes: ['cenc'],
-  audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"', robustness: 'SW_SECURE_CRYPTO' }],
-}];
+const DRM_CONFIG: MediaKeySystemConfiguration[] = [
+  {
+    initDataTypes: ['cenc'],
+    audioCapabilities: [
+      { contentType: 'audio/mp4; codecs="mp4a.40.2"', robustness: 'SW_SECURE_CRYPTO' },
+    ],
+  },
+];
 
 const MOBILE_USER_AGENT = /Android|iPhone|iPad|iPod|Mobile/;
 
-export type BrowserFamily = 'firefox' | 'chrome' | 'edge' | 'vivaldi' | 'chromium' | 'safari' | 'other';
+export type BrowserFamily =
+  'firefox' | 'chrome' | 'edge' | 'vivaldi' | 'chromium' | 'safari' | 'other';
 export type DrmStatus = 'supported' | 'missing' | 'unknown';
 
 /** Det som kontrollen behöver veta om webbläsaren. Fylls från `window` i appen och för hand i tester. */
@@ -19,7 +24,10 @@ export interface BrowserEnv {
   brands?: string[];
   mobile?: boolean;
   isSecureContext: boolean;
-  requestMediaKeySystemAccess?: (keySystem: string, configs: MediaKeySystemConfiguration[]) => Promise<unknown>;
+  requestMediaKeySystemAccess?: (
+    keySystem: string,
+    configs: MediaKeySystemConfiguration[],
+  ) => Promise<unknown>;
 }
 
 export interface BrowserReport {
@@ -71,7 +79,8 @@ function adviceFor(report: Omit<BrowserReport, 'advice'>): MessageKey[] {
   if (report.mobile) advice.push('browser.advice.mobile');
   if (!report.secure) advice.push('browser.advice.insecure');
   if (report.mobile) return advice;
-  if (report.drm === 'missing') advice.push(DRM_ADVICE[report.browser], 'browser.advice.useConnect');
+  if (report.drm === 'missing')
+    advice.push(DRM_ADVICE[report.browser], 'browser.advice.useConnect');
   if (report.drm === 'unknown') advice.push('browser.advice.unknown');
   return advice;
 }
@@ -86,7 +95,10 @@ export async function checkBrowser(env: BrowserEnv): Promise<BrowserReport> {
   return { ...report, advice: adviceFor(report) };
 }
 
-interface UserAgentData { brands?: { brand: string }[]; mobile?: boolean }
+interface UserAgentData {
+  brands?: { brand: string }[];
+  mobile?: boolean;
+}
 
 /** Läser webbläsarens egna uppgifter. */
 export function browserEnvFromWindow(win: Window = window): BrowserEnv {

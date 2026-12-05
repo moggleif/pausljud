@@ -8,10 +8,21 @@ import { I18nContext } from './i18nContext';
 import { TrackCard } from './TrackCard';
 
 const ID = '4cOdK2wGLETKBW3PvgPWqT';
-const track = { id: ID, uri: `spotify:track:${ID}`, name: 'Låt', artists: 'Artist', durationMs: 200_000, image: '' };
+const track = {
+  id: ID,
+  uri: `spotify:track:${ID}`,
+  name: 'Låt',
+  artists: 'Artist',
+  durationMs: 200_000,
+  image: '',
+};
 
 const show = (t = track) =>
-  render(<I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}><TrackCard track={t} /></I18nContext.Provider>);
+  render(
+    <I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>
+      <TrackCard track={t} />
+    </I18nContext.Provider>,
+  );
 
 afterEach(cleanup);
 

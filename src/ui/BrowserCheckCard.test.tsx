@@ -9,9 +9,19 @@ import { BrowserCheckCard } from './BrowserCheckCard';
 import { I18nContext } from './i18nContext';
 
 const show = (report: BrowserReport | null) =>
-  render(<I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}><BrowserCheckCard report={report} /></I18nContext.Provider>);
+  render(
+    <I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>
+      <BrowserCheckCard report={report} />
+    </I18nContext.Provider>,
+  );
 
-const base: BrowserReport = { browser: 'chrome', drm: 'supported', secure: true, mobile: false, advice: [] };
+const base: BrowserReport = {
+  browser: 'chrome',
+  drm: 'supported',
+  secure: true,
+  mobile: false,
+  advice: [],
+};
 
 afterEach(cleanup);
 
@@ -27,7 +37,12 @@ describe('#40 webbläsarkontrollen på sidan', () => {
   });
 
   it('#40 visar att DRM saknas och alla råd', () => {
-    show({ ...base, browser: 'chromium', drm: 'missing', advice: ['browser.advice.chromium', 'browser.advice.useConnect'] });
+    show({
+      ...base,
+      browser: 'chromium',
+      drm: 'missing',
+      advice: ['browser.advice.chromium', 'browser.advice.useConnect'],
+    });
     expect(screen.getByText(sv['browser.drm.missing'])).toBeTruthy();
     expect(screen.getByText(sv['browser.advice.chromium'])).toBeTruthy();
     expect(screen.getByText(sv['browser.advice.useConnect'])).toBeTruthy();

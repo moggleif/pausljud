@@ -55,13 +55,22 @@ function useTrack(link: string, loadTrack: Props['loadTrack']) {
 
   useEffect(() => {
     setError(null);
-    if (!id) { setTrack(null); return; }
+    if (!id) {
+      setTrack(null);
+      return;
+    }
     let current = true;
     loadTrack(id).then(
-      (loaded) => { if (current) setTrack(loaded); },
-      (e) => { if (current) setError(errorCodeOf(e)); },
+      (loaded) => {
+        if (current) setTrack(loaded);
+      },
+      (e) => {
+        if (current) setError(errorCodeOf(e));
+      },
     );
-    return () => { current = false; };
+    return () => {
+      current = false;
+    };
   }, [id, loadTrack]);
 
   return { track: track?.id === id ? track : null, error };
@@ -85,25 +94,43 @@ function DeviceSelect({ session, web }: Pick<Props, 'session' | 'web'>) {
   const suffix = WEB_SUFFIX[web.status.value];
 
   const select = (value: string) =>
-    session.selectTarget(value === WEB_OPTION ? { kind: 'web' } : { kind: 'connect', deviceId: value });
+    session.selectTarget(
+      value === WEB_OPTION ? { kind: 'web' } : { kind: 'connect', deviceId: value },
+    );
 
   return (
     <div class="field">
       <label for="device">{t('panel.device')}</label>
       <div class="row">
-        <select id="device" value={target.kind === 'web' ? WEB_OPTION : target.deviceId}
-          onChange={(e) => select((e.target as HTMLSelectElement).value)}>
-          <option value={WEB_OPTION}>{t('panel.device.web')}{suffix ? ` (${t(suffix)})` : ''}</option>
+        <select
+          id="device"
+          value={target.kind === 'web' ? WEB_OPTION : target.deviceId}
+          onChange={(e) => select((e.target as HTMLSelectElement).value)}
+        >
+          <option value={WEB_OPTION}>
+            {t('panel.device.web')}
+            {suffix ? ` (${t(suffix)})` : ''}
+          </option>
           {devices.map((d) => (
             <option key={d.id} value={d.id} disabled={d.restricted}>
               {d.name} ({d.type}){d.restricted ? ` – ${t('panel.device.restricted')}` : ''}
             </option>
           ))}
           {target.kind === 'connect' && missing && (
-            <option value={target.deviceId}>{target.deviceId.slice(0, 8)}… ({t('panel.device.missing')})</option>
+            <option value={target.deviceId}>
+              {target.deviceId.slice(0, 8)}… ({t('panel.device.missing')})
+            </option>
           )}
         </select>
-        <button type="button" class="secondary" onClick={() => { void session.refreshDevices(); }}>{t('panel.device.refresh')}</button>
+        <button
+          type="button"
+          class="secondary"
+          onClick={() => {
+            void session.refreshDevices();
+          }}
+        >
+          {t('panel.device.refresh')}
+        </button>
       </div>
       <p class="hint">{t('panel.device.hint')}</p>
     </div>
@@ -117,14 +144,19 @@ function PlaybackStatus({ state }: { state: ClipState }) {
   let text = t('panel.status.idle');
   if (state.phase === 'starting') text = t('panel.status.starting');
   if (state.phase === 'playing') {
-    text = state.endsAt === null
-      ? t('panel.status.playingOpen')
-      : t('panel.status.playing', { left: Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000)) });
+    text =
+      state.endsAt === null
+        ? t('panel.status.playingOpen')
+        : t('panel.status.playing', {
+            left: Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000)),
+          });
   }
   return (
     <div class="playback-status" role="status">
       <p>{text}</p>
-      {state.latencyMs !== null && <p class="hint">{t('panel.latency', { ms: state.latencyMs })}</p>}
+      {state.latencyMs !== null && (
+        <p class="hint">{t('panel.latency', { ms: state.latencyMs })}</p>
+      )}
     </div>
   );
 }
@@ -139,19 +171,30 @@ export function PlaybackTestCard({ session, web, clip, loadTrack }: Props) {
 
   const state = clip.state.value;
   const webUnusable = session.target.value.kind === 'web' && web.status.value === 'error';
-  const errors = [state.error, trackError, session.devicesError.value].filter((e): e is SpotifyErrorCode => e !== null);
+  const errors = [state.error, trackError, session.devicesError.value].filter(
+    (e): e is SpotifyErrorCode => e !== null,
+  );
 
   const play = (event: Event) => {
     event.preventDefault();
     const parsed = parseClipForm({ link, start, length });
-    if (!parsed.ok) { setFormError(parsed.error); return; }
+    if (!parsed.ok) {
+      setFormError(parsed.error);
+      return;
+    }
     setFormError(null);
     // Måste anropas direkt i klicket: webbläsare kräver ett klick innan ljud får spelas.
     void web.activate();
-    void clip.run({ uri: `spotify:track:${parsed.trackId}`, startMs: parsed.startMs, lengthMs: parsed.lengthMs, target: session.target.value });
+    void clip.run({
+      uri: `spotify:track:${parsed.trackId}`,
+      startMs: parsed.startMs,
+      lengthMs: parsed.lengthMs,
+      target: session.target.value,
+    });
   };
 
-  const input = (setter: (v: string) => void) => (e: Event) => setter((e.target as HTMLInputElement).value);
+  const input = (setter: (v: string) => void) => (e: Event) =>
+    setter((e.target as HTMLInputElement).value);
 
   return (
     <section class="card">
@@ -160,13 +203,20 @@ export function PlaybackTestCard({ session, web, clip, loadTrack }: Props) {
       <DeviceSelect session={session} web={web} />
       {webUnusable && (
         <p class="message warn" role="alert">
-          {t('panel.webNotUsable')}{web.error.value ? ` ${t(ERROR_MESSAGES[web.error.value])}` : ''}
+          {t('panel.webNotUsable')}
+          {web.error.value ? ` ${t(ERROR_MESSAGES[web.error.value])}` : ''}
         </p>
       )}
       <form class="clip-form" onSubmit={play}>
         <div class="field">
           <label for="clip-link">{t('panel.link')}</label>
-          <input id="clip-link" value={link} onInput={input(setLink)} placeholder="https://open.spotify.com/track/…" autocomplete="off" />
+          <input
+            id="clip-link"
+            value={link}
+            onInput={input(setLink)}
+            placeholder="https://open.spotify.com/track/…"
+            autocomplete="off"
+          />
         </div>
         {track && <TrackCard track={track} />}
         <div class="row">
@@ -179,10 +229,20 @@ export function PlaybackTestCard({ session, web, clip, loadTrack }: Props) {
             <input id="clip-length" value={length} onInput={input(setLength)} inputMode="decimal" />
           </div>
         </div>
-        {formError && <p class="message warn" role="alert">{t(formError)}</p>}
-        <button type="submit" class="primary play">{t('panel.play')}</button>
+        {formError && (
+          <p class="message warn" role="alert">
+            {t(formError)}
+          </p>
+        )}
+        <button type="submit" class="primary play">
+          {t('panel.play')}
+        </button>
       </form>
-      {errors.map((code) => <p key={code} class="message error" role="alert">{t(ERROR_MESSAGES[code])}</p>)}
+      {errors.map((code) => (
+        <p key={code} class="message error" role="alert">
+          {t(ERROR_MESSAGES[code])}
+        </p>
+      ))}
       <PlaybackStatus state={state} />
     </section>
   );

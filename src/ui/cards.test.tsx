@@ -18,10 +18,21 @@ const ID = '4cOdK2wGLETKBW3PvgPWqT';
 const LINK = `https://open.spotify.com/track/${ID}`;
 const REDIRECT = 'https://moggleif.github.io/pausljud/';
 const CLIENT_ID = '0123456789abcdef0123456789abcdef';
-const IDLE: ClipState = { phase: 'idle', startedAt: null, endsAt: null, latencyMs: null, error: null, target: null };
+const IDLE: ClipState = {
+  phase: 'idle',
+  startedAt: null,
+  endsAt: null,
+  latencyMs: null,
+  error: null,
+  target: null,
+};
 
 const wrap = (ui: preact.ComponentChild) =>
-  render(<I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>{ui}</I18nContext.Provider>);
+  render(
+    <I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>
+      {ui}
+    </I18nContext.Provider>,
+  );
 
 afterEach(cleanup);
 
@@ -40,14 +51,23 @@ describe('#8 Spotify-kortet', () => {
     const session = spotifySession(false);
     wrap(<SpotifyCard session={session} clientId="" redirectUri={REDIRECT} copyText={vi.fn()} />);
     expect(screen.getByText(REDIRECT)).toBeTruthy();
-    fireEvent.input(screen.getByLabelText(sv['spotify.clientId.label']), { target: { value: CLIENT_ID } });
+    fireEvent.input(screen.getByLabelText(sv['spotify.clientId.label']), {
+      target: { value: CLIENT_ID },
+    });
     fireEvent.click(screen.getByRole('button', { name: sv['spotify.connect'] }));
     expect(session.connect).toHaveBeenCalledWith(CLIENT_ID);
   });
 
   it('#8 inloggad visas namnet och kan koppla från', () => {
     const session = spotifySession(true, 'Anna');
-    wrap(<SpotifyCard session={session} clientId={CLIENT_ID} redirectUri={REDIRECT} copyText={vi.fn()} />);
+    wrap(
+      <SpotifyCard
+        session={session}
+        clientId={CLIENT_ID}
+        redirectUri={REDIRECT}
+        copyText={vi.fn()}
+      />,
+    );
     expect(screen.getByText(sv['spotify.loggedInAs'].replace('{name}', 'Anna'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: sv['spotify.disconnect'] }));
     expect(session.disconnect).toHaveBeenCalled();
@@ -61,7 +81,9 @@ describe('#8 Spotify-kortet', () => {
   });
 });
 
-function panel(over: { status?: WebPlayerStatus; target?: PlaybackTarget; devices?: Device[] } = {}) {
+function panel(
+  over: { status?: WebPlayerStatus; target?: PlaybackTarget; devices?: Device[] } = {},
+) {
   const session = {
     target: signal<PlaybackTarget>(over.target ?? { kind: 'web' }),
     devices: signal<Device[]>(over.devices ?? []),
@@ -69,9 +91,20 @@ function panel(over: { status?: WebPlayerStatus; target?: PlaybackTarget; device
     refreshDevices: vi.fn(async () => {}),
     selectTarget: vi.fn(),
   };
-  const web = { status: signal<WebPlayerStatus>(over.status ?? 'ready'), error: signal<SpotifyErrorCode | null>(null), activate: vi.fn(async () => {}) };
+  const web = {
+    status: signal<WebPlayerStatus>(over.status ?? 'ready'),
+    error: signal<SpotifyErrorCode | null>(null),
+    activate: vi.fn(async () => {}),
+  };
   const clip = { state: signal<ClipState>(IDLE), run: vi.fn(async () => {}) };
-  const loadTrack = vi.fn(async () => ({ id: ID, uri: `spotify:track:${ID}`, name: 'Låt', artists: 'A', durationMs: 200_000, image: '' }));
+  const loadTrack = vi.fn(async () => ({
+    id: ID,
+    uri: `spotify:track:${ID}`,
+    name: 'Låt',
+    artists: 'A',
+    durationMs: 200_000,
+    image: '',
+  }));
   wrap(<PlaybackTestCard session={session} web={web} clip={clip} loadTrack={loadTrack} />);
   const fill = (link: string, start = '', length = '') => {
     fireEvent.input(screen.getByLabelText(sv['panel.link']), { target: { value: link } });
@@ -96,9 +129,14 @@ describe('#10 testpanelen', () => {
     p.fill(LINK, '1:05', '10');
     p.play();
     expect(p.web.activate).toHaveBeenCalled();
-    await waitFor(() => expect(p.clip.run).toHaveBeenCalledWith({
-      uri: `spotify:track:${ID}`, startMs: 65_000, lengthMs: 10_000, target: { kind: 'web' },
-    }));
+    await waitFor(() =>
+      expect(p.clip.run).toHaveBeenCalledWith({
+        uri: `spotify:track:${ID}`,
+        startMs: 65_000,
+        lengthMs: 10_000,
+        target: { kind: 'web' },
+      }),
+    );
   });
 
   it('#10 låten visas med attribution när länken är giltig', async () => {
@@ -115,7 +153,9 @@ describe('#10 testpanelen', () => {
   });
 
   it('#11 val av enhet skickas vidare', () => {
-    const p = panel({ devices: [{ id: 'D1', name: 'Dator', type: 'Computer', active: false, restricted: false }] });
+    const p = panel({
+      devices: [{ id: 'D1', name: 'Dator', type: 'Computer', active: false, restricted: false }],
+    });
     fireEvent.change(screen.getByLabelText(sv['panel.device']), { target: { value: 'D1' } });
     expect(p.session.selectTarget).toHaveBeenCalledWith({ kind: 'connect', deviceId: 'D1' });
   });

@@ -3,7 +3,8 @@ import { useI18n } from './i18nContext';
 
 const TYPING_TARGETS = 'input, textarea, select, [contenteditable="true"]';
 
-const isTyping = (target: EventTarget | null) => target instanceof Element && target.closest(TYPING_TARGETS) !== null;
+const isTyping = (target: EventTarget | null) =>
+  target instanceof Element && target.closest(TYPING_TARGETS) !== null;
 
 /** Esc stoppar alltid. Mellanslag stoppar utom när man skriver i ett fält. */
 function useStopShortcuts(onStop: () => void) {
@@ -38,7 +39,10 @@ export function StopBar({ onStop, playing }: { onStop: () => void; playing: bool
       <button
         type="button"
         class={playing ? 'stop playing' : 'stop'}
-        onClick={(event) => { (event.currentTarget as HTMLButtonElement).blur(); onStop(); }}
+        onClick={(event) => {
+          (event.currentTarget as HTMLButtonElement).blur();
+          onStop();
+        }}
       >
         <span class="stop-label">{t('stop.label')}</span>
         <kbd>{t('stop.keys')}</kbd>

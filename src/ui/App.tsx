@@ -2,7 +2,12 @@ import type { Signal } from '@preact/signals';
 import type { BrowserReport } from '../browser/check';
 import { BrowserCheckCard } from './BrowserCheckCard';
 import { useI18n } from './i18nContext';
-import { PlaybackTestCard, type PanelClip, type PanelSession, type PanelWeb } from './PlaybackTestCard';
+import {
+  PlaybackTestCard,
+  type PanelClip,
+  type PanelSession,
+  type PanelWeb,
+} from './PlaybackTestCard';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { StopBar } from './StopBar';
 import type { Track } from '../spotify/tracks';
@@ -21,7 +26,17 @@ export interface AppProps {
   onStop: () => void;
 }
 
-export function App({ report, session, web, clip, clientId, redirectUri, copyText, loadTrack, onStop }: AppProps) {
+export function App({
+  report,
+  session,
+  web,
+  clip,
+  clientId,
+  redirectUri,
+  copyText,
+  loadTrack,
+  onStop,
+}: AppProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const otherLang = i18n.lang.value === 'sv' ? 'en' : 'sv';
@@ -34,18 +49,32 @@ export function App({ report, session, web, clip, clientId, redirectUri, copyTex
             <h1>{t('app.title')}</h1>
             <p class="tagline">{t('app.tagline')}</p>
           </div>
-          <button type="button" class="secondary lang" lang={otherLang} onClick={() => i18n.setLang(otherLang)}>
+          <button
+            type="button"
+            class="secondary lang"
+            lang={otherLang}
+            onClick={() => i18n.setLang(otherLang)}
+          >
             {t('lang.switchTo')}
           </button>
         </header>
         <p class="notice">{t('app.testNotice')}</p>
         <main>
           <BrowserCheckCard report={report.value} />
-          <SpotifyCard session={session} clientId={clientId()} redirectUri={redirectUri} copyText={copyText} />
-          {session.loggedIn.value && <PlaybackTestCard session={session} web={web} clip={clip} loadTrack={loadTrack} />}
+          <SpotifyCard
+            session={session}
+            clientId={clientId()}
+            redirectUri={redirectUri}
+            copyText={copyText}
+          />
+          {session.loggedIn.value && (
+            <PlaybackTestCard session={session} web={web} clip={clip} loadTrack={loadTrack} />
+          )}
         </main>
         <footer>
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer">{t('app.github')}</a>
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            {t('app.github')}
+          </a>
           <span> · {t('app.license')}</span>
         </footer>
       </div>

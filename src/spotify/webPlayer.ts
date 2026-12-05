@@ -15,7 +15,11 @@ const SDK_ERRORS: Record<SdkErrorEvent, SpotifyErrorCode> = {
 };
 
 /** Ett fel vid enstaka uppspelning gör inte spelaren oanvändbar, de andra gör det. */
-const FATAL_ERRORS = new Set<SdkErrorEvent>(['initialization_error', 'account_error', 'authentication_error']);
+const FATAL_ERRORS = new Set<SdkErrorEvent>([
+  'initialization_error',
+  'account_error',
+  'authentication_error',
+]);
 
 export interface WebPlayerDeps {
   loadSdk: () => Promise<SpotifySdk>;
@@ -68,7 +72,9 @@ export function createWebPlayer({ loadSdk, getToken }: WebPlayerDeps) {
     }
     player = new sdk.Player({
       name: PLAYER_NAME,
-      getOAuthToken: (callback) => { getToken().then(callback, () => {}); },
+      getOAuthToken: (callback) => {
+        getToken().then(callback, () => {});
+      },
     });
     listen(player);
     if (!(await player.connect())) fail('playback');
@@ -84,7 +90,9 @@ export function createWebPlayer({ loadSdk, getToken }: WebPlayerDeps) {
     activate: () => player?.activateElement() ?? Promise.resolve(),
     onStateChange(listener: StateListener) {
       stateListeners.add(listener);
-      return () => { stateListeners.delete(listener); };
+      return () => {
+        stateListeners.delete(listener);
+      };
     },
   };
 }

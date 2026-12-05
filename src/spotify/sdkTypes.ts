@@ -13,7 +13,8 @@ export interface SdkPlaybackState {
   track_window: { current_track: SdkTrack | null };
 }
 
-export type SdkErrorEvent = 'initialization_error' | 'authentication_error' | 'account_error' | 'playback_error';
+export type SdkErrorEvent =
+  'initialization_error' | 'authentication_error' | 'account_error' | 'playback_error';
 
 export interface SdkPlayer {
   connect(): Promise<boolean>;

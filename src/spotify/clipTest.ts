@@ -19,7 +19,14 @@ export interface ClipState {
   target: PlaybackTarget | null;
 }
 
-const IDLE: ClipState = { phase: 'idle', startedAt: null, endsAt: null, latencyMs: null, error: null, target: null };
+const IDLE: ClipState = {
+  phase: 'idle',
+  startedAt: null,
+  endsAt: null,
+  latencyMs: null,
+  error: null,
+  target: null,
+};
 
 interface Playback {
   play(request: PlayRequest): Promise<void>;
@@ -30,7 +37,13 @@ interface Playback {
  * Testpanelens tidsstyrning: spela ett klipp från en position under en viss tid.
  * Ersätts av ljudmotorn (#15) när den finns.
  */
-export function createClipTest({ playback, now = () => Date.now() }: { playback: Playback; now?: () => number }) {
+export function createClipTest({
+  playback,
+  now = () => Date.now(),
+}: {
+  playback: Playback;
+  now?: () => number;
+}) {
   const state = signal<ClipState>(IDLE);
   let run = 0;
   let endTimer: ReturnType<typeof setTimeout> | undefined;
@@ -50,7 +63,11 @@ export function createClipTest({ playback, now = () => Date.now() }: { playback:
     state.value = { ...IDLE, phase: 'starting', target: request.target };
 
     try {
-      await playback.play({ uri: request.uri, positionMs: request.startMs, target: request.target });
+      await playback.play({
+        uri: request.uri,
+        positionMs: request.startMs,
+        target: request.target,
+      });
     } catch (error) {
       if (id === run) state.value = { ...IDLE, error: errorCodeOf(error) };
       return;
@@ -59,8 +76,18 @@ export function createClipTest({ playback, now = () => Date.now() }: { playback:
 
     const startedAt = now();
     const endsAt = request.lengthMs > 0 ? startedAt + request.lengthMs : null;
-    state.value = { phase: 'playing', startedAt, endsAt, latencyMs: startedAt - requestedAt, error: null, target: request.target };
-    if (endsAt !== null) endTimer = setTimeout(() => { if (id === run) void stop(); }, request.lengthMs);
+    state.value = {
+      phase: 'playing',
+      startedAt,
+      endsAt,
+      latencyMs: startedAt - requestedAt,
+      error: null,
+      target: request.target,
+    };
+    if (endsAt !== null)
+      endTimer = setTimeout(() => {
+        if (id === run) void stop();
+      }, request.lengthMs);
   }
 
   return { state, run: start, stop };

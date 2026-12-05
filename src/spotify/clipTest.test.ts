@@ -13,8 +13,12 @@ function setup() {
   return { playback, clip: createClipTest({ playback }) };
 }
 
-beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('#10 testpanelen: spela ett klipp', () => {
   it('#10 klippet startar på vald position och stoppas efter vald längd', async () => {

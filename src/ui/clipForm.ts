@@ -26,7 +26,8 @@ export function parseClipForm({ link, start, length }: ClipFormValues): ClipForm
 
   const lengthText = length.trim().replace(',', '.');
   const lengthS = lengthText === '' ? 0 : Number(lengthText);
-  if (!Number.isFinite(lengthS) || lengthS < 0 || lengthS > MAX_LENGTH_S) return fail('panel.error.length');
+  if (!Number.isFinite(lengthS) || lengthS < 0 || lengthS > MAX_LENGTH_S)
+    return fail('panel.error.length');
 
   return { ok: true, trackId, startMs, lengthMs: Math.round(lengthS * 1000) };
 }

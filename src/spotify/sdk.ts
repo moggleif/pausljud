@@ -10,23 +10,30 @@ export interface SdkWindow {
 }
 
 /** Laddar SDK:n en gång. Misslyckas laddningen kan den försökas igen. */
-export function createSdkLoader({ doc, win }: { doc: Document; win: SdkWindow }): () => Promise<SpotifySdk> {
+export function createSdkLoader({
+  doc,
+  win,
+}: {
+  doc: Document;
+  win: SdkWindow;
+}): () => Promise<SpotifySdk> {
   let loading: Promise<SpotifySdk> | null = null;
 
-  const inject = () => new Promise<SpotifySdk>((resolve, reject) => {
-    win.onSpotifyWebPlaybackSDKReady = () => {
-      if (win.Spotify) resolve(win.Spotify);
-      else reject(new SpotifyError('sdkLoad'));
-    };
-    const script = doc.createElement('script');
-    script.src = SDK_URL;
-    script.async = true;
-    script.addEventListener('error', () => {
-      loading = null;
-      reject(new SpotifyError('sdkLoad'));
+  const inject = () =>
+    new Promise<SpotifySdk>((resolve, reject) => {
+      win.onSpotifyWebPlaybackSDKReady = () => {
+        if (win.Spotify) resolve(win.Spotify);
+        else reject(new SpotifyError('sdkLoad'));
+      };
+      const script = doc.createElement('script');
+      script.src = SDK_URL;
+      script.async = true;
+      script.addEventListener('error', () => {
+        loading = null;
+        reject(new SpotifyError('sdkLoad'));
+      });
+      doc.head.appendChild(script);
     });
-    doc.head.appendChild(script);
-  });
 
   return () => {
     if (win.Spotify) return Promise.resolve(win.Spotify);

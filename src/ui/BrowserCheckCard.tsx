@@ -20,12 +20,16 @@ export function BrowserCheckCard({ report }: { report: BrowserReport | null }) {
       ) : (
         <>
           <p class={`status ${report.drm}`}>
-            <span class="icon" aria-hidden="true">{DRM_ICON[report.drm]}</span>
+            <span class="icon" aria-hidden="true">
+              {DRM_ICON[report.drm]}
+            </span>
             <span>{t(DRM_TEXT[report.drm])}</span>
           </p>
           {report.advice.length > 0 && (
             <ul class="advice">
-              {report.advice.map((key) => <li key={key}>{t(key)}</li>)}
+              {report.advice.map((key) => (
+                <li key={key}>{t(key)}</li>
+              ))}
             </ul>
           )}
         </>

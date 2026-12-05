@@ -56,7 +56,12 @@ describe('#10 webbläsarspelaren', () => {
   });
 
   it('#10 misslyckad laddning av SDK:n ger fel', async () => {
-    const web = createWebPlayer({ loadSdk: async () => { throw new SpotifyError('sdkLoad'); }, getToken: async () => 'T' });
+    const web = createWebPlayer({
+      loadSdk: async () => {
+        throw new SpotifyError('sdkLoad');
+      },
+      getToken: async () => 'T',
+    });
     await web.connect();
     expect(web.status.value).toBe('error');
     expect(web.error.value).toBe('sdkLoad');

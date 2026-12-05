@@ -11,7 +11,9 @@ describe('#39 testmiljö', () => {
   it('#39 fakeFetch svarar med registrerat svar och minns anropet', async () => {
     const net = fakeFetch();
     net.on('GET', 'https://api.spotify.com/v1/me', { json: { id: 'anna' } });
-    const res = await net.fetch('https://api.spotify.com/v1/me', { headers: { Authorization: 'Bearer x' } });
+    const res = await net.fetch('https://api.spotify.com/v1/me', {
+      headers: { Authorization: 'Bearer x' },
+    });
     expect(await res.json()).toEqual({ id: 'anna' });
     expect(net.calls[0]).toMatchObject({ method: 'GET', headers: { authorization: 'Bearer x' } });
   });
@@ -30,7 +32,9 @@ describe('#39 testmiljö', () => {
     const { sdk, players } = fakeSdk();
     const player = new sdk.Player({ name: 'Test', getOAuthToken: (cb) => cb('t') });
     let deviceId = '';
-    player.addListener('ready', ({ device_id }) => { deviceId = device_id; });
+    player.addListener('ready', ({ device_id }) => {
+      deviceId = device_id;
+    });
     players[0]!.emit('ready', { device_id: 'abc' });
     expect(deviceId).toBe('abc');
   });

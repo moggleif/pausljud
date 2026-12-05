@@ -17,10 +17,21 @@ export interface SessionDeps {
   navigate: (url: string) => void;
 }
 
-interface Me { id: string; display_name: string | null }
+interface Me {
+  id: string;
+  display_name: string | null;
+}
 
 /** Håller ihop inloggning, användarnamn, enheter och vald enhet för sidan. */
-export function createSession({ auth, api, web, store, pageUrl, replaceUrl, navigate }: SessionDeps) {
+export function createSession({
+  auth,
+  api,
+  web,
+  store,
+  pageUrl,
+  replaceUrl,
+  navigate,
+}: SessionDeps) {
   const loggedIn = signal(auth.isLoggedIn());
   const userName = signal<string | null>(null);
   const authError = signal<SpotifyErrorCode | null>(null);
