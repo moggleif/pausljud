@@ -4,6 +4,9 @@ import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
 import { hasKeyboardHint } from './browser/pointer';
 import { createI18n } from './i18n';
+import { createAppStore } from './storage/appStore';
+import { openIndexedDb } from './storage/documents';
+import { requestPersistence } from './storage/persist';
 import { createLocalStore } from './platform/localStore';
 import type { KeyValueStore } from './platform/store';
 import { hasSpotifyLogin, redirectUriFor, savedClientId } from './spotify/loginHint';
@@ -38,11 +41,24 @@ function checkInBackground(win: Window) {
   return report;
 }
 
+/** Knappar, låtar och inställningar i webbläsarens IndexedDB (#7). */
+function createStorage(win: Window) {
+  const appStore = createAppStore({
+    open: () => openIndexedDb(win.indexedDB),
+    persist: () => requestPersistence(win.navigator.storage),
+  });
+  void appStore.load();
+  // Det som väntar på att sparas ska inte gå förlorat när sidan stängs.
+  win.addEventListener('pagehide', () => void appStore.flush());
+  return appStore;
+}
+
 /** Kopplar ihop hela appen och visar den i `root`. */
 function startApp(win: Window, root: HTMLElement) {
   const store = createLocalStore(browserStorage(win));
   const i18n = createI18n({ store, root: win.document.documentElement });
   const { loader, pending } = createSpotify(win, store);
+  const appStore = createStorage(win);
   render(
     <I18nContext.Provider value={i18n}>
       <App
@@ -52,6 +68,7 @@ function startApp(win: Window, root: HTMLElement) {
         clientId={() => savedClientId(store)}
         redirectUri={redirectUriFor(win.location.href)}
         copyText={(text) => win.navigator.clipboard.writeText(text)}
+        storage={appStore}
         showStopKeys={hasKeyboardHint((query) => win.matchMedia(query).matches)}
         onStop={() => {
           const parts = loader.parts.value;

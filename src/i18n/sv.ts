@@ -82,6 +82,11 @@ export const sv = {
     'Webbläsarspelaren är inte redo än. Vänta några sekunder, eller välj en annan Spotify-enhet.',
   'track.fromSpotify': 'Från Spotify',
   'track.openInSpotify': 'Öppna i Spotify',
+  'storage.unavailable':
+    'Webbläsaren tillåter inte att Pausljud sparar något. Det du ändrar finns kvar tills sidan stängs. Prova utan privat läge.',
+  'storage.persisted': 'Webbläsaren behåller dina knappar och låtar.',
+  'storage.notPersisted':
+    'Webbläsaren kan rensa dina knappar och låtar om utrymmet tar slut. Gör gärna en säkerhetskopia.',
   'app.github': 'Källkod på GitHub',
   'app.license': 'Fri programvara (MIT). Allt sparas bara i din webbläsare.',
   'browser.title': 'Webbläsarkontroll',
