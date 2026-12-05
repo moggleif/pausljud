@@ -47,15 +47,39 @@ describe('#40 webbläsarkontroll', () => {
   });
 
   it.each([
-    ['firefox', UA.firefox, undefined, 'browser.advice.firefox'],
-    ['chrome', UA.chrome, ['Google Chrome', 'Chromium'], 'browser.advice.chrome'],
-    ['vivaldi', UA.vivaldi, ['Chromium'], 'browser.advice.vivaldi'],
-    ['chromium', UA.chromium, ['Chromium'], 'browser.advice.chromium'],
-    ['edge', UA.edge, ['Microsoft Edge', 'Chromium'], 'browser.advice.chrome'],
+    {
+      browser: 'firefox',
+      userAgent: UA.firefox,
+      brands: undefined,
+      advice: 'browser.advice.firefox',
+    },
+    {
+      browser: 'chrome',
+      userAgent: UA.chrome,
+      brands: ['Google Chrome', 'Chromium'],
+      advice: 'browser.advice.chrome',
+    },
+    {
+      browser: 'vivaldi',
+      userAgent: UA.vivaldi,
+      brands: ['Chromium'],
+      advice: 'browser.advice.vivaldi',
+    },
+    {
+      browser: 'chromium',
+      userAgent: UA.chromium,
+      brands: ['Chromium'],
+      advice: 'browser.advice.chromium',
+    },
+    {
+      browser: 'edge',
+      userAgent: UA.edge,
+      brands: ['Microsoft Edge', 'Chromium'],
+      advice: 'browser.advice.chrome',
+    },
   ] as const)(
-    '#40 %s känns igen och får rätt råd när DRM saknas',
-    // eslint-disable-next-line max-params -- Befintlig kod, delas upp i #99.
-    async (browser, userAgent, brands, advice) => {
+    '#40 $browser känns igen och får rätt råd när DRM saknas',
+    async ({ browser, userAgent, brands, advice }) => {
       const report = await checkBrowser(
         env({
           userAgent,

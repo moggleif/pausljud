@@ -34,18 +34,20 @@ interface ErrorBody {
   error?: { reason?: string; message?: string };
 }
 
-// eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
+function errorFromBody(status: number, json: unknown, path: string): SpotifyError {
+  const error = (json as ErrorBody | null)?.error;
+  return new SpotifyError(
+    errorFor(status, error?.reason ?? '', path),
+    status,
+    error?.message ?? '',
+  );
+}
+
 async function parse<T>(response: Response, path: string): Promise<T | null> {
   const text = await response.text();
   const json: unknown = text ? JSON.parse(text) : null;
   if (response.ok) return json as T | null;
-  const body = json as ErrorBody | null;
-  const reason = body?.error?.reason ?? '';
-  throw new SpotifyError(
-    errorFor(response.status, reason, path),
-    response.status,
-    body?.error?.message ?? '',
-  );
+  throw errorFromBody(response.status, json, path);
 }
 
 export function createSpotifyApi({ auth, fetch, sleep = defaultSleep }: ApiDeps) {

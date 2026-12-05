@@ -48,21 +48,35 @@ const DRM_ADVICE: Record<BrowserFamily, MessageKey> = {
   other: 'browser.advice.other',
 };
 
+/** Ett märke i userAgentData eller en bit av user agent-strängen som pekar ut webbläsaren. */
+interface BrowserRule {
+  family: BrowserFamily;
+  brand?: string;
+  token?: string;
+}
+
+/** Ordningen spelar roll: den första regeln som stämmer vinner. */
+const BROWSER_RULES: readonly BrowserRule[] = [
+  { family: 'vivaldi', brand: 'Vivaldi', token: 'Vivaldi/' },
+  { family: 'firefox', token: 'Firefox/' },
+  { family: 'edge', brand: 'Microsoft Edge', token: 'Edg/' },
+  { family: 'chrome', brand: 'Google Chrome' },
+  { family: 'chromium', brand: 'Chromium', token: 'Chromium/' },
+  { family: 'chrome', token: 'Chrome/' },
+  { family: 'safari', token: 'Safari/' },
+];
+
 /**
  * Vivaldi döljer sig ofta som Chromium, så den känns bara igen när den själv säger det.
  * Råden för Chromium nämner därför också Vivaldi.
  */
-// eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
-export function detectBrowser({ userAgent: ua, brands = [] }: BrowserEnv): BrowserFamily {
-  const brand = (name: string) => brands.includes(name);
-  if (brand('Vivaldi') || ua.includes('Vivaldi/')) return 'vivaldi';
-  if (ua.includes('Firefox/')) return 'firefox';
-  if (brand('Microsoft Edge') || ua.includes('Edg/')) return 'edge';
-  if (brand('Google Chrome')) return 'chrome';
-  if (brand('Chromium') || ua.includes('Chromium/')) return 'chromium';
-  if (ua.includes('Chrome/')) return 'chrome';
-  if (ua.includes('Safari/')) return 'safari';
-  return 'other';
+export function detectBrowser({ userAgent, brands = [] }: BrowserEnv): BrowserFamily {
+  const rule = BROWSER_RULES.find(
+    ({ brand, token }) =>
+      (brand !== undefined && brands.includes(brand)) ||
+      (token !== undefined && userAgent.includes(token)),
+  );
+  return rule?.family ?? 'other';
 }
 
 async function checkDrm(env: BrowserEnv): Promise<DrmStatus> {

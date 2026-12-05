@@ -12,6 +12,6 @@ export default {
   reporters: ['clear-text', 'progress', 'html'],
   htmlReporter: { fileName: 'reports/mutation/index.html' },
   // Golv för mutationspoängen. Höjs när testerna blir bättre, sänks aldrig.
-  thresholds: { high: 90, low: 80, break: 76 },
+  thresholds: { high: 90, low: 80, break: 78 },
   tempDirName: '.stryker-tmp',
 };

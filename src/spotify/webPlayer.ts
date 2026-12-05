@@ -26,40 +26,48 @@ export interface WebPlayerDeps {
   getToken: () => Promise<string>;
 }
 
-/** Gör webbläsaren till en Spotify-enhet med Web Playback SDK. */
-// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
-export function createWebPlayer({ loadSdk, getToken }: WebPlayerDeps) {
+function createPlayerSignals() {
   const status = signal<WebPlayerStatus>('idle');
   const deviceId = signal<string | null>(null);
   const error = signal<SpotifyErrorCode | null>(null);
-  const stateListeners = new Set<StateListener>();
-  let player: SdkPlayer | null = null;
-
   const fail = (code: SpotifyErrorCode) => {
     error.value = code;
     status.value = 'error';
   };
+  return { status, deviceId, error, fail };
+}
 
-  function listen(sdkPlayer: SdkPlayer) {
-    sdkPlayer.addListener('ready', ({ device_id }) => {
-      deviceId.value = device_id;
-      error.value = null;
-      status.value = 'ready';
+type PlayerSignals = ReturnType<typeof createPlayerSignals>;
+
+/** Kopplar SDK-spelarens händelser till signalerna och till lyssnarna på uppspelningsläget. */
+function listen(sdkPlayer: SdkPlayer, signals: PlayerSignals, stateListeners: Set<StateListener>) {
+  const { status, deviceId, error, fail } = signals;
+  sdkPlayer.addListener('ready', ({ device_id }) => {
+    deviceId.value = device_id;
+    error.value = null;
+    status.value = 'ready';
+  });
+  sdkPlayer.addListener('not_ready', () => {
+    deviceId.value = null;
+    if (status.value === 'ready') status.value = 'connecting';
+  });
+  sdkPlayer.addListener('player_state_changed', (state) => {
+    for (const listener of stateListeners) listener(state);
+  });
+  for (const event of Object.keys(SDK_ERRORS) as SdkErrorEvent[]) {
+    sdkPlayer.addListener(event, () => {
+      if (FATAL_ERRORS.has(event)) fail(SDK_ERRORS[event]);
+      else error.value = SDK_ERRORS[event];
     });
-    sdkPlayer.addListener('not_ready', () => {
-      deviceId.value = null;
-      if (status.value === 'ready') status.value = 'connecting';
-    });
-    sdkPlayer.addListener('player_state_changed', (state) => {
-      for (const listener of stateListeners) listener(state);
-    });
-    for (const event of Object.keys(SDK_ERRORS) as SdkErrorEvent[]) {
-      sdkPlayer.addListener(event, () => {
-        if (FATAL_ERRORS.has(event)) fail(SDK_ERRORS[event]);
-        else error.value = SDK_ERRORS[event];
-      });
-    }
   }
+}
+
+/** Gör webbläsaren till en Spotify-enhet med Web Playback SDK. */
+export function createWebPlayer({ loadSdk, getToken }: WebPlayerDeps) {
+  const signals = createPlayerSignals();
+  const { status, deviceId, error, fail } = signals;
+  const stateListeners = new Set<StateListener>();
+  let player: SdkPlayer | null = null;
 
   async function connect() {
     if (status.value !== 'idle') return;
@@ -78,7 +86,7 @@ export function createWebPlayer({ loadSdk, getToken }: WebPlayerDeps) {
         getToken().then(callback, () => undefined);
       },
     });
-    listen(player);
+    listen(player, signals, stateListeners);
     if (!(await player.connect())) fail('playback');
   }
 
