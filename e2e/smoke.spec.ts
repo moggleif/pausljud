@@ -74,6 +74,8 @@ test.describe('#94 röktest av det byggda bygget', () => {
   });
 });
 
+const AUTHORIZE_URL = 'https://accounts.spotify.com/authorize';
+
 /** Spotify-delens egen fil i bygget (#105). */
 const isSpotifyChunk = (url: string) => /\/assets\/spotifyParts-[^/]+\.js$/.test(url);
 
@@ -102,7 +104,7 @@ test.describe('#105 Spotify-delen laddas först när den behövs', () => {
     await page.getByLabel(sv['spotify.clientId.label']).fill('0123456789abcdef0123456789abcdef');
     await page.getByRole('button', { name: sv['spotify.connect'] }).click();
     await expect
-      .poll(() => net.unexpected.some((u) => u.includes('accounts.spotify.com')))
+      .poll(() => net.unexpected.some((u) => u.startsWith(`GET ${AUTHORIZE_URL}?`)))
       .toBe(true);
     expect(scripts.filter(isSpotifyChunk)).toHaveLength(1);
   });
