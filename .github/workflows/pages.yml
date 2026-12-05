@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    name: Ren kod och tester
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -34,6 +35,7 @@ jobs:
           path: dist
 
   deploy:
+    name: Publicera
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
