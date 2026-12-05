@@ -66,23 +66,24 @@ function renderApp(s: Scenario) {
     state: signal<ClipState>(s.clip ?? { ...PLAYING, phase: 'idle', target: null }),
     run: vi.fn(async () => {}),
   };
+  const loadTrack = vi.fn(async () => ({
+    id: ID,
+    uri: `spotify:track:${ID}`,
+    name: 'Låt',
+    artists: 'A',
+    durationMs: 200_000,
+    image: '',
+  }));
+  // Utloggad visas kortet innan Spotify-delen laddats (#105).
+  const spotify = s.loggedIn ? { session, web, clip, loadTrack } : null;
   return renderWithI18n(
     <App
       report={signal(s.report === undefined ? REPORT : s.report)}
-      session={session}
-      web={web}
-      clip={clip}
+      spotify={signal(spotify)}
+      pendingSession={session}
       clientId={() => (s.loggedIn ? CLIENT_ID : '')}
       redirectUri={REDIRECT}
       copyText={vi.fn(async () => {})}
-      loadTrack={vi.fn(async () => ({
-        id: ID,
-        uri: `spotify:track:${ID}`,
-        name: 'Låt',
-        artists: 'A',
-        durationMs: 200_000,
-        image: '',
-      }))}
       onStop={vi.fn()}
     />,
     s.lang,
