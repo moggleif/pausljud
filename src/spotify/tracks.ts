@@ -10,7 +10,7 @@ export interface Track {
   image: string;
 }
 
-interface ApiTrack {
+export interface ApiTrack {
   id: string;
   uri: string;
   name: string;
@@ -39,6 +39,11 @@ function thumbnail(images: { url: string; width: number | null }[] = []): string
 export async function getTrack(api: SpotifyApi, id: string): Promise<Track> {
   const track = await api.request<ApiTrack>('GET', `/tracks/${id}`);
   if (!track) throw new SpotifyError('http');
+  return toTrack(track);
+}
+
+/** Spotifys låtobjekt i den form appen använder. */
+export function toTrack(track: ApiTrack): Track {
   return {
     id: track.id,
     uri: track.uri,

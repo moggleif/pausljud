@@ -6,6 +6,7 @@ import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 import type { ClipPreview } from '../clip/ClipEditor';
 import { ButtonForm, type LoadModelTrack } from './ButtonForm';
+import type { TrackSearch } from './TrackAdder';
 
 interface RowProps {
   button: Button;
@@ -88,7 +89,8 @@ export function ButtonEditor({
   control,
   loadTrack,
   preview,
-}: {
+  ...finder
+}: TrackSearch & {
   control: ButtonsControl;
   loadTrack: LoadModelTrack;
   /** Provlyssning genom ljudmotorn (#23). */
@@ -119,6 +121,7 @@ export function ButtonEditor({
           control={control}
           loadTrack={loadTrack}
           preview={preview}
+          {...finder}
           onDone={() => setEditing(null)}
         />
       )}

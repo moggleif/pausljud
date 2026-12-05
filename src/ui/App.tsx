@@ -4,7 +4,7 @@ import type { SettingsControl } from '../app/settings';
 import { SettingsView } from './settings/SettingsView';
 import type { ButtonsControl } from '../app/buttons';
 import { ButtonEditor } from './editor/ButtonEditor';
-import type { LoadModelTrack } from './editor/TrackAdder';
+import type { LoadModelTrack, TrackSearch } from './editor/TrackAdder';
 import type { ClipPreview } from './clip/ClipEditor';
 import { TopBar, type View } from './TopBar';
 import type { BrowserReport } from '../browser/check';
@@ -46,7 +46,11 @@ export interface AppProps {
   /** Inställningsvyns ändringar (#81). */
   settings?: SettingsControl;
   /** Knappredigeraren och hur en låt hämtas från Spotify (#22). */
-  buttons?: { control: ButtonsControl; loadTrack: LoadModelTrack; preview?: ClipPreview };
+  buttons?: TrackSearch & {
+    control: ButtonsControl;
+    loadTrack: LoadModelTrack;
+    preview?: ClipPreview;
+  };
   /** Matchvyn (#18). */
   match?: AppMatch;
   /** Ljudmotorn spelar något. */

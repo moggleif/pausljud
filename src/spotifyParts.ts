@@ -8,6 +8,7 @@ import { createClipTest } from './spotify/clipTest';
 import { createSpotifyPlayback } from './spotify/playback';
 import { createSdkLoader, type SdkWindow } from './spotify/sdk';
 import { getTrack } from './spotify/tracks';
+import { searchTracks } from './spotify/search';
 import { createWebPlayer } from './spotify/webPlayer';
 
 /** Full volym tills volymkontrollen finns (#15). */
@@ -41,5 +42,12 @@ export function createSpotifyParts(win: Window, store: KeyValueStore) {
     if (session.loggedIn.value) keepTokenFresh(auth);
   });
   const backend = createSpotifyBackend({ api, web, target: () => session.target.value });
-  return { session, web, clip, backend, loadTrack: (id: string) => getTrack(api, id) };
+  return {
+    session,
+    web,
+    clip,
+    backend,
+    loadTrack: (id: string) => getTrack(api, id),
+    searchTracks: (query: string) => searchTracks(api, query),
+  };
 }
