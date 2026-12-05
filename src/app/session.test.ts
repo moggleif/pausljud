@@ -19,7 +19,7 @@ function setup(initial: Record<string, string> = {}, page = PAGE) {
   const { sdk, players } = fakeSdk();
   const web = createWebPlayer({ loadSdk: async () => sdk, getToken: () => auth.accessToken() });
   const replaceUrl = vi.fn();
-  const navigate = vi.fn();
+  const navigate = vi.fn<(url: string) => void>();
   const session = createSession({
     auth,
     api,

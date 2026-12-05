@@ -54,6 +54,7 @@ describe('#40 webbläsarkontroll', () => {
     ['edge', UA.edge, ['Microsoft Edge', 'Chromium'], 'browser.advice.chrome'],
   ] as const)(
     '#40 %s känns igen och får rätt råd när DRM saknas',
+    // eslint-disable-next-line max-params -- Befintlig kod, delas upp i #99.
     async (browser, userAgent, brands, advice) => {
       const report = await checkBrowser(
         env({

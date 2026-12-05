@@ -235,7 +235,9 @@ describe('#9 tokenhantering', () => {
     s.advance(2_000);
     await s.auth.accessToken();
     expect(formBody(s.net.calls[1]!.body).refresh_token).toBe('R1');
-    expect(JSON.parse(s.store.get(STORAGE_KEYS.tokens)!).refresh).toBe('R2');
+    expect((JSON.parse(s.store.get(STORAGE_KEYS.tokens)!) as { refresh: string }).refresh).toBe(
+      'R2',
+    );
   });
 
   it('#9 samtidiga anrop delar på en förnyelse', async () => {

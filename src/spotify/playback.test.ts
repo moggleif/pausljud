@@ -26,7 +26,8 @@ async function setup() {
   return { net, player, playback };
 }
 
-const body = (net: ReturnType<typeof fakeFetch>, index = 0) => JSON.parse(net.calls[index]!.body!);
+const body = (net: ReturnType<typeof fakeFetch>, index = 0): unknown =>
+  JSON.parse(net.calls[index]!.body!);
 
 beforeEach(() => {
   vi.useFakeTimers();

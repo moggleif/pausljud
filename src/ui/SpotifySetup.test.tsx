@@ -34,9 +34,9 @@ describe('#8 guide på sidan', () => {
 
   it('#8 guiden länkar till Spotify for Developers i ny flik', () => {
     withI18n(<SpotifyGuide redirectUri={REDIRECT} copyText={vi.fn()} />);
-    const link = screen.getByRole('link', {
+    const link = screen.getByRole<HTMLAnchorElement>('link', {
       name: sv['spotify.guide.openDashboard'],
-    }) as HTMLAnchorElement;
+    });
     expect(link.href).toBe('https://developer.spotify.com/dashboard');
     expect(link.target).toBe('_blank');
     expect(link.rel).toContain('noopener');

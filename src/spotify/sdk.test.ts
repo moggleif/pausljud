@@ -6,7 +6,7 @@ import { createSdkLoader, SDK_URL, type SdkWindow } from './sdk';
 const scripts = () => [...document.head.querySelectorAll(`script[src="${SDK_URL}"]`)];
 
 function setup() {
-  document.head.innerHTML = '';
+  document.head.replaceChildren();
   const win: SdkWindow = {};
   return { win, load: createSdkLoader({ doc: document, win }) };
 }
