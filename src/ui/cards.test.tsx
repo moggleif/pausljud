@@ -108,10 +108,10 @@ describe('#10 testpanelen', () => {
     expect(p.loadTrack).toHaveBeenCalledWith(ID);
   });
 
-  it('#10 fel från uppspelningen visas', () => {
+  it('#10 fel från uppspelningen visas', async () => {
     const p = panel();
     p.clip.state.value = { ...IDLE, error: 'premium' };
-    expect(screen.getByText(sv['error.premium'])).toBeTruthy();
+    expect(await screen.findByText(sv['error.premium'])).toBeTruthy();
   });
 
   it('#11 val av enhet skickas vidare', () => {
