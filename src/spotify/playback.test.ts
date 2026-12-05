@@ -18,7 +18,7 @@ async function setup() {
   await web.connect();
   const player = players[0]!;
   player.emit('ready', { device_id: 'WEB1' });
-  const playback = createSpotifyPlayback({ api, web, volume: () => 0.8 });
+  const playback = createSpotifyPlayback({ api, web, volume: () => 0.8, sleep: async () => {} });
   return { net, player, playback };
 }
 
@@ -119,7 +119,7 @@ describe('#10 uppspelning i webbläsaren', () => {
     const net = fakeFetch();
     const api = createSpotifyApi({ auth: { accessToken: async () => 'T', invalidate: () => {} }, fetch: net.fetch });
     const web = createWebPlayer({ loadSdk: async () => fakeSdk().sdk, getToken: async () => 'T' });
-    const playback = createSpotifyPlayback({ api, web, volume: () => 1 });
+    const playback = createSpotifyPlayback({ api, web, volume: () => 1, sleep: async () => {} });
     await expect(playback.play({ uri: URI, positionMs: 0, target: { kind: 'web' } })).rejects.toMatchObject({ code: 'notReady' });
     expect(net.calls).toHaveLength(0);
   });
