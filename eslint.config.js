@@ -58,6 +58,21 @@ export default tseslint.config(
     },
   },
   {
+    // Arkitekturregel (#91): gränssnittet når nätverk, lagring och fönster bara via
+    // injicerade beroenden, så att komponenterna går att testa med förfalskningar.
+    files: ['src/ui/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.ts', '**/*.test.tsx'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['fetch', 'localStorage', 'sessionStorage', 'window'].map((name) => ({
+          name,
+          message: `Använd inte ${name} direkt i ui/. Injicera beroendet från main.tsx.`,
+        })),
+      ],
+    },
+  },
+  {
     files: ['**/*.test.ts', '**/*.test.tsx', 'src/test/**'],
     // Förfalskningar implementerar asynkrona gränssnitt utan att vänta på något,
     // och tester får läsa värden som de själva just har lagt dit.
@@ -69,7 +84,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.js'],
+    files: ['**/*.js', '**/*.cjs'],
     extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { ...globals.node } },
   },
 );
