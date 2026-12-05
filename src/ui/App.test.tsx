@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { signal, type Signal } from '@preact/signals';
-import { cleanup, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
 import type { Device } from '../spotify/devices';
@@ -83,5 +83,28 @@ describe('#83 inställningarna utan testsidan', () => {
   it('#83 texten om testversion är borttagen', () => {
     renderApp(signal<LoadedSpotify | null>(loadedSpotify()));
     expect(screen.queryByText(/testversion/)).toBeNull();
+  });
+});
+
+describe('#19 STOPP i alla vyer', () => {
+  it('#19 STOPP finns i matchvyn, knappvyn och inställningarna', () => {
+    const onStop = vi.fn();
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={onStop}
+        initialView="match"
+      />,
+    );
+    for (const view of ['nav.match', 'nav.buttons', 'nav.settings'] as const) {
+      fireEvent.click(screen.getByRole('button', { name: sv[view] }));
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(sv['stop.label']) }));
+    }
+    expect(onStop).toHaveBeenCalledTimes(3);
   });
 });
