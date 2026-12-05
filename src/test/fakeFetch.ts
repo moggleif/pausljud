@@ -31,17 +31,35 @@ function bodyText(body: BodyInit): string {
   throw new Error('fakeFetch: okänd typ av anropskropp');
 }
 
+interface RouteSpec {
+  method: string;
+  pattern: string | RegExp;
+  response: FakeResponse | FakeHandler | 'network-error';
+}
+
+function recordedRequest(input: string | URL | Request, init: RequestInit): RecordedRequest {
+  return {
+    method: (init.method ?? 'GET').toUpperCase(),
+    url: input instanceof Request ? input.url : String(input),
+    headers: Object.fromEntries(new Headers(init.headers).entries()),
+    body: init.body == null ? null : bodyText(init.body),
+  };
+}
+
+const NO_CONTENT = 204;
+
+function responseFor(result: FakeResponse): Response {
+  const status = result.status ?? 200;
+  const text = result.json === undefined ? '' : JSON.stringify(result.json);
+  return new Response(status === NO_CONTENT ? null : text, { status, headers: result.headers });
+}
+
 export function fakeFetch() {
   const routes: Route[] = [];
   const calls: RecordedRequest[] = [];
 
-  const add = (
-    method: string,
-    pattern: string | RegExp,
-    response: FakeResponse | FakeHandler | 'network-error',
-    once: boolean,
-    // eslint-disable-next-line max-params -- Befintlig kod, delas upp i #99.
-  ) => {
+  const add = (route: RouteSpec, once: boolean) => {
+    const { method, pattern, response } = route;
     const match = (url: string) =>
       typeof pattern === 'string'
         ? url === pattern || url.startsWith(`${pattern}?`)
@@ -53,13 +71,9 @@ export function fakeFetch() {
   const fetch = async (
     input: string | URL | Request,
     init: RequestInit = {},
-    // eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
   ): Promise<Response> => {
-    const url = input instanceof Request ? input.url : String(input);
-    const method = (init.method ?? 'GET').toUpperCase();
-    const headers = Object.fromEntries(new Headers(init.headers).entries());
-    const body = init.body == null ? null : bodyText(init.body);
-    const request = { method, url, headers, body };
+    const request = recordedRequest(input, init);
+    const { method, url } = request;
     calls.push(request);
 
     const index = routes.findIndex((r) => r.method === method && r.match(url));
@@ -69,9 +83,7 @@ export function fakeFetch() {
 
     const result = route.handler(request);
     if (result === 'network-error') throw new TypeError('Failed to fetch');
-    const status = result.status ?? 200;
-    const text = result.json === undefined ? '' : JSON.stringify(result.json);
-    return new Response(status === 204 ? null : text, { status, headers: result.headers });
+    return responseFor(result);
   };
 
   return {
@@ -82,14 +94,16 @@ export function fakeFetch() {
       method: string,
       pattern: string | RegExp,
       response: FakeResponse | FakeHandler | 'network-error',
-    ) => add(method, pattern, response, false),
+    ) => {
+      add({ method, pattern, response }, false);
+    },
     /** Svarar en gång, sedan tas svaret bort. Registreras före `on` för samma adress. */
     once: (
       method: string,
       pattern: string | RegExp,
       response: FakeResponse | FakeHandler | 'network-error',
     ) => {
-      add(method, pattern, response, true);
+      add({ method, pattern, response }, true);
       const last = routes.pop()!;
       routes.unshift(last);
     },
