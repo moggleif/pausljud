@@ -10,6 +10,32 @@ export interface DataControl {
   share(): Promise<void>;
   /** Läser en fil utan att spara något, eller ger varför den inte går att läsa (#26). */
   prepareImport(text: string): ImportResult;
+  /** Raderar allt som sparats i webbläsaren, även inloggningen (#27). */
+  eraseAll(): Promise<void>;
+}
+
+function EraseField({ control }: { control: DataControl }) {
+  const { t } = useI18n();
+  const [asking, setAsking] = useState(false);
+  if (!asking)
+    return (
+      <button type="button" class="secondary" onClick={() => setAsking(true)}>
+        {t('data.erase')}
+      </button>
+    );
+  return (
+    <div class="erase-question">
+      <p class="hint warn">{t('data.erase.question')}</p>
+      <div class="row">
+        <button type="button" class="danger" onClick={() => void control.eraseAll()}>
+          {t('data.erase.confirm')}
+        </button>
+        <button type="button" class="secondary" onClick={() => setAsking(false)}>
+          {t('data.erase.cancel')}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /** En fil som väntar på bekräftelse, eller felet om den inte går att läsa. */
@@ -141,9 +167,14 @@ export function DataCard({ control }: { control: DataControl }) {
   return (
     <section class="card">
       <h2>{t('data.title')}</h2>
+      <h3>{t('data.backup.title')}</h3>
       <BackupField control={control} />
+      <h3>{t('data.share.title')}</h3>
       <ShareField control={control} />
+      <h3>{t('data.import.title')}</h3>
       <ImportField control={control} />
+      <h3>{t('data.erase.title')}</h3>
+      <EraseField control={control} />
     </section>
   );
 }

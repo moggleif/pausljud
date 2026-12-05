@@ -30,6 +30,7 @@ import {
   type FileTarget,
 } from './io/backup';
 import { createShare } from './io/share';
+import { eraseAll } from './storage/erase';
 import { createImporter } from './io/import';
 import { ModelError } from './model/model';
 import './ui/styles.css';
@@ -176,7 +177,7 @@ function browserFileTarget(win: Window): FileTarget {
   };
 }
 
-/** Säkerhetskopian (#24) och delningen (#25). */
+/** Säkerhetskopian (#24), delningen (#25), importen (#26) och raderingen (#27). */
 /** Läser en fil utan att spara. En säkerhetskopia startar om sidan efter importen (#26). */
 function createImport(
   win: Window,
@@ -222,6 +223,10 @@ function createData(
       await deliver('share', createShare({ data: appStore.data.value, now }), now);
     },
     prepareImport: createImport(win, appStore, { store, i18n }),
+    async eraseAll() {
+      await eraseAll({ clearDocuments: () => appStore.clear(), local: browserStorage(win) });
+      win.location.reload();
+    },
   };
 }
 

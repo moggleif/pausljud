@@ -479,9 +479,14 @@ button.danger {
 }
 
 .field.checkbox {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 8px;
+}
+.field.checkbox input {
+  flex: none;
+  width: auto;
 }
 
 .match-key {
