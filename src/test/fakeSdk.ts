@@ -66,6 +66,7 @@ class FakeSdkPlayer implements SdkPlayer {
 
   async pause() {
     this.pauseCalls += 1;
+    if (this.currentState) this.currentState = { ...this.currentState, paused: true };
   }
 
   async getCurrentState() {
