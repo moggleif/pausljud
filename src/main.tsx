@@ -191,10 +191,6 @@ function startApp(win: Window, root: HTMLElement) {
         showStopKeys={hasKeyboardHint((query) => win.matchMedia(query).matches)}
         onStop={() => {
           void engine.stop();
-          // Ljudmotorn pausar alltid Spotify. Testpanelen behöver bara stoppas om den spelar.
-          const parts = loader.parts.value;
-          if (parts && parts.clip.state.value.phase !== 'idle')
-            void parts.clip.stop(parts.session.target.value);
         }}
       />
     </I18nContext.Provider>,
