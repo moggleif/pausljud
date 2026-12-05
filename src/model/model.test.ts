@@ -318,8 +318,9 @@ describe('#6 gränser och fältvärden', () => {
   });
 
   it('#6 en profil utan id får ett id', () => {
-    const { id: _id, ...rest } = raw(profile()) as Profile;
-    expect(parseProfile(rest).id).toMatch(/^[\w-]+$/);
+    const withoutId = raw(profile()) as Partial<Profile>;
+    delete withoutId.id;
+    expect(parseProfile(withoutId).id).toMatch(/^[\w-]+$/);
   });
 
   it('#6 färger måste vara hela hexkoder', () => {
