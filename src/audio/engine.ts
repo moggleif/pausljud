@@ -11,7 +11,7 @@ export interface PlayableClip {
   fadeOut: boolean;
 }
 
-interface EnginePlayRequest {
+export interface EnginePlayRequest {
   /** Knappen som spelar. */
   key: string;
   /** Klippen spelas i tur och ordning, till exempel intro och sedan låt. */
