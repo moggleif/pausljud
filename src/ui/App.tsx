@@ -13,6 +13,7 @@ import { useI18n } from './i18nContext';
 import type { LoadTrack, PanelClip, PanelSession, PanelWeb } from './panelTypes';
 import { PlaybackTestCard } from './PlaybackTestCard';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
+import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
 import type { Profile } from '../model/types';
 import { StopBar } from './StopBar';
@@ -55,7 +56,16 @@ export interface AppProps {
   showStopKeys?: boolean;
 }
 
+interface AppMatchMode {
+  active: ReadonlySignal<boolean>;
+  /** Spotify är inloggat och vald enhet kan spela. */
+  ready: ReadonlySignal<boolean>;
+  start: (options: { fullscreen: boolean }) => void;
+}
+
 interface AppMatch {
+  /** Starta matchläge (#21). */
+  mode?: AppMatchMode;
   profile: ReadonlySignal<Profile>;
   playing: ReadonlySignal<MatchPlaying | null>;
   now: ReadonlySignal<number>;
@@ -65,12 +75,21 @@ interface AppMatch {
 function MatchSection({ match }: { match?: AppMatch }) {
   if (!match) return null;
   return (
-    <MatchView
-      profile={match.profile.value}
-      playing={match.playing.value}
-      now={match.now.value}
-      onPress={match.onPress}
-    />
+    <>
+      {match.mode && (
+        <MatchModeBar
+          active={match.mode.active.value}
+          ready={match.mode.ready.value}
+          onStart={match.mode.start}
+        />
+      )}
+      <MatchView
+        profile={match.profile.value}
+        playing={match.playing.value}
+        now={match.now.value}
+        onPress={match.onPress}
+      />
+    </>
   );
 }
 

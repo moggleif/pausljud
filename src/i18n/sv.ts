@@ -136,6 +136,11 @@ export const sv = {
   'editor.pick.random': 'Slump',
   'editor.autoContinue': 'Spela nästa låt när en tar slut',
   'editor.done': 'Klar',
+  'matchMode.start': 'Starta matchläge',
+  'matchMode.fullscreen': 'Helskärm',
+  'matchMode.active': 'Matchläge på: ljudet är aktiverat och skärmen hålls vaken.',
+  'matchMode.notReady':
+    'Spotify är inte redo. Anslut till Spotify och välj var musiken ska spelas under Inställningar.',
   'match.group.home': 'Hemma',
   'match.group.general': 'Allmänt',
   'match.group.away': 'Borta',

@@ -496,3 +496,22 @@ button.danger {
     display: none;
   }
 }
+
+.match-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.match-mode .message {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+label.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

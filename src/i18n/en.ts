@@ -138,6 +138,11 @@ export const en: Record<MessageKey, string> = {
   'editor.pick.random': 'Random',
   'editor.autoContinue': 'Play the next song when one ends',
   'editor.done': 'Done',
+  'matchMode.start': 'Start match mode',
+  'matchMode.fullscreen': 'Full screen',
+  'matchMode.active': 'Match mode on: sound is enabled and the screen stays awake.',
+  'matchMode.notReady':
+    'Spotify is not ready. Connect to Spotify and choose where to play under Settings.',
   'match.group.home': 'Home',
   'match.group.general': 'General',
   'match.group.away': 'Away',
