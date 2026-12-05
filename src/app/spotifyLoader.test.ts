@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createPendingSession, createSpotifyLoader } from './spotifyLoader';
 
 function fakeParts() {
-  return { session: { connect: vi.fn(async (_clientId: string) => {}) } };
+  return { session: { connect: vi.fn<(clientId: string) => Promise<void>>(async () => {}) } };
 }
 
 describe('#105 Spotify-delen laddas först när den behövs', () => {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
 import { cleanup, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
@@ -51,7 +51,7 @@ function loadedSpotify(): LoadedSpotify {
   };
 }
 
-function renderApp(spotify: ReturnType<typeof signal<LoadedSpotify | null>>) {
+function renderApp(spotify: Signal<LoadedSpotify | null>) {
   return renderWithI18n(
     <App
       report={signal(null)}
