@@ -7,7 +7,7 @@ import { connectVolume, createSettingsControl } from './app/settings';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { previewRequest } from './audio/buttonPlay';
 import { createAudioEngine } from './audio/engine';
-import type { Clip } from './model/types';
+import type { Clip, Track } from './model/types';
 import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
@@ -135,7 +135,25 @@ function createMatch(win: Window, appStore: AppStore, loader: Loader) {
     },
     position: () => engine.position(),
   };
-  return { engine, match: { ...match, mode: createMode(win, loader) }, enginePlaying, preview };
+  /** Provlyssning av en sökträff, hela låten från början (#12). */
+  const previewTrack = (track: Track) => {
+    const clip = { trackUri: track.uri, startMs: 0, endMs: null };
+    void loader.ensure().then(() => engine.play(previewRequest(clip, [track])));
+  };
+  return {
+    engine,
+    match: { ...match, mode: createMode(win, loader) },
+    enginePlaying,
+    preview,
+    previewTrack,
+  };
+}
+
+/** Spotify-delen, som laddas först när den behövs. */
+async function spotifyParts(loader: Loader) {
+  const parts = await loader.ensure();
+  if (!parts) throw new Error('Spotify-delen kunde inte laddas.');
+  return parts;
 }
 
 /** Kopplar ihop hela appen och visar den i `root`. */
@@ -144,7 +162,11 @@ function startApp(win: Window, root: HTMLElement) {
   const i18n = createI18n({ store, root: win.document.documentElement });
   const { loader, pending } = createSpotify(win, store);
   const appStore = createStorage(win);
-  const { engine, match, enginePlaying, preview } = createMatch(win, appStore, loader);
+  const { engine, match, enginePlaying, preview, previewTrack } = createMatch(
+    win,
+    appStore,
+    loader,
+  );
   render(
     <I18nContext.Provider value={i18n}>
       <App
@@ -159,12 +181,10 @@ function startApp(win: Window, root: HTMLElement) {
         settings={createSettingsControl(appStore)}
         buttons={{
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
-          loadTrack: async (id) => {
-            const parts = await loader.ensure();
-            if (!parts) throw new Error('Spotify-delen kunde inte laddas.');
-            return parts.loadTrack(id);
-          },
+          loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),
+          search: async (query) => (await spotifyParts(loader)).searchTracks(query),
           preview,
+          previewTrack,
         }}
         initialView={hasSpotifyLogin(store, win.location.href) ? 'match' : 'settings'}
         enginePlaying={enginePlaying}

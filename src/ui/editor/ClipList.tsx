@@ -2,12 +2,12 @@ import type { ButtonsControl } from '../../app/buttons';
 import type { Button, Clip, Track } from '../../model/types';
 import { useI18n } from '../i18nContext';
 import { ClipEditor, type ClipPreview } from '../clip/ClipEditor';
-import { TrackAdder, type LoadModelTrack } from './TrackAdder';
+import { TrackAdder, type LoadModelTrack, type TrackSearch } from './TrackAdder';
 
 /** Utan ljudmotor, till exempel i tester av redigeraren, går det inte att provlyssna. */
 const NO_PREVIEW: ClipPreview = { play: () => undefined, position: () => Promise.resolve(null) };
 
-interface Props {
+interface Props extends TrackSearch {
   button: Button;
   control: ButtonsControl;
   loadTrack: LoadModelTrack;
@@ -44,7 +44,11 @@ const trackText = (tracks: readonly Track[], uri: string) => {
   return track ? `${track.name} – ${track.artists}` : uri;
 };
 
-function IntroField({ button, control, preview = NO_PREVIEW }: Omit<Props, 'loadTrack'>) {
+function IntroField({
+  button,
+  control,
+  preview = NO_PREVIEW,
+}: Pick<Props, 'button' | 'control' | 'preview'>) {
   const { t } = useI18n();
   const tracks = control.tracks.value;
   return (
@@ -78,7 +82,7 @@ function IntroField({ button, control, preview = NO_PREVIEW }: Omit<Props, 'load
 }
 
 /** Knappens intro och låtar, och fält för att lägga till fler. */
-export function ClipList({ button, control, loadTrack, preview = NO_PREVIEW }: Props) {
+export function ClipList({ button, control, loadTrack, preview = NO_PREVIEW, ...finder }: Props) {
   const { t } = useI18n();
   const tracks = control.tracks.value;
   const addClip = (track: Track) => {
@@ -116,7 +120,7 @@ export function ClipList({ button, control, loadTrack, preview = NO_PREVIEW }: P
           </li>
         ))}
       </ol>
-      <TrackAdder loadTrack={loadTrack} onAdd={addClip} />
+      <TrackAdder loadTrack={loadTrack} onAdd={addClip} {...finder} />
     </fieldset>
   );
 }
