@@ -51,6 +51,9 @@ export const sv = {
   'error.sdkAuth': "Spotifys webbspelare godtog inte inloggningen. Koppla från och anslut igen.",
   'error.playback': "Uppspelningen misslyckades. Försök igen.",
   'error.unknown': "Något gick fel. Försök igen.",
+  'error.notReady': 'Webbläsarspelaren är inte redo än. Vänta några sekunder, eller välj en annan Spotify-enhet.',
+  'track.fromSpotify': 'Från Spotify',
+  'track.openInSpotify': 'Öppna i Spotify',
 };
 
 export type MessageKey = keyof typeof sv;

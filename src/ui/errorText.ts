@@ -21,5 +21,6 @@ export const ERROR_MESSAGES: Record<SpotifyErrorCode, MessageKey> = {
   drm: 'error.drm',
   sdkAuth: 'error.sdkAuth',
   playback: 'error.playback',
+  notReady: 'error.notReady',
   unknown: 'error.unknown',
 };

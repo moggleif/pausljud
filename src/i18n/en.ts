@@ -53,4 +53,7 @@ export const en: Record<MessageKey, string> = {
   'error.sdkAuth': "Spotify’s web player did not accept the login. Disconnect and connect again.",
   'error.playback': "Playback failed. Try again.",
   'error.unknown': "Something went wrong. Try again.",
+  'error.notReady': 'The browser player is not ready yet. Wait a few seconds, or pick another Spotify device.',
+  'track.fromSpotify': 'From Spotify',
+  'track.openInSpotify': 'Open in Spotify',
 };

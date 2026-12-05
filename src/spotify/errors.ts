@@ -18,6 +18,7 @@ export type SpotifyErrorCode =
   | 'drm'
   | 'sdkAuth'
   | 'playback'
+  | 'notReady'
   | 'unknown';
 
 export class SpotifyError extends Error {
