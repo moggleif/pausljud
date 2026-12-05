@@ -5,6 +5,20 @@ import { useI18n } from '../i18nContext';
 export interface DataControl {
   /** Sparar en säkerhetskopia, med inloggningen om `includeLogin` (#24). */
   backup(includeLogin: boolean): Promise<void>;
+  /** Sparar knappar och låtar utan Spotify-uppgifter (#25). */
+  share(): Promise<void>;
+}
+
+function ShareField({ control }: { control: DataControl }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <p class="hint">{t('data.share.hint')}</p>
+      <button type="button" class="secondary" onClick={() => void control.share()}>
+        {t('data.share')}
+      </button>
+    </>
+  );
 }
 
 function BackupField({ control }: { control: DataControl }) {
@@ -41,6 +55,7 @@ export function DataCard({ control }: { control: DataControl }) {
     <section class="card">
       <h2>{t('data.title')}</h2>
       <BackupField control={control} />
+      <ShareField control={control} />
     </section>
   );
 }

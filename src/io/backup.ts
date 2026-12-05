@@ -5,7 +5,7 @@ import type { KeyValueStore } from '../platform/store';
 import { STORAGE_KEYS } from '../spotify/loginHint';
 
 /** Märket som visar att en fil kommer från Pausljud. */
-const FILE_FORMAT = 'pausljud';
+export const FILE_FORMAT = 'pausljud';
 
 /** Allt som behövs för att flytta appen till en annan enhet (#24). */
 export interface BackupFile {

@@ -203,6 +203,9 @@ export const sv = {
   'data.includeLogin.warning':
     'Filen ger då tillgång till ditt Spotify-konto. Hantera den som ett lösenord och dela den inte.',
   'data.backup': 'Spara säkerhetskopia',
+  'data.share.hint':
+    'Ge någon annan samma knappar och låtar. Filen innehåller inga Spotify-uppgifter.',
+  'data.share': 'Dela knappar och låtar',
 };
 
 export type MessageKey = keyof typeof sv;

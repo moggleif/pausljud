@@ -205,4 +205,7 @@ export const en: Record<MessageKey, string> = {
   'data.includeLogin.warning':
     'The file then gives access to your Spotify account. Treat it like a password and do not share it.',
   'data.backup': 'Save backup',
+  'data.share.hint':
+    'Give someone else the same buttons and songs. The file holds no Spotify details.',
+  'data.share': 'Share buttons and songs',
 };
