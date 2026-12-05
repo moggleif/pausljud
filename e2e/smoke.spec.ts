@@ -15,6 +15,9 @@ async function accessibilityViolations(page: Page) {
 
 const LOGGED_IN_AS = sv['spotify.loggedInAs'].replace('{name}', 'Anna');
 
+/** Med sparad inloggning öppnas matchvyn först (#81). Spotify finns under Inställningar. */
+const openSettings = (page: Page) => page.getByRole('button', { name: sv['nav.settings'] }).click();
+
 const pauses = (page: Page) => page.evaluate(() => (window as { __pauses?: number }).__pauses);
 
 test.describe('#94 röktest av det byggda bygget', () => {
@@ -45,6 +48,7 @@ test.describe('#94 röktest av det byggda bygget', () => {
     const net = await fakeSpotify(page);
     await loggedIn(page);
     await page.goto('./');
+    await openSettings(page);
     await expect(page.getByText(LOGGED_IN_AS)).toBeVisible();
     await expect.poll(() => pauses(page)).toBe(0);
 
@@ -70,6 +74,7 @@ test.describe('#94 röktest av det byggda bygget', () => {
     await fakeSpotify(page);
     await loggedIn(page);
     await page.goto('./');
+    await openSettings(page);
     await expect(page.getByText(LOGGED_IN_AS)).toBeVisible();
     expect(await accessibilityViolations(page)).toEqual([]);
   });
@@ -115,6 +120,7 @@ test.describe('#105 Spotify-delen laddas först när den behövs', () => {
     await loggedIn(page);
     const scripts = localScripts(page);
     await page.goto('./');
+    await openSettings(page);
     await expect(page.getByText(LOGGED_IN_AS)).toBeVisible();
     expect(scripts.filter(isSpotifyChunk)).toHaveLength(1);
   });
@@ -135,8 +141,27 @@ test.describe('#28 säkerhet', () => {
     await loggedIn(page);
     await fakeSpotify(page);
     await page.goto('./');
+    await openSettings(page);
     await expect(page.getByText(LOGGED_IN_AS)).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('#81 vyerna', () => {
+  test('#81 med sparad inloggning öppnas matchvyn, som klarar WCAG AA', async ({ page }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await expect(page.getByRole('button', { name: sv['spotify.connect'] })).toHaveCount(0);
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+
+  test('#81 utan inloggning öppnas inställningarna', async ({ page }) => {
+    await fakeSpotify(page);
+    await page.goto('./');
+    await expect(page.getByRole('button', { name: sv['spotify.connect'] })).toBeVisible();
+    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
   });
 });
