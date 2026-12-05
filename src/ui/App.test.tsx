@@ -3,7 +3,6 @@ import { signal, type Signal } from '@preact/signals';
 import { cleanup, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
-import type { ClipState } from '../spotify/clipTest';
 import type { Device } from '../spotify/devices';
 import type { SpotifyErrorCode } from '../spotify/errors';
 import type { PlaybackTarget } from '../spotify/playback';
@@ -36,18 +35,6 @@ function loadedSpotify(): LoadedSpotify {
       error: signal<SpotifyErrorCode | null>(null),
       activate: vi.fn(async () => {}),
     },
-    clip: {
-      state: signal<ClipState>({
-        phase: 'idle',
-        startedAt: 0,
-        endsAt: 0,
-        latencyMs: null,
-        error: null,
-        target: null,
-      }),
-      run: vi.fn(async () => {}),
-    },
-    loadTrack: vi.fn(),
   };
 }
 
@@ -82,5 +69,19 @@ describe('#105 sidan innan Spotify-delen laddats', () => {
       await screen.findByText(sv['spotify.loggedInAs'].replace('{name}', 'Anna')),
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: sv['spotify.connect'] })).toBeNull();
+  });
+});
+
+describe('#83 inställningarna utan testsidan', () => {
+  it('#83 inloggad visas valet av enhet men ingen testpanel', () => {
+    renderApp(signal<LoadedSpotify | null>(loadedSpotify()));
+    expect(screen.getByLabelText(sv['panel.device'])).toBeTruthy();
+    expect(screen.queryByText('Testa uppspelning')).toBeNull();
+    expect(screen.queryByLabelText('Låtlänk från Spotify')).toBeNull();
+  });
+
+  it('#83 texten om testversion är borttagen', () => {
+    renderApp(signal<LoadedSpotify | null>(loadedSpotify()));
+    expect(screen.queryByText(/testversion/)).toBeNull();
   });
 });

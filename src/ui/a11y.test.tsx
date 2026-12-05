@@ -4,7 +4,6 @@ import { signal } from '@preact/signals';
 import { cleanup } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserReport } from '../browser/check';
-import type { ClipState } from '../spotify/clipTest';
 import type { Device } from '../spotify/devices';
 import type { SpotifyErrorCode } from '../spotify/errors';
 import type { PlaybackTarget } from '../spotify/playback';
@@ -13,7 +12,6 @@ import axe from 'axe-core';
 import { accessibilityViolations } from '../test/axe';
 import { App } from './App';
 
-const ID = '4cOdK2wGLETKBW3PvgPWqT';
 const REDIRECT = 'https://moggleif.github.io/pausljud/';
 const CLIENT_ID = '0123456789abcdef0123456789abcdef';
 const DEVICES: Device[] = [
@@ -26,21 +24,11 @@ const REPORT: BrowserReport = {
   mobile: false,
   advice: ['browser.advice.firefox'],
 };
-const PLAYING: ClipState = {
-  phase: 'playing',
-  startedAt: 0,
-  endsAt: 10_000,
-  latencyMs: 120,
-  error: null,
-  target: { kind: 'web' },
-};
-
 interface Scenario {
   loggedIn: boolean;
   lang?: 'sv' | 'en';
   authError?: SpotifyErrorCode | null;
   webStatus?: WebPlayerStatus;
-  clip?: ClipState;
   report?: BrowserReport | null;
 }
 
@@ -62,20 +50,8 @@ function renderApp(s: Scenario) {
     error: signal<SpotifyErrorCode | null>(null),
     activate: vi.fn(async () => {}),
   };
-  const clip = {
-    state: signal<ClipState>(s.clip ?? { ...PLAYING, phase: 'idle', target: null }),
-    run: vi.fn(async () => {}),
-  };
-  const loadTrack = vi.fn(async () => ({
-    id: ID,
-    uri: `spotify:track:${ID}`,
-    name: 'Låt',
-    artists: 'A',
-    durationMs: 200_000,
-    image: '',
-  }));
   // Utloggad visas kortet innan Spotify-delen laddats (#105).
-  const spotify = s.loggedIn ? { session, web, clip, loadTrack } : null;
+  const spotify = s.loggedIn ? { session, web } : null;
   return renderWithI18n(
     <App
       report={signal(s.report === undefined ? REPORT : s.report)}
@@ -102,9 +78,8 @@ describe('#93 tillgänglighet', () => {
     ['utan inloggning på engelska', { loggedIn: false, lang: 'en' }],
     ['med inloggningsfel', { loggedIn: false, authError: 'invalidClient' }],
     ['medan webbläsarkontrollen pågår', { loggedIn: false, report: null }],
-    ['inloggad med testpanelen', { loggedIn: true }],
+    ['inloggad med val av enhet', { loggedIn: true }],
     ['inloggad på engelska', { loggedIn: true, lang: 'en' }],
-    ['inloggad medan ett klipp spelas', { loggedIn: true, clip: PLAYING }],
     ['inloggad när spelaren ansluter', { loggedIn: true, webStatus: 'connecting' }],
   ];
 
