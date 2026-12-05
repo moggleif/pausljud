@@ -35,6 +35,8 @@ export function createAppStore({ open, persist }: AppStoreDeps) {
   const data = signal<AppData>(emptyAppData());
   const status = signal<StorageStatus>('loading');
   const persistence = signal<Persistence | null>(null);
+  /** Sant när inget fanns sparat, alltså första gången appen öppnas. */
+  const fresh = signal(false);
   let docs: DocumentStore | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let persistRequested = false;
@@ -53,11 +55,14 @@ export function createAppStore({ open, persist }: AppStoreDeps) {
     data,
     status,
     persistence,
+    fresh,
 
     async load() {
       try {
         docs = await open();
-        data.value = readable(await docs.read(APP_DATA_KEY));
+        const saved = await docs.read(APP_DATA_KEY);
+        fresh.value = saved === undefined;
+        data.value = readable(saved);
         status.value = 'ready';
       } catch {
         status.value = 'unavailable';

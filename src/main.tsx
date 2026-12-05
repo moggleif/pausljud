@@ -1,5 +1,6 @@
 import { computed, effect, signal } from '@preact/signals';
 import { render } from 'preact';
+import { createButtonsControl, withDefaultButtons } from './app/buttons';
 import { activeProfile, createMatchControl } from './app/match';
 import { connectVolume, createSettingsControl } from './app/settings';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
@@ -52,7 +53,10 @@ function createStorage(win: Window) {
     open: () => openIndexedDb(win.indexedDB),
     persist: () => requestPersistence(win.navigator.storage),
   });
-  void appStore.load();
+  void appStore.load().then(() => {
+    // Första gången finns standardknapparna (#22).
+    if (appStore.fresh.value) appStore.update(withDefaultButtons);
+  });
   // Det som väntar på att sparas ska inte gå förlorat när sidan stängs.
   win.addEventListener('pagehide', () => void appStore.flush());
   return appStore;
@@ -123,6 +127,14 @@ function startApp(win: Window, root: HTMLElement) {
         storage={appStore}
         match={match}
         settings={createSettingsControl(appStore)}
+        buttons={{
+          control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
+          loadTrack: async (id) => {
+            const parts = await loader.ensure();
+            if (!parts) throw new Error('Spotify-delen kunde inte laddas.');
+            return parts.loadTrack(id);
+          },
+        }}
         initialView={hasSpotifyLogin(store, win.location.href) ? 'match' : 'settings'}
         enginePlaying={enginePlaying}
         showStopKeys={hasKeyboardHint((query) => win.matchMedia(query).matches)}

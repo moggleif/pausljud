@@ -2,6 +2,9 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import type { SettingsControl } from '../app/settings';
 import { SettingsView } from './settings/SettingsView';
+import type { ButtonsControl } from '../app/buttons';
+import { ButtonEditor } from './editor/ButtonEditor';
+import type { LoadModelTrack } from './editor/TrackAdder';
 import { TopBar, type View } from './TopBar';
 import type { BrowserReport } from '../browser/check';
 import { BrowserCheckCard } from './BrowserCheckCard';
@@ -39,6 +42,8 @@ export interface AppProps {
   initialView?: View;
   /** Inställningsvyns ändringar (#81). */
   settings?: SettingsControl;
+  /** Knappredigeraren och hur en låt hämtas från Spotify (#22). */
+  buttons?: { control: ButtonsControl; loadTrack: LoadModelTrack };
   /** Matchvyn (#18). */
   match?: AppMatch;
   /** Ljudmotorn spelar något. */
@@ -111,10 +116,17 @@ function SettingsSection({ props }: { props: AppProps }) {
   return <SettingsView control={props.settings}>{parts}</SettingsView>;
 }
 
+function ViewContent({ view, props }: { view: View; props: AppProps }) {
+  if (view === 'match') return <MatchSection match={props.match} />;
+  if (view === 'buttons' && props.buttons)
+    return <ButtonEditor control={props.buttons.control} loadTrack={props.buttons.loadTrack} />;
+  return <SettingsSection props={props} />;
+}
+
 export function App(props: AppProps) {
   const { t } = useI18n();
   const [view, setView] = useState<View>(props.initialView ?? 'settings');
-  const { storage, match, onStop, showStopKeys = true, enginePlaying } = props;
+  const { storage, onStop, showStopKeys = true, enginePlaying } = props;
 
   return (
     <>
@@ -123,7 +135,7 @@ export function App(props: AppProps) {
         <p class="notice">{t('app.testNotice')}</p>
         <main>
           <StorageState storage={storage} />
-          {view === 'match' ? <MatchSection match={match} /> : <SettingsSection props={props} />}
+          <ViewContent view={view} props={props} />
         </main>
         <Footer />
       </div>
