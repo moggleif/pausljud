@@ -320,3 +320,66 @@ footer {
     animation: none;
   }
 }
+
+.match {
+  margin-bottom: 24px;
+}
+
+.now-playing {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  font-weight: 600;
+}
+
+.match-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.match-group h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.match-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.match-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 12px;
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  background: var(--button-color, #2f5fb3);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.match-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.match-button.playing {
+  border-color: var(--text);
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+.match-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}

@@ -1,4 +1,4 @@
-import type { Signal } from '@preact/signals';
+import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { BrowserReport } from '../browser/check';
 import { BrowserCheckCard } from './BrowserCheckCard';
 import { Footer } from './Footer';
@@ -6,6 +6,8 @@ import { useI18n } from './i18nContext';
 import type { LoadTrack, PanelClip, PanelSession, PanelWeb } from './panelTypes';
 import { PlaybackTestCard } from './PlaybackTestCard';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
+import { MatchView, type MatchPlaying } from './match/MatchView';
+import type { Profile } from '../model/types';
 import { StopBar } from './StopBar';
 import { StorageNotice } from './StorageNotice';
 import type { StorageStatus } from '../storage/appStore';
@@ -30,16 +32,43 @@ export interface AppProps {
   redirectUri: string;
   copyText: (text: string) => Promise<void>;
   onStop: () => void;
+  /** Matchvyn (#18). */
+  match?: AppMatch;
+  /** Ljudmotorn spelar något. */
+  enginePlaying?: ReadonlySignal<boolean>;
   /** Lagringens läge (#7). */
   storage?: { status: Signal<StorageStatus>; persistence: Signal<Persistence | null> };
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
   showStopKeys?: boolean;
 }
 
+interface AppMatch {
+  profile: ReadonlySignal<Profile>;
+  playing: ReadonlySignal<MatchPlaying | null>;
+  now: ReadonlySignal<number>;
+  onPress: (buttonId: string) => void;
+}
+
+function MatchSection({ match }: { match?: AppMatch }) {
+  if (!match) return null;
+  return (
+    <MatchView
+      profile={match.profile.value}
+      playing={match.playing.value}
+      now={match.now.value}
+      onPress={match.onPress}
+    />
+  );
+}
+
 function StorageState({ storage }: Pick<AppProps, 'storage'>) {
   if (!storage) return null;
   return <StorageNotice status={storage.status.value} persistence={storage.persistence.value} />;
 }
+
+/** STOPP pulserar när testpanelen eller ljudmotorn spelar. */
+const isPlaying = (loaded: LoadedSpotify | null, engine?: ReadonlySignal<boolean>) =>
+  (loaded?.clip.state.value.phase ?? 'idle') !== 'idle' || engine?.value === true;
 
 export function App({
   report,
@@ -51,6 +80,8 @@ export function App({
   onStop,
   showStopKeys = true,
   storage,
+  match,
+  enginePlaying,
 }: AppProps) {
   const { t } = useI18n();
   const loaded = spotify.value;
@@ -62,6 +93,7 @@ export function App({
         <p class="notice">{t('app.testNotice')}</p>
         <main>
           <StorageState storage={storage} />
+          <MatchSection match={match} />
           <BrowserCheckCard report={report.value} />
           <SpotifyCard
             session={loaded?.session ?? pendingSession}
@@ -80,11 +112,7 @@ export function App({
         </main>
         <Footer />
       </div>
-      <StopBar
-        onStop={onStop}
-        showKeys={showStopKeys}
-        playing={(loaded?.clip.state.value.phase ?? 'idle') !== 'idle'}
-      />
+      <StopBar onStop={onStop} showKeys={showStopKeys} playing={isPlaying(loaded, enginePlaying)} />
     </>
   );
 }

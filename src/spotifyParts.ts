@@ -1,4 +1,5 @@
 import { createSession } from './app/session';
+import { createSpotifyBackend } from './audio/spotifyBackend';
 import { browserEnvFromWindow, defaultTargetKind } from './browser/check';
 import type { KeyValueStore } from './platform/store';
 import { createSpotifyApi, keepTokenFresh } from './spotify/api';
@@ -39,5 +40,6 @@ export function createSpotifyParts(win: Window, store: KeyValueStore) {
   void session.boot().then(() => {
     if (session.loggedIn.value) keepTokenFresh(auth);
   });
-  return { session, web, clip, loadTrack: (id: string) => getTrack(api, id) };
+  const backend = createSpotifyBackend({ api, web, target: () => session.target.value });
+  return { session, web, clip, backend, loadTrack: (id: string) => getTrack(api, id) };
 }

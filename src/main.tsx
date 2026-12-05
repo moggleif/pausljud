@@ -1,6 +1,10 @@
-import { signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { render } from 'preact';
+import { activeProfile, createMatchControl } from './app/match';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
+import { createAudioEngine } from './audio/engine';
+import { notReadyBackend } from './audio/notReady';
+import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
 import { hasKeyboardHint } from './browser/pointer';
 import { createI18n } from './i18n';
@@ -53,12 +57,59 @@ function createStorage(win: Window) {
   return appStore;
 }
 
+type AppStore = ReturnType<typeof createStorage>;
+type Loader = ReturnType<typeof createSpotify>['loader'];
+
+const PERCENT = 100;
+/** Hur ofta återstående tid räknas om medan något spelar. */
+const CLOCK_TICK_MS = 250;
+
+/** En klocka som bara tickar medan något spelar. */
+function createClock(win: Window, running: () => boolean) {
+  const now = signal(Date.now());
+  let timer: number | undefined;
+  effect(() => {
+    win.clearInterval(timer);
+    if (running()) timer = win.setInterval(() => (now.value = Date.now()), CLOCK_TICK_MS);
+  });
+  return now;
+}
+
+/** Ljudmotorn och matchvyn (#15, #18). Spotify blir ljudkälla när den delen laddats. */
+function createMatch(win: Window, appStore: AppStore, loader: Loader) {
+  const settings = () => appStore.data.value.settings;
+  const engine = createAudioEngine({
+    backend: () => loader.parts.value?.backend ?? notReadyBackend,
+    fadeMs: () => settings().fadeMs,
+    volume: settings().volume / PERCENT,
+  });
+  effect(() => engine.setVolume(settings().volume / PERCENT));
+  const profile = computed(() => activeProfile(appStore.data.value));
+  const control = createMatchControl({
+    profile: () => profile.value,
+    engine: () => engine,
+    selector: createSelector(),
+  });
+  const playing = computed(() => (engine.state.value.phase === 'idle' ? null : engine.state.value));
+  const enginePlaying = computed(() => playing.value !== null);
+  const match = {
+    profile,
+    playing,
+    now: createClock(win, () => enginePlaying.value),
+    onPress: (id: string) => {
+      void loader.ensure().then(() => control.press(id));
+    },
+  };
+  return { engine, match, enginePlaying };
+}
+
 /** Kopplar ihop hela appen och visar den i `root`. */
 function startApp(win: Window, root: HTMLElement) {
   const store = createLocalStore(browserStorage(win));
   const i18n = createI18n({ store, root: win.document.documentElement });
   const { loader, pending } = createSpotify(win, store);
   const appStore = createStorage(win);
+  const { engine, match, enginePlaying } = createMatch(win, appStore, loader);
   render(
     <I18nContext.Provider value={i18n}>
       <App
@@ -69,10 +120,15 @@ function startApp(win: Window, root: HTMLElement) {
         redirectUri={redirectUriFor(win.location.href)}
         copyText={(text) => win.navigator.clipboard.writeText(text)}
         storage={appStore}
+        match={match}
+        enginePlaying={enginePlaying}
         showStopKeys={hasKeyboardHint((query) => win.matchMedia(query).matches)}
         onStop={() => {
+          void engine.stop();
+          // Ljudmotorn pausar alltid Spotify. Testpanelen behöver bara stoppas om den spelar.
           const parts = loader.parts.value;
-          if (parts) void parts.clip.stop(parts.session.target.value);
+          if (parts && parts.clip.state.value.phase !== 'idle')
+            void parts.clip.stop(parts.session.target.value);
         }}
       />
     </I18nContext.Provider>,
