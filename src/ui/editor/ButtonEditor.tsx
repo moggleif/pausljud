@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { ButtonsControl } from '../../app/buttons';
 import type { Button } from '../../model/types';
+import { suggestHotkey } from '../../app/hotkeys';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 import { ButtonForm, type LoadModelTrack } from './ButtonForm';
@@ -101,7 +102,11 @@ export function ButtonEditor({
           <ButtonRow key={b.id} button={b} control={control} onEdit={setEditing} />
         ))}
       </ul>
-      <button type="button" class="primary" onClick={() => setEditing(control.add())}>
+      <button
+        type="button"
+        class="primary"
+        onClick={() => setEditing(control.add({ hotkey: suggestHotkey(buttons) }))}
+      >
         {t('editor.add')}
       </button>
       {current && (

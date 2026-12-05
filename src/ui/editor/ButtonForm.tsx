@@ -1,4 +1,6 @@
+import { useState } from 'preact/hooks';
 import type { ButtonsControl } from '../../app/buttons';
+import { duplicateHotkeys, hotkeyFromInput } from '../../app/hotkeys';
 import { BUTTON_COLORS } from '../../app/buttons';
 import type { Button } from '../../model/types';
 import { buttonLabel } from '../buttonLabel';
@@ -15,9 +17,6 @@ interface FormProps {
   button: Button;
   control: ButtonsControl;
 }
-
-/** Snabbtangenten är ett tecken. Det senast skrivna gäller. */
-const hotkeyOf = (text: string) => text.slice(-1).toLowerCase() || null;
 
 function LooksFields({ button, control }: FormProps) {
   const { t } = useI18n();
@@ -61,6 +60,42 @@ function LooksFields({ button, control }: FormProps) {
   );
 }
 
+function HotkeyField({ button, control }: FormProps) {
+  const { t } = useI18n();
+  const [reserved, setReserved] = useState(false);
+  const duplicate =
+    button.hotkey !== null && duplicateHotkeys(control.buttons.value).has(button.hotkey);
+  const warning = reserved
+    ? 'editor.hotkey.reserved'
+    : duplicate
+      ? 'editor.hotkey.duplicate'
+      : null;
+  return (
+    <div class="field">
+      <label for="button-hotkey">{t('editor.hotkey')}</label>
+      <input
+        id="button-hotkey"
+        value={button.hotkey ?? ''}
+        maxLength={2}
+        autocomplete="off"
+        onInput={(e) => {
+          const result = hotkeyFromInput(e.currentTarget.value);
+          setReserved(!result.ok);
+          if (result.ok) control.change(button.id, { hotkey: result.hotkey });
+          else e.currentTarget.value = button.hotkey ?? '';
+        }}
+      />
+      {warning ? (
+        <p class="hint warn" role="alert">
+          {t(warning)}
+        </p>
+      ) : (
+        <p class="hint">{t('editor.hotkey.hint')}</p>
+      )}
+    </div>
+  );
+}
+
 function PlaceFields({ button, control }: FormProps) {
   const { t } = useI18n();
   const change = (patch: Partial<Button>) => control.change(button.id, patch);
@@ -80,16 +115,7 @@ function PlaceFields({ button, control }: FormProps) {
           ))}
         </select>
       </div>
-      <div class="field">
-        <label for="button-hotkey">{t('editor.hotkey')}</label>
-        <input
-          id="button-hotkey"
-          value={button.hotkey ?? ''}
-          maxLength={2}
-          autocomplete="off"
-          onInput={(e) => change({ hotkey: hotkeyOf(e.currentTarget.value) })}
-        />
-      </div>
+      <HotkeyField button={button} control={control} />
     </>
   );
 }
