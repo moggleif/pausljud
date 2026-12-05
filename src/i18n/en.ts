@@ -198,4 +198,11 @@ export const en: Record<MessageKey, string> = {
     'Is your device missing? Open Spotify on it, play something briefly and press Refresh the list.',
   'panel.webNotUsable':
     'This browser cannot play Spotify here. Pick another Spotify device in the list.',
+  'data.title': 'Data',
+  'data.backup.hint':
+    'A backup holds every profile, button, song and setting. Open it on another device to move everything there.',
+  'data.includeLogin': 'Include the Spotify login',
+  'data.includeLogin.warning':
+    'The file then gives access to your Spotify account. Treat it like a password and do not share it.',
+  'data.backup': 'Save backup',
 };

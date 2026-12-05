@@ -12,6 +12,7 @@ import { BrowserCheckCard } from './BrowserCheckCard';
 import { Footer } from './Footer';
 import type { PanelSession, PanelWeb } from './panelTypes';
 import { PlaybackCard } from './PlaybackCard';
+import { DataCard, type DataControl } from './data/DataCard';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
@@ -54,6 +55,8 @@ export interface AppProps {
   enginePlaying?: ReadonlySignal<boolean>;
   /** Lagringens läge (#7). */
   storage?: { status: Signal<StorageStatus>; persistence: Signal<Persistence | null> };
+  /** Säkerhetskopia och andra sätt att flytta data (#24). */
+  data?: DataControl;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
   showStopKeys?: boolean;
 }
@@ -130,7 +133,12 @@ function SpotifyParts({ loaded, props }: SpotifyPartsProps) {
 function SettingsSection({ props }: { props: AppProps }) {
   const parts = <SpotifyParts loaded={props.spotify.value} props={props} />;
   if (!props.settings) return parts;
-  return <SettingsView control={props.settings}>{parts}</SettingsView>;
+  return (
+    <SettingsView control={props.settings}>
+      {parts}
+      {props.data && <DataCard control={props.data} />}
+    </SettingsView>
+  );
 }
 
 function ViewContent({ view, props }: { view: View; props: AppProps }) {
