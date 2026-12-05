@@ -52,11 +52,11 @@ afterEach(cleanup);
 describe('#81 inställningsvyn', () => {
   it('#81 volym och uttoningstid visas och sparas', async () => {
     const s = await renderSettings();
-    const volume = screen.getByLabelText(new RegExp(sv['settings.volume'])) as HTMLInputElement;
+    const volume = screen.getByLabelText<HTMLInputElement>(new RegExp(sv['settings.volume']));
     expect(volume.value).toBe('80');
     fireEvent.input(volume, { target: { value: '35' } });
     expect(s.store.data.value.settings.volume).toBe(35);
-    const fade = screen.getByLabelText(sv['settings.fade']) as HTMLInputElement;
+    const fade = screen.getByLabelText<HTMLInputElement>(sv['settings.fade']);
     expect(fade.value).toBe('2');
     fireEvent.change(fade, { target: { value: '3,5' } });
     expect(s.store.data.value.settings.fadeMs).toBe(3_500);
