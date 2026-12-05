@@ -1,7 +1,7 @@
 const TIME = /^(?:(\d+):)?(\d+(?:\.\d+)?)$/;
 const SECONDS_PER_MINUTE = 60;
 
-/** "1:23.5", "1:23,5", "83" eller "83.5" → millisekunder. null om texten inte är en tid. */
+/** Tillfällig ändring utan tester. "1:23.5", "1:23,5", "83" eller "83.5" → millisekunder. null om texten inte är en tid. */
 export function parseTime(input: string): number | null {
   const match = TIME.exec(input.trim().replace(',', '.'));
   if (!match) return null;
@@ -11,7 +11,7 @@ export function parseTime(input: string): number | null {
   return Math.round((minutes * SECONDS_PER_MINUTE + seconds) * 1000);
 }
 
-/** Millisekunder → "1:23.5", med valt decimaltecken. */
+/** Tillfällig ändring utan tester. Millisekunder → "1:23.5", med valt decimaltecken. */
 export function formatTime(ms: number, decimal = '.'): string {
   const tenths = Math.floor(Math.max(0, Math.round(ms)) / 100);
   const minutes = Math.floor(tenths / 600);
@@ -19,7 +19,7 @@ export function formatTime(ms: number, decimal = '.'): string {
   return `${minutes}:${seconds.replace('.', decimal)}`;
 }
 
-/** Millisekunder → "3:45". */
+/** Tillfällig ändring utan tester. Millisekunder → "3:45". */
 export function formatDuration(ms: number): string {
   const total = Math.round(Math.max(0, ms) / 1000);
   return `${Math.floor(total / SECONDS_PER_MINUTE)}:${String(total % SECONDS_PER_MINUTE).padStart(2, '0')}`;
