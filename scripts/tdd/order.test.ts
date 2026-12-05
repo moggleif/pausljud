@@ -105,6 +105,25 @@ describe('#98 kontroll av TDD-ordningen', () => {
     expect(checkTddOrder([empty], NO_LINKS)).toHaveLength(1);
   });
 
+  it('#98 en commit som återställs senare i samma PR kontrolleras inte', () => {
+    const bad = commit('Tillfällig ändring', ['src/util/time.ts'], 'Refs #59');
+    const revert = commit(
+      'Ta bort den tillfälliga ändringen',
+      ['src/util/time.ts'],
+      `This reverts commit ${bad.sha}.\n\nRefs #59`,
+    );
+    expect(checkTddOrder([bad, revert], NO_LINKS)).toEqual([]);
+  });
+
+  it('#98 en återställning av en commit utanför PR:en kontrolleras som vanligt', () => {
+    const revert = commit(
+      'Ta bort något gammalt',
+      ['src/util/time.ts'],
+      'This reverts commit 0123456789abcdef.\n\nRefs #59',
+    );
+    expect(checkTddOrder([revert], NO_LINKS)).toHaveLength(1);
+  });
+
   it('#98 sammanslagningar från main kontrolleras inte', () => {
     const commits = [commit("Merge branch 'main' into feature", ['src/util/time.ts'])];
     expect(checkTddOrder(commits, NO_LINKS)).toEqual([]);
