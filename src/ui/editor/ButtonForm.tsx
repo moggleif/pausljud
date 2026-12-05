@@ -1,0 +1,156 @@
+import type { ButtonsControl } from '../../app/buttons';
+import { BUTTON_COLORS } from '../../app/buttons';
+import type { Button } from '../../model/types';
+import { buttonLabel } from '../buttonLabel';
+import { useI18n } from '../i18nContext';
+import { ClipList } from './ClipList';
+import type { LoadModelTrack } from './TrackAdder';
+
+export type { LoadModelTrack } from './TrackAdder';
+
+const GROUPS = ['home', 'general', 'away'] as const;
+const PICKS = ['first', 'sequence', 'random'] as const;
+
+interface FormProps {
+  button: Button;
+  control: ButtonsControl;
+}
+
+/** Snabbtangenten är ett tecken. Det senast skrivna gäller. */
+const hotkeyOf = (text: string) => text.slice(-1).toLowerCase() || null;
+
+function LooksFields({ button, control }: FormProps) {
+  const { t } = useI18n();
+  const change = (patch: Partial<Button>) => control.change(button.id, patch);
+  return (
+    <>
+      <div class="field">
+        <label for="button-name">{t('editor.name')}</label>
+        <input
+          id="button-name"
+          value={button.name}
+          placeholder={buttonLabel({ ...button, name: '' }, t)}
+          maxLength={60}
+          onInput={(e) => change({ name: e.currentTarget.value })}
+        />
+      </div>
+      <div class="field">
+        <label for="button-color">{t('editor.color')}</label>
+        <select
+          id="button-color"
+          value={button.color}
+          onChange={(e) => change({ color: e.currentTarget.value })}
+        >
+          {BUTTON_COLORS.map((color, index) => (
+            <option key={color} value={color}>
+              {t(`editor.colors.${index}` as 'editor.colors.0')}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div class="field">
+        <label for="button-icon">{t('editor.icon')}</label>
+        <input
+          id="button-icon"
+          value={button.icon}
+          maxLength={16}
+          onInput={(e) => change({ icon: e.currentTarget.value })}
+        />
+      </div>
+    </>
+  );
+}
+
+function PlaceFields({ button, control }: FormProps) {
+  const { t } = useI18n();
+  const change = (patch: Partial<Button>) => control.change(button.id, patch);
+  return (
+    <>
+      <div class="field">
+        <label for="button-group">{t('editor.group')}</label>
+        <select
+          id="button-group"
+          value={button.group}
+          onChange={(e) => change({ group: e.currentTarget.value as Button['group'] })}
+        >
+          {GROUPS.map((g) => (
+            <option key={g} value={g}>
+              {t(`match.group.${g}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div class="field">
+        <label for="button-hotkey">{t('editor.hotkey')}</label>
+        <input
+          id="button-hotkey"
+          value={button.hotkey ?? ''}
+          maxLength={2}
+          autocomplete="off"
+          onInput={(e) => change({ hotkey: hotkeyOf(e.currentTarget.value) })}
+        />
+      </div>
+    </>
+  );
+}
+
+function PlayFields({ button, control }: FormProps) {
+  const { t } = useI18n();
+  return (
+    <>
+      <div class="field">
+        <label for="button-pick">{t('editor.pick')}</label>
+        <select
+          id="button-pick"
+          value={button.pick}
+          onChange={(e) =>
+            control.change(button.id, { pick: e.currentTarget.value as Button['pick'] })
+          }
+        >
+          {PICKS.map((p) => (
+            <option key={p} value={p}>
+              {t(`editor.pick.${p}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div class="field checkbox">
+        <input
+          id="button-auto"
+          type="checkbox"
+          checked={button.autoContinue}
+          onChange={(e) => control.change(button.id, { autoContinue: e.currentTarget.checked })}
+        />
+        <label for="button-auto">{t('editor.autoContinue')}</label>
+      </div>
+    </>
+  );
+}
+
+/** Formuläret för en knapp: utseende, plats, låtar och låtval. */
+export function ButtonForm({
+  button,
+  control,
+  loadTrack,
+  onDone,
+}: FormProps & { loadTrack: LoadModelTrack; onDone: () => void }) {
+  const { t } = useI18n();
+  return (
+    <form
+      class="editor-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onDone();
+      }}
+    >
+      <h3>{buttonLabel(button, t) || t('editor.unnamed')}</h3>
+      <LooksFields button={button} control={control} />
+      <PlaceFields button={button} control={control} />
+      <ClipList button={button} control={control} loadTrack={loadTrack} />
+      <PlayFields button={button} control={control} />
+      <button type="submit" class="primary">
+        {t('editor.done')}
+      </button>
+    </form>
+  );
+}

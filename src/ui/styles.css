@@ -405,3 +405,81 @@ footer {
   font-size: 1.8rem;
   line-height: 1;
 }
+
+.editor-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.editor-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--button-color, #2f5fb3);
+}
+
+.editor-name {
+  flex: 1;
+  font-weight: 700;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.editor-actions button {
+  padding: 6px 10px;
+}
+
+button.danger {
+  background: var(--stop);
+  color: #fff;
+}
+
+.editor-form {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+}
+
+.editor-form h3 {
+  margin: 0 0 8px;
+}
+
+.clips {
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  margin: 12px 0;
+  padding: 8px 12px;
+}
+
+.clip-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.field.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}

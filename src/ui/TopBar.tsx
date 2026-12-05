@@ -1,8 +1,8 @@
 import { useI18n } from './i18nContext';
 
-export type View = 'match' | 'settings';
+export type View = 'match' | 'buttons' | 'settings';
 
-const VIEWS: readonly View[] = ['match', 'settings'];
+const VIEWS: readonly View[] = ['match', 'buttons', 'settings'];
 
 /** Rubriken, vyerna och knappen som byter till det andra språket. */
 export function TopBar({ view, onNavigate }: { view: View; onNavigate: (view: View) => void }) {
