@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkBrowser, detectBrowser, WIDEVINE, type BrowserEnv } from './check';
+import { checkBrowser, defaultTargetKind, detectBrowser, WIDEVINE, type BrowserEnv } from './check';
 
 const UA = {
   chrome:
@@ -12,6 +12,7 @@ const UA = {
   edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0',
   iphone:
     'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1',
+  mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Safari/605.1.15',
 };
 
 const drmOk = () => vi.fn().mockResolvedValue({});
@@ -108,5 +109,41 @@ describe('#40 webbläsarkontroll', () => {
     const report = await checkBrowser(env({ userAgent: UA.iphone, mobile: true }));
     expect(report.mobile).toBe(true);
     expect(report.advice).toEqual(['browser.advice.mobile']);
+  });
+});
+
+describe('#77 mobil och iPad som låtsas vara dator', () => {
+  it('#77 mobil user agent ger mobil även när userAgentData.mobile är falskt', async () => {
+    const report = await checkBrowser(env({ userAgent: UA.iphone, mobile: false }));
+    expect(report.mobile).toBe(true);
+    expect(report.advice).toEqual(['browser.advice.mobile']);
+  });
+
+  it('#77 userAgentData.mobile sant ger mobil även med dator-user agent', async () => {
+    const report = await checkBrowser(env({ userAgent: UA.chrome, mobile: true }));
+    expect(report.mobile).toBe(true);
+  });
+
+  it('#77 Mac-user agent med fem pekpunkter ger mobil (iPad)', async () => {
+    const report = await checkBrowser(env({ userAgent: UA.mac, maxTouchPoints: 5 }));
+    expect(report.mobile).toBe(true);
+  });
+
+  it('#77 Mac-user agent utan pekskärm ger dator', async () => {
+    const withoutTouch = await checkBrowser(env({ userAgent: UA.mac, maxTouchPoints: 0 }));
+    const oneTouchPoint = await checkBrowser(env({ userAgent: UA.mac, maxTouchPoints: 1 }));
+    expect(withoutTouch.mobile).toBe(false);
+    expect(oneTouchPoint.mobile).toBe(false);
+  });
+
+  it('#77 pekskärm på en dator som inte är Mac ger dator', async () => {
+    const report = await checkBrowser(env({ userAgent: UA.chrome, maxTouchPoints: 10 }));
+    expect(report.mobile).toBe(false);
+  });
+
+  it('#77 mobil ger Spotify Connect som standardenhet, dator ger webbläsaren', () => {
+    expect(defaultTargetKind(env({ userAgent: UA.iphone, mobile: false }))).toBe('connect');
+    expect(defaultTargetKind(env({ userAgent: UA.mac, maxTouchPoints: 5 }))).toBe('connect');
+    expect(defaultTargetKind(env({ userAgent: UA.chrome }))).toBe('web');
   });
 });
