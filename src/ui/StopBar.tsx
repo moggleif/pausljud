@@ -1,10 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useI18n } from './i18nContext';
-
-const TYPING_TARGETS = 'input, textarea, select, [contenteditable="true"]';
-
-const isTyping = (target: EventTarget | null) =>
-  target instanceof Element && target.closest(TYPING_TARGETS) !== null;
+import { isTyping } from './typing';
 
 /** Esc stoppar alltid. Mellanslag stoppar utom när man skriver i ett fält. */
 function useStopShortcuts(onStop: () => void) {

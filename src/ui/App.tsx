@@ -16,6 +16,7 @@ import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { MatchView, type MatchPlaying } from './match/MatchView';
 import type { Profile } from '../model/types';
 import { StopBar } from './StopBar';
+import { useHotkeys } from './hotkeys/useHotkeys';
 import { StorageNotice } from './StorageNotice';
 import type { StorageStatus } from '../storage/appStore';
 import type { Persistence } from '../storage/persist';
@@ -71,6 +72,12 @@ function MatchSection({ match }: { match?: AppMatch }) {
       onPress={match.onPress}
     />
   );
+}
+
+/** Snabbtangenterna gäller i alla vyer, utom när man skriver i ett fält (#20). */
+function MatchHotkeys({ match }: { match: AppMatch }) {
+  useHotkeys(match.profile.value.buttons, match.onPress);
+  return null;
 }
 
 function StorageState({ storage }: Pick<AppProps, 'storage'>) {
@@ -136,6 +143,7 @@ export function App(props: AppProps) {
         <main>
           <StorageState storage={storage} />
           <ViewContent view={view} props={props} />
+          {props.match && <MatchHotkeys match={props.match} />}
         </main>
         <Footer />
       </div>

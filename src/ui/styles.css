@@ -483,3 +483,16 @@ button.danger {
   align-items: center;
   gap: 8px;
 }
+
+.match-key {
+  font-size: 0.8rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 35%);
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .match-key {
+    display: none;
+  }
+}

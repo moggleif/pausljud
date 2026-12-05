@@ -54,6 +54,7 @@ function MatchButton({
         </span>
       )}
       <span class="match-name">{buttonLabel(button, t)}</span>
+      {button.hotkey && <kbd class="match-key">{button.hotkey.toUpperCase()}</kbd>}
     </button>
   );
 }
