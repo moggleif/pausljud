@@ -34,7 +34,7 @@ describe('#13 Spotify-attribution', () => {
 
   it('#13 länken öppnar låten hos Spotify i ny flik', () => {
     show();
-    const link = screen.getByRole('link', { name: sv['track.openInSpotify'] }) as HTMLAnchorElement;
+    const link = screen.getByRole<HTMLAnchorElement>('link', { name: sv['track.openInSpotify'] });
     expect(link.href).toBe(`https://open.spotify.com/track/${ID}`);
     expect(link.target).toBe('_blank');
     expect(link.rel).toContain('noopener');

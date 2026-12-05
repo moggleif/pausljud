@@ -52,15 +52,16 @@ const DRM_ADVICE: Record<BrowserFamily, MessageKey> = {
  * Vivaldi döljer sig ofta som Chromium, så den känns bara igen när den själv säger det.
  * Råden för Chromium nämner därför också Vivaldi.
  */
+// eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
 export function detectBrowser({ userAgent: ua, brands = [] }: BrowserEnv): BrowserFamily {
   const brand = (name: string) => brands.includes(name);
-  if (brand('Vivaldi') || /Vivaldi\//.test(ua)) return 'vivaldi';
-  if (/Firefox\//.test(ua)) return 'firefox';
-  if (brand('Microsoft Edge') || /Edg\//.test(ua)) return 'edge';
+  if (brand('Vivaldi') || ua.includes('Vivaldi/')) return 'vivaldi';
+  if (ua.includes('Firefox/')) return 'firefox';
+  if (brand('Microsoft Edge') || ua.includes('Edg/')) return 'edge';
   if (brand('Google Chrome')) return 'chrome';
-  if (brand('Chromium') || /Chromium\//.test(ua)) return 'chromium';
-  if (/Chrome\//.test(ua)) return 'chrome';
-  if (/Safari\//.test(ua)) return 'safari';
+  if (brand('Chromium') || ua.includes('Chromium/')) return 'chromium';
+  if (ua.includes('Chrome/')) return 'chrome';
+  if (ua.includes('Safari/')) return 'safari';
   return 'other';
 }
 
@@ -100,9 +101,15 @@ interface UserAgentData {
   mobile?: boolean;
 }
 
+/** requestMediaKeySystemAccess saknas utanför säkra sammanhang, trots att DOM-typerna säger annat. */
+type NavigatorWithOptionals = Omit<Navigator, 'requestMediaKeySystemAccess'> & {
+  userAgentData?: UserAgentData;
+  requestMediaKeySystemAccess?: Navigator['requestMediaKeySystemAccess'];
+};
+
 /** Läser webbläsarens egna uppgifter. */
 export function browserEnvFromWindow(win: Window = window): BrowserEnv {
-  const nav = win.navigator as Navigator & { userAgentData?: UserAgentData };
+  const nav = win.navigator as NavigatorWithOptionals;
   return {
     userAgent: nav.userAgent,
     brands: nav.userAgentData?.brands?.map((b) => b.brand),

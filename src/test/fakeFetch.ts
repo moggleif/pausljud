@@ -25,6 +25,12 @@ interface Route {
   once: boolean;
 }
 
+/** Appen skickar bara text och formulärfält, så andra kroppar är ett fel i testet. */
+function bodyText(body: BodyInit): string {
+  if (typeof body === 'string' || body instanceof URLSearchParams) return body.toString();
+  throw new Error('fakeFetch: okänd typ av anropskropp');
+}
+
 export function fakeFetch() {
   const routes: Route[] = [];
   const calls: RecordedRequest[] = [];
@@ -34,6 +40,7 @@ export function fakeFetch() {
     pattern: string | RegExp,
     response: FakeResponse | FakeHandler | 'network-error',
     once: boolean,
+    // eslint-disable-next-line max-params -- Befintlig kod, delas upp i #99.
   ) => {
     const match = (url: string) =>
       typeof pattern === 'string'
@@ -46,11 +53,12 @@ export function fakeFetch() {
   const fetch = async (
     input: string | URL | Request,
     init: RequestInit = {},
+    // eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
   ): Promise<Response> => {
-    const url = String(input);
+    const url = input instanceof Request ? input.url : String(input);
     const method = (init.method ?? 'GET').toUpperCase();
     const headers = Object.fromEntries(new Headers(init.headers).entries());
-    const body = init.body == null ? null : String(init.body);
+    const body = init.body == null ? null : bodyText(init.body);
     const request = { method, url, headers, body };
     calls.push(request);
 
@@ -67,7 +75,7 @@ export function fakeFetch() {
   };
 
   return {
-    fetch: fetch as typeof globalThis.fetch,
+    fetch,
     calls,
     /** Svarar likadant varje gång. */
     on: (

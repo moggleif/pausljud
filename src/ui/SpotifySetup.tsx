@@ -36,7 +36,7 @@ export function SpotifyGuide({
         {t('spotify.guide.step3')}
         <div class="copy-row">
           <code class="redirect">{redirectUri}</code>
-          <button type="button" class="secondary" onClick={copy}>
+          <button type="button" class="secondary" onClick={() => void copy()}>
             {t('spotify.guide.copy')}
           </button>
         </div>

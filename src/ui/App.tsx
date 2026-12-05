@@ -26,6 +26,7 @@ export interface AppProps {
   onStop: () => void;
 }
 
+// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
 export function App({
   report,
   session,

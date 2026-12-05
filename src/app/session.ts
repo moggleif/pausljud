@@ -23,6 +23,7 @@ interface Me {
 }
 
 /** Håller ihop inloggning, användarnamn, enheter och vald enhet för sidan. */
+// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
 export function createSession({
   auth,
   api,
