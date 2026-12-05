@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [preact()],
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     passWithNoTests: true,
     setupFiles: ['src/test/setup.ts'],
     coverage: {
