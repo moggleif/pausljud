@@ -39,7 +39,7 @@ interface TokenResponse {
   error?: string;
 }
 
-export type LoginResult =
+type LoginResult =
   | { kind: 'none' }
   | { kind: 'ok'; cleanUrl: string }
   | { kind: 'error'; error: SpotifyErrorCode; cleanUrl: string };

@@ -19,46 +19,58 @@ import './ui/styles.css';
 const VOLUME = 1;
 
 /** Vissa webbläsare kastar fel redan när localStorage läses. */
-function browserStorage(): Storage | undefined {
+function browserStorage(win: Window): Storage | undefined {
   try {
-    return window.localStorage;
+    return win.localStorage;
   } catch {
     return undefined;
   }
 }
 
-// Här kopplas alla delar ihop. Resten av koden får sina beroenden injicerade.
-const store = createLocalStore(browserStorage());
-const i18n = createI18n({ store, root: document.documentElement });
-const fetchFromBrowser = window.fetch.bind(window);
-const auth = createAuth({ store, fetch: fetchFromBrowser });
-const api = createSpotifyApi({ auth, fetch: fetchFromBrowser });
-const web = createWebPlayer({
-  loadSdk: createSdkLoader({ doc: document, win: window as unknown as SdkWindow }),
-  getToken: () => auth.accessToken(),
-});
-const playback = createSpotifyPlayback({ api, web, volume: () => VOLUME });
-const clip = createClipTest({ playback });
-const session = createSession({
-  auth,
-  api,
-  web,
-  store,
-  pageUrl: () => window.location.href,
-  replaceUrl: (url) => window.history.replaceState(null, '', url),
-  navigate: (url) => window.location.assign(url),
-});
+/** Skapar alla delar med sina konkreta beroenden. Resten av koden får dem injicerade. */
+function createServices(win: Window) {
+  const store = createLocalStore(browserStorage(win));
+  const i18n = createI18n({ store, root: win.document.documentElement });
+  const fetchFromBrowser = win.fetch.bind(win);
+  const auth = createAuth({ store, fetch: fetchFromBrowser });
+  const api = createSpotifyApi({ auth, fetch: fetchFromBrowser });
+  const web = createWebPlayer({
+    loadSdk: createSdkLoader({ doc: win.document, win: win as unknown as SdkWindow }),
+    getToken: () => auth.accessToken(),
+  });
+  const playback = createSpotifyPlayback({ api, web, volume: () => VOLUME });
+  const clip = createClipTest({ playback });
+  const session = createSession({
+    auth,
+    api,
+    web,
+    store,
+    pageUrl: () => win.location.href,
+    replaceUrl: (url) => win.history.replaceState(null, '', url),
+    navigate: (url) => win.location.assign(url),
+  });
+  return { i18n, auth, api, web, clip, session };
+}
 
-const report = signal<BrowserReport | null>(null);
-void checkBrowser(browserEnvFromWindow()).then((result) => {
-  report.value = result;
-});
-void session.boot().then(() => {
-  if (session.loggedIn.value) keepTokenFresh(auth);
-});
+type Services = ReturnType<typeof createServices>;
 
-const root = document.getElementById('app');
-if (root) {
+/** Startar webbläsarkontrollen och inloggningen utan att vänta på dem. */
+function startInBackground({ auth, session }: Services, win: Window) {
+  const report = signal<BrowserReport | null>(null);
+  void checkBrowser(browserEnvFromWindow(win)).then((result) => {
+    report.value = result;
+  });
+  void session.boot().then(() => {
+    if (session.loggedIn.value) keepTokenFresh(auth);
+  });
+  return report;
+}
+
+/** Kopplar ihop hela appen och visar den i `root`. */
+function startApp(win: Window, root: HTMLElement) {
+  const services = createServices(win);
+  const { i18n, auth, api, web, clip, session } = services;
+  const report = startInBackground(services, win);
   render(
     <I18nContext.Provider value={i18n}>
       <App
@@ -67,8 +79,8 @@ if (root) {
         web={web}
         clip={clip}
         clientId={auth.clientId}
-        redirectUri={redirectUriFor(window.location.href)}
-        copyText={(text) => navigator.clipboard.writeText(text)}
+        redirectUri={redirectUriFor(win.location.href)}
+        copyText={(text) => win.navigator.clipboard.writeText(text)}
         loadTrack={(id) => getTrack(api, id)}
         onStop={() => {
           void clip.stop(session.target.value);
@@ -78,3 +90,6 @@ if (root) {
     root,
   );
 }
+
+const root = document.getElementById('app');
+if (root) startApp(window, root);
