@@ -3,37 +3,43 @@ import type { BrowserReport } from '../browser/check';
 import { BrowserCheckCard } from './BrowserCheckCard';
 import { Footer } from './Footer';
 import { useI18n } from './i18nContext';
-import type { PanelClip, PanelSession, PanelWeb } from './panelTypes';
+import type { LoadTrack, PanelClip, PanelSession, PanelWeb } from './panelTypes';
 import { PlaybackTestCard } from './PlaybackTestCard';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { StopBar } from './StopBar';
 import { TopBar } from './TopBar';
-import type { Track } from '../spotify/tracks';
 
-export interface AppProps {
-  report: Signal<BrowserReport | null>;
+/** Spotify-delen som sidan visar när den har laddats (#105). */
+export interface LoadedSpotify {
   session: SpotifyCardSession & PanelSession;
   web: PanelWeb;
   clip: PanelClip;
+  loadTrack: LoadTrack;
+}
+
+export interface AppProps {
+  report: Signal<BrowserReport | null>;
+  /** Spotify-delen, eller null innan den laddats. */
+  spotify: Signal<LoadedSpotify | null>;
+  /** Kortets session innan Spotify-delen laddats. */
+  pendingSession: SpotifyCardSession;
   clientId: () => string;
   redirectUri: string;
   copyText: (text: string) => Promise<void>;
-  loadTrack: (id: string) => Promise<Track>;
   onStop: () => void;
 }
 
 export function App({
   report,
-  session,
-  web,
-  clip,
+  spotify,
+  pendingSession,
   clientId,
   redirectUri,
   copyText,
-  loadTrack,
   onStop,
 }: AppProps) {
   const { t } = useI18n();
+  const loaded = spotify.value;
 
   return (
     <>
@@ -43,18 +49,23 @@ export function App({
         <main>
           <BrowserCheckCard report={report.value} />
           <SpotifyCard
-            session={session}
+            session={loaded?.session ?? pendingSession}
             clientId={clientId()}
             redirectUri={redirectUri}
             copyText={copyText}
           />
-          {session.loggedIn.value && (
-            <PlaybackTestCard session={session} web={web} clip={clip} loadTrack={loadTrack} />
+          {loaded?.session.loggedIn.value && (
+            <PlaybackTestCard
+              session={loaded.session}
+              web={loaded.web}
+              clip={loaded.clip}
+              loadTrack={loaded.loadTrack}
+            />
           )}
         </main>
         <Footer />
       </div>
-      <StopBar onStop={onStop} playing={clip.state.value.phase !== 'idle'} />
+      <StopBar onStop={onStop} playing={(loaded?.clip.state.value.phase ?? 'idle') !== 'idle'} />
     </>
   );
 }

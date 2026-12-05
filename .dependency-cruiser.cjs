@@ -26,8 +26,8 @@ module.exports = {
       name: 'concrete-only-in-main',
       severity: 'error',
       comment:
-        'Konkreta implementationer mot webbläsaren (lagring, SDK-laddning) kopplas ihop bara i main.tsx. Övrig kod får dem injicerade.',
-      from: { path: '^src/', pathNot: ['^src/main\\.tsx$', TESTS] },
+        'Konkreta implementationer mot webbläsaren (lagring, SDK-laddning) kopplas ihop bara i main.tsx och i spotifyParts.ts, som main.tsx laddar när Spotify behövs (#105). Övrig kod får dem injicerade.',
+      from: { path: '^src/', pathNot: ['^src/main\\.tsx$', '^src/spotifyParts\\.ts$', TESTS] },
       to: { path: ['^src/platform/localStore\\.ts$', '^src/spotify/sdk\\.ts$'] },
     },
     {

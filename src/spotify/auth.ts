@@ -1,7 +1,10 @@
 import type { KeyValueStore } from '../platform/store';
 import { errorCodeOf, SpotifyError, type SpotifyErrorCode } from './errors';
 import { isValidClientId } from './link';
+import { redirectUriFor, STORAGE_KEYS } from './loginHint';
 import { challengeFor, createState, createVerifier } from './pkce';
+
+export { redirectUriFor, STORAGE_KEYS } from './loginHint';
 
 export const AUTH_URL = 'https://accounts.spotify.com/authorize';
 export const TOKEN_URL = 'https://accounts.spotify.com/api/token';
@@ -14,13 +17,6 @@ export const SCOPES = [
   'user-read-playback-state',
   'user-modify-playback-state',
 ] as const;
-
-export const STORAGE_KEYS = {
-  clientId: 'pausljud.spotify.clientId',
-  tokens: 'pausljud.spotify.tokens',
-  verifier: 'pausljud.spotify.pkceVerifier',
-  state: 'pausljud.spotify.pkceState',
-} as const;
 
 /** Token förnyas när mindre än så här återstår, så att den aldrig hinner gå ut mitt i ett anrop. */
 const REFRESH_MARGIN_MS = 60_000;
@@ -48,12 +44,6 @@ export interface AuthDeps {
   store: KeyValueStore;
   fetch: typeof fetch;
   now?: () => number;
-}
-
-/** Adressen Spotify skickar tillbaka till: sidans adress utan `index.html`, frågor och fragment. */
-export function redirectUriFor(pageUrl: string): string {
-  const url = new URL(pageUrl);
-  return url.origin + url.pathname.replace(/index\.html$/, '');
 }
 
 function tokenErrorCode(error: string | undefined, grantType: string): SpotifyErrorCode {

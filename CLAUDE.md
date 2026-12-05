@@ -29,7 +29,7 @@ Kör också `npm run build && npm run smoke` när gränssnittet ändras, och `np
 
 - Kod och identifierare på engelska. Kommentarer, commits, PR:er och issues på svenska.
 - Alla synliga texter i `src/i18n/sv.ts` och `src/i18n/en.ts`.
-- `ui/` visar tillstånd och skickar händelser. Logik ligger utanför `ui/` och får sina beroenden injicerade. Bara `src/main.tsx` kopplar ihop konkreta implementationer.
+- `ui/` visar tillstånd och skickar händelser. Logik ligger utanför `ui/` och får sina beroenden injicerade. Bara `src/main.tsx` kopplar ihop konkreta implementationer, och `src/spotifyParts.ts` för Spotify-delen som laddas när den behövs.
 - Inga `innerHTML` eller `dangerouslySetInnerHTML`. Varje `eslint-disable` har en motivering efter `--`.
 - CI-jobbet heter exakt **Ren kod och tester**. `actions/checkout` måste vara v6 eller senare, eftersom repot använder SHA-256.
 - GitHub GraphQL är inte tillgängligt här. Använd REST, till exempel `gh api`.

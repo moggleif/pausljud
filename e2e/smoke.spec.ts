@@ -73,3 +73,48 @@ test.describe('#94 röktest av det byggda bygget', () => {
     expect(await accessibilityViolations(page)).toEqual([]);
   });
 });
+
+const AUTHORIZE_URL = 'https://accounts.spotify.com/authorize';
+
+/** Spotify-delens egen fil i bygget (#105). */
+const isSpotifyChunk = (url: string) => /\/assets\/spotifyParts-[^/]+\.js$/.test(url);
+
+function localScripts(page: Page) {
+  const urls: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script') urls.push(request.url());
+  });
+  return urls;
+}
+
+test.describe('#105 Spotify-delen laddas först när den behövs', () => {
+  test('#105 utan inloggning hämtas inte Spotify-delen', async ({ page }) => {
+    await fakeSpotify(page);
+    const scripts = localScripts(page);
+    await page.goto('./');
+    await expect(page.getByRole('button', { name: sv['spotify.connect'] })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(scripts.filter(isSpotifyChunk)).toEqual([]);
+  });
+
+  test('#105 Anslut hämtar Spotify-delen och går vidare till Spotify', async ({ page }) => {
+    const net = await fakeSpotify(page);
+    const scripts = localScripts(page);
+    await page.goto('./');
+    await page.getByLabel(sv['spotify.clientId.label']).fill('0123456789abcdef0123456789abcdef');
+    await page.getByRole('button', { name: sv['spotify.connect'] }).click();
+    await expect
+      .poll(() => net.unexpected.some((u) => u.startsWith(`GET ${AUTHORIZE_URL}?`)))
+      .toBe(true);
+    expect(scripts.filter(isSpotifyChunk)).toHaveLength(1);
+  });
+
+  test('#105 med sparad inloggning hämtas Spotify-delen direkt', async ({ page }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    const scripts = localScripts(page);
+    await page.goto('./');
+    await expect(page.getByText(LOGGED_IN_AS)).toBeVisible();
+    expect(scripts.filter(isSpotifyChunk)).toHaveLength(1);
+  });
+});

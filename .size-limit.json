@@ -1,8 +1,14 @@
 [
   {
-    "name": "JavaScript",
-    "path": "dist/assets/*.js",
-    "limit": "25 kB",
+    "name": "JavaScript vid start",
+    "path": "dist/assets/index-*.js",
+    "limit": "21 kB",
+    "gzip": true
+  },
+  {
+    "name": "Spotify-delen, laddas när den behövs (#105)",
+    "path": "dist/assets/spotifyParts-*.js",
+    "limit": "5 kB",
     "gzip": true
   },
   {
