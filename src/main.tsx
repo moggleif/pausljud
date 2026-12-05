@@ -5,7 +5,9 @@ import { activeProfile, createMatchControl } from './app/match';
 import { createMatchMode } from './app/matchMode';
 import { connectVolume, createSettingsControl } from './app/settings';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
+import { previewRequest } from './audio/buttonPlay';
 import { createAudioEngine } from './audio/engine';
+import type { Clip } from './model/types';
 import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
@@ -127,7 +129,13 @@ function createMatch(win: Window, appStore: AppStore, loader: Loader) {
       void loader.ensure().then(() => control.press(id));
     },
   };
-  return { engine, match: { ...match, mode: createMode(win, loader) }, enginePlaying };
+  const preview = {
+    play: (clip: Clip) => {
+      void loader.ensure().then(() => engine.play(previewRequest(clip, profile.value.tracks)));
+    },
+    position: () => engine.position(),
+  };
+  return { engine, match: { ...match, mode: createMode(win, loader) }, enginePlaying, preview };
 }
 
 /** Kopplar ihop hela appen och visar den i `root`. */
@@ -136,7 +144,7 @@ function startApp(win: Window, root: HTMLElement) {
   const i18n = createI18n({ store, root: win.document.documentElement });
   const { loader, pending } = createSpotify(win, store);
   const appStore = createStorage(win);
-  const { engine, match, enginePlaying } = createMatch(win, appStore, loader);
+  const { engine, match, enginePlaying, preview } = createMatch(win, appStore, loader);
   render(
     <I18nContext.Provider value={i18n}>
       <App
@@ -156,6 +164,7 @@ function startApp(win: Window, root: HTMLElement) {
             if (!parts) throw new Error('Spotify-delen kunde inte laddas.');
             return parts.loadTrack(id);
           },
+          preview,
         }}
         initialView={hasSpotifyLogin(store, win.location.href) ? 'match' : 'settings'}
         enginePlaying={enginePlaying}

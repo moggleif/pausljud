@@ -5,6 +5,7 @@ import { SettingsView } from './settings/SettingsView';
 import type { ButtonsControl } from '../app/buttons';
 import { ButtonEditor } from './editor/ButtonEditor';
 import type { LoadModelTrack } from './editor/TrackAdder';
+import type { ClipPreview } from './clip/ClipEditor';
 import { TopBar, type View } from './TopBar';
 import type { BrowserReport } from '../browser/check';
 import { BrowserCheckCard } from './BrowserCheckCard';
@@ -45,7 +46,7 @@ export interface AppProps {
   /** Inställningsvyns ändringar (#81). */
   settings?: SettingsControl;
   /** Knappredigeraren och hur en låt hämtas från Spotify (#22). */
-  buttons?: { control: ButtonsControl; loadTrack: LoadModelTrack };
+  buttons?: { control: ButtonsControl; loadTrack: LoadModelTrack; preview?: ClipPreview };
   /** Matchvyn (#18). */
   match?: AppMatch;
   /** Ljudmotorn spelar något. */
@@ -144,8 +145,7 @@ function SettingsSection({ props }: { props: AppProps }) {
 
 function ViewContent({ view, props }: { view: View; props: AppProps }) {
   if (view === 'match') return <MatchSection match={props.match} />;
-  if (view === 'buttons' && props.buttons)
-    return <ButtonEditor control={props.buttons.control} loadTrack={props.buttons.loadTrack} />;
+  if (view === 'buttons' && props.buttons) return <ButtonEditor {...props.buttons} />;
   return <SettingsSection props={props} />;
 }
 
