@@ -22,50 +22,57 @@ interface Me {
   display_name: string | null;
 }
 
-/** Håller ihop inloggning, användarnamn, enheter och vald enhet för sidan. */
-// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
-export function createSession({
-  auth,
-  api,
-  web,
-  store,
-  pageUrl,
-  replaceUrl,
-  navigate,
-}: SessionDeps) {
-  const loggedIn = signal(auth.isLoggedIn());
-  const userName = signal<string | null>(null);
-  const authError = signal<SpotifyErrorCode | null>(null);
+/** Den inloggade användarens namn, eller id om namnet är tomt. */
+async function fetchUserName(api: SpotifyApi): Promise<string | null> {
+  const me = await api.request<Me>('GET', '/me');
+  return me?.display_name || me?.id || null;
+}
+
+/** Enhetslistan och vald enhet. Valet sparas till nästa besök. */
+function createDeviceState({ api, web, store }: Pick<SessionDeps, 'api' | 'web' | 'store'>) {
   const devices = signal<Device[]>([]);
   const devicesError = signal<SpotifyErrorCode | null>(null);
   const target = signal<PlaybackTarget>(loadTarget(store));
+  return {
+    devices,
+    devicesError,
+    target,
+    async refreshDevices() {
+      try {
+        devices.value = await listDevices(api, web.deviceId.value);
+        devicesError.value = null;
+      } catch (error) {
+        devicesError.value = errorCodeOf(error);
+      }
+    },
+    selectTarget(next: PlaybackTarget) {
+      target.value = next;
+      saveTarget(store, next);
+    },
+  };
+}
+
+/** Håller ihop inloggning, användarnamn, enheter och vald enhet för sidan. */
+export function createSession(deps: SessionDeps) {
+  const { auth, api, web, pageUrl, replaceUrl, navigate } = deps;
+  const loggedIn = signal(auth.isLoggedIn());
+  const userName = signal<string | null>(null);
+  const authError = signal<SpotifyErrorCode | null>(null);
+  const deviceState = createDeviceState(deps);
 
   async function loadUserName() {
     try {
-      const me = await api.request<Me>('GET', '/me');
-      userName.value = me?.display_name || me?.id || null;
+      userName.value = await fetchUserName(api);
     } catch (error) {
       authError.value = errorCodeOf(error);
     }
   }
 
-  async function refreshDevices() {
-    try {
-      devices.value = await listDevices(api, web.deviceId.value);
-      devicesError.value = null;
-    } catch (error) {
-      devicesError.value = errorCodeOf(error);
-    }
-  }
-
   return {
+    ...deviceState,
     loggedIn,
     userName,
     authError,
-    devices,
-    devicesError,
-    target,
-    refreshDevices,
 
     async boot() {
       const result = await auth.completeLogin(pageUrl());
@@ -73,7 +80,7 @@ export function createSession({
       if (result.kind === 'error') authError.value = result.error;
       loggedIn.value = auth.isLoggedIn();
       if (!loggedIn.value) return;
-      await Promise.all([loadUserName(), web.connect(), refreshDevices()]);
+      await Promise.all([loadUserName(), web.connect(), deviceState.refreshDevices()]);
     },
 
     async connect(clientId: string) {
@@ -90,12 +97,7 @@ export function createSession({
       auth.logout();
       loggedIn.value = false;
       userName.value = null;
-      devices.value = [];
-    },
-
-    selectTarget(next: PlaybackTarget) {
-      target.value = next;
-      saveTarget(store, next);
+      deviceState.devices.value = [];
     },
   };
 }
