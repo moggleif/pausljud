@@ -2,6 +2,7 @@ import { computed, effect, signal } from '@preact/signals';
 import { render } from 'preact';
 import { createButtonsControl, withDefaultButtons } from './app/buttons';
 import { activeProfile, createMatchControl } from './app/match';
+import { createMatchMode } from './app/matchMode';
 import { connectVolume, createSettingsControl } from './app/settings';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { createAudioEngine } from './audio/engine';
@@ -80,6 +81,27 @@ function createClock(win: Window, running: () => boolean) {
   return now;
 }
 
+/** Starta matchläge: ljud, vaken skärm och valfri helskärm (#21). */
+function createMode(win: Window, loader: Loader) {
+  const doc = win.document;
+  const nav = win.navigator as Partial<Pick<Navigator, 'wakeLock'>>;
+  const mode = createMatchMode({
+    activateAudio: async () => {
+      const parts = await loader.ensure();
+      await parts?.web.activate();
+    },
+    wakeLock: nav.wakeLock,
+    doc,
+    enterFullscreen: () => doc.documentElement.requestFullscreen(),
+  });
+  const ready = computed(() => {
+    const parts = loader.parts.value;
+    if (!parts?.session.loggedIn.value) return false;
+    return parts.session.target.value.kind === 'connect' || parts.web.status.value === 'ready';
+  });
+  return { active: mode.active, ready, start: (o: { fullscreen: boolean }) => void mode.start(o) };
+}
+
 /** Ljudmotorn och matchvyn (#15, #18). Spotify blir ljudkälla när den delen laddats. */
 function createMatch(win: Window, appStore: AppStore, loader: Loader) {
   const settings = () => appStore.data.value.settings;
@@ -105,7 +127,7 @@ function createMatch(win: Window, appStore: AppStore, loader: Loader) {
       void loader.ensure().then(() => control.press(id));
     },
   };
-  return { engine, match, enginePlaying };
+  return { engine, match: { ...match, mode: createMode(win, loader) }, enginePlaying };
 }
 
 /** Kopplar ihop hela appen och visar den i `root`. */
