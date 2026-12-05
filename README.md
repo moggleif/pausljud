@@ -22,6 +22,10 @@ Pausljud är en enkel webbapp för den som sköter ljudet vid sekretariatsbordet
 
 Du ansvarar själv för att din användning följer villkoren för de tjänster och den musik du använder.
 
+## Bidra
+
+Se [CONTRIBUTING.md](CONTRIBUTING.md) för arbetssättet och grindarna.
+
 ## Licens
 
 [MIT](LICENSE)
@@ -49,6 +53,10 @@ Pausljud ("break sounds") is a simple web app for whoever runs the sound at the 
 2. Local audio files such as mp3, ogg and wav (planned)
 
 You are responsible for making sure your use follows the terms of the services and music you use.
+
+### Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md#english) for the way of working and the gates.
 
 ### License
 
