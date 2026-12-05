@@ -47,7 +47,6 @@ export function StopBar({ onStop, playing }: { onStop: () => void; playing: bool
         <span class="stop-label">{t('stop.label')}</span>
         <kbd>{t('stop.keys')}</kbd>
       </button>
-      <button type="button" class="secondary" onClick={onStop} />
     </div>
   );
 }
