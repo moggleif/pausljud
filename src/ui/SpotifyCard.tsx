@@ -1,6 +1,6 @@
 import type { Signal } from '@preact/signals';
 import type { SpotifyErrorCode } from '../spotify/errors';
-import { ERROR_MESSAGES } from './errorText';
+import { errorMessageKey } from './errorText';
 import { useI18n } from './i18nContext';
 import { ClientIdForm, SpotifyGuide } from './SpotifySetup';
 
@@ -29,7 +29,7 @@ export function SpotifyCard({ session, clientId, redirectUri, copyText }: Props)
       <h2>{t('spotify.title')}</h2>
       {error && (
         <p class="message error" role="alert">
-          {t(ERROR_MESSAGES[error])}
+          {t(errorMessageKey(error))}
         </p>
       )}
       {session.loggedIn.value ? (

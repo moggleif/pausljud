@@ -1,25 +1,31 @@
-/** Alla fel som Spotify-delen kan ge. Varje kod har en text på båda språken. */
-export type SpotifyErrorCode =
-  | 'noClientId'
-  | 'invalidClientId'
-  | 'denied'
-  | 'authFailed'
-  | 'stateMismatch'
-  | 'invalidClient'
-  | 'expired'
-  | 'notLoggedIn'
-  | 'network'
-  | 'premium'
-  | 'forbidden'
-  | 'noDevice'
-  | 'rateLimited'
-  | 'http'
-  | 'sdkLoad'
-  | 'drm'
-  | 'sdkAuth'
-  | 'playback'
-  | 'notReady'
-  | 'unknown';
+/**
+ * Alla fel som Spotify-delen kan ge. En ny kod läggs bara till här och får sin text
+ * under nyckeln error.<kod> i src/i18n/sv.ts och en.ts. Saknas texten blir det byggfel.
+ */
+export const ERROR_CODES = [
+  'noClientId',
+  'invalidClientId',
+  'denied',
+  'authFailed',
+  'stateMismatch',
+  'invalidClient',
+  'expired',
+  'notLoggedIn',
+  'network',
+  'premium',
+  'forbidden',
+  'noDevice',
+  'rateLimited',
+  'http',
+  'sdkLoad',
+  'drm',
+  'sdkAuth',
+  'playback',
+  'notReady',
+  'unknown',
+] as const;
+
+export type SpotifyErrorCode = (typeof ERROR_CODES)[number];
 
 export class SpotifyError extends Error {
   constructor(

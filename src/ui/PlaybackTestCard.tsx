@@ -8,7 +8,7 @@ import type { PlaybackTarget } from '../spotify/playback';
 import { parseTrackId, type Track } from '../spotify/tracks';
 import type { WebPlayerStatus } from '../spotify/webPlayer';
 import { parseClipForm } from './clipForm';
-import { ERROR_MESSAGES } from './errorText';
+import { errorMessageKey } from './errorText';
 import { useI18n } from './i18nContext';
 import { TrackCard } from './TrackCard';
 
@@ -205,7 +205,7 @@ export function PlaybackTestCard({ session, web, clip, loadTrack }: Props) {
       {webUnusable && (
         <p class="message warn" role="alert">
           {t('panel.webNotUsable')}
-          {web.error.value ? ` ${t(ERROR_MESSAGES[web.error.value])}` : ''}
+          {web.error.value ? ` ${t(errorMessageKey(web.error.value))}` : ''}
         </p>
       )}
       <form class="clip-form" onSubmit={play}>
@@ -241,7 +241,7 @@ export function PlaybackTestCard({ session, web, clip, loadTrack }: Props) {
       </form>
       {errors.map((code) => (
         <p key={code} class="message error" role="alert">
-          {t(ERROR_MESSAGES[code])}
+          {t(errorMessageKey(code))}
         </p>
       ))}
       <PlaybackStatus state={state} />
