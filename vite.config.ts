@@ -1,11 +1,23 @@
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
+import type { Plugin } from 'vite';
+import { withCsp } from './src/security/csp';
+
+/**
+ * Lägger Content-Security-Policy i den byggda sidan (#28). Bara i bygget, eftersom
+ * utvecklingsservern behöver kod som policyn stoppar.
+ */
+const contentSecurityPolicy = (): Plugin => ({
+  name: 'pausljud-csp',
+  apply: 'build',
+  transformIndexHtml: (html) => withCsp(html),
+});
 
 // base './' gör att samma bygge fungerar både under /pausljud/ på GitHub Pages
 // och på roten av en egen domän.
 export default defineConfig({
   base: './',
-  plugins: [preact()],
+  plugins: [preact(), contentSecurityPolicy()],
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
