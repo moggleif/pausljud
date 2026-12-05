@@ -138,7 +138,7 @@ describe('#22 knappredigeraren', () => {
     const id = s.control.add();
     s.control.addTrack(SONG);
     s.control.change(id, { clips: [{ trackUri: SONG.uri, startMs: 0, endMs: null }] });
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(sv['editor.edit']) }));
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(sv['editor.edit']) }));
     fireEvent.click(screen.getByRole('button', { name: sv['editor.removeClip'] }));
     expect(s.control.buttons.value[0]?.clips).toEqual([]);
   });
