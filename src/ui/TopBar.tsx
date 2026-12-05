@@ -1,7 +1,11 @@
 import { useI18n } from './i18nContext';
 
-/** Rubriken och knappen som byter till det andra språket. */
-export function TopBar() {
+export type View = 'match' | 'settings';
+
+const VIEWS: readonly View[] = ['match', 'settings'];
+
+/** Rubriken, vyerna och knappen som byter till det andra språket. */
+export function TopBar({ view, onNavigate }: { view: View; onNavigate: (view: View) => void }) {
   const i18n = useI18n();
   const { t } = i18n;
   const otherLang = i18n.lang.value === 'sv' ? 'en' : 'sv';
@@ -11,6 +15,19 @@ export function TopBar() {
         <h1>{t('app.title')}</h1>
         <p class="tagline">{t('app.tagline')}</p>
       </div>
+      <nav class="views" aria-label={t('nav.label')}>
+        {VIEWS.map((v) => (
+          <button
+            key={v}
+            type="button"
+            class={v === view ? 'view current' : 'view'}
+            aria-current={v === view ? 'page' : undefined}
+            onClick={() => onNavigate(v)}
+          >
+            {t(`nav.${v}`)}
+          </button>
+        ))}
+      </nav>
       <button
         type="button"
         class="secondary lang"

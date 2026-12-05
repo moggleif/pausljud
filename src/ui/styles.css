@@ -44,9 +44,31 @@ a {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
+}
+
+.views {
+  display: flex;
+  gap: 6px;
+}
+
+button.view {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--card-border);
+}
+
+button.view.current {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
 }
 
 h1 {

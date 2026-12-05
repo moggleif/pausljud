@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+import { signal } from '@preact/signals';
+import { cleanup, fireEvent, screen } from '@testing-library/preact';
+import { IDBFactory } from 'fake-indexeddb';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { activeProfile } from '../../app/match';
+import { createSettingsControl } from '../../app/settings';
+import { en } from '../../i18n/en';
+import { sv } from '../../i18n/sv';
+import { createAppStore } from '../../storage/appStore';
+import { openIndexedDb } from '../../storage/documents';
+import { renderWithI18n } from '../../test/renderWithI18n';
+import { App } from '../App';
+
+async function renderSettings() {
+  const store = createAppStore({ open: () => openIndexedDb(new IDBFactory()) });
+  await store.load();
+  const settings = createSettingsControl(store);
+  const profile = signal(activeProfile(store.data.value));
+  renderWithI18n(
+    <App
+      report={signal(null)}
+      spotify={signal(null)}
+      pendingSession={{
+        loggedIn: signal(false),
+        userName: signal(null),
+        authError: signal(null),
+        connect: vi.fn(async () => {}),
+        disconnect: vi.fn(),
+      }}
+      clientId={() => ''}
+      redirectUri="https://pausljud.se/"
+      copyText={vi.fn(async () => {})}
+      onStop={vi.fn()}
+      initialView="settings"
+      settings={settings}
+      match={{
+        profile: settings.profile,
+        playing: signal(null),
+        now: signal(0),
+        onPress: vi.fn(),
+      }}
+    />,
+  );
+  return { store, settings, profile };
+}
+
+const tab = (name: string) => screen.getByRole('button', { name });
+
+afterEach(cleanup);
+
+describe('#81 inställningsvyn', () => {
+  it('#81 volym och uttoningstid visas och sparas', async () => {
+    const s = await renderSettings();
+    const volume = screen.getByLabelText<HTMLInputElement>(new RegExp(sv['settings.volume']));
+    expect(volume.value).toBe('80');
+    fireEvent.input(volume, { target: { value: '35' } });
+    expect(s.store.data.value.settings.volume).toBe(35);
+    const fade = screen.getByLabelText<HTMLInputElement>(sv['settings.fade']);
+    expect(fade.value).toBe('2');
+    fireEvent.change(fade, { target: { value: '3,5' } });
+    expect(s.store.data.value.settings.fadeMs).toBe(3_500);
+  });
+
+  it('#81 ogiltig uttoningstid avvisas med ett fel', async () => {
+    const s = await renderSettings();
+    const fade = screen.getByLabelText(sv['settings.fade']);
+    fireEvent.change(fade, { target: { value: 'tre' } });
+    expect(screen.getByRole('alert').textContent).toBe(sv['settings.fade.invalid']);
+    expect(s.store.data.value.settings.fadeMs).toBe(2_000);
+  });
+
+  it('#81 lagnamn sparas och visas i matchvyn', async () => {
+    await renderSettings();
+    fireEvent.input(screen.getByLabelText(sv['settings.homeTeam']), {
+      target: { value: 'Vikingarna' },
+    });
+    fireEvent.input(screen.getByLabelText(sv['settings.awayTeam']), {
+      target: { value: 'Örnarna' },
+    });
+    fireEvent.click(tab(sv['nav.match']));
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(headings[0]).toContain('Vikingarna');
+    expect(headings[2]).toContain('Örnarna');
+  });
+
+  it('#81 Spotify och webbläsarkontrollen finns i inställningarna, inte i matchvyn', async () => {
+    await renderSettings();
+    expect(screen.getByRole('button', { name: sv['spotify.connect'] })).toBeTruthy();
+    fireEvent.click(tab(sv['nav.match']));
+    expect(screen.queryByRole('button', { name: sv['spotify.connect'] })).toBeNull();
+    expect(screen.queryByText(sv['settings.volume'])).toBeNull();
+  });
+
+  it('#81 språkbyte slår igenom i hela vyn', async () => {
+    await renderSettings();
+    fireEvent.change(screen.getByLabelText(sv['settings.language']), {
+      target: { value: 'en' },
+    });
+    expect(screen.getByLabelText(en['settings.fade'])).toBeTruthy();
+    expect(tab(en['nav.match'])).toBeTruthy();
+    expect(screen.getByRole('button', { name: en['spotify.connect'] })).toBeTruthy();
+  });
+});
