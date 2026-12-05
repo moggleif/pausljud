@@ -12,7 +12,7 @@ import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
 import { hasKeyboardHint } from './browser/pointer';
-import { createI18n } from './i18n';
+import { createI18n, type I18n } from './i18n';
 import { createAppStore } from './storage/appStore';
 import { openIndexedDb } from './storage/documents';
 import { requestPersistence } from './storage/persist';
@@ -21,7 +21,7 @@ import type { KeyValueStore } from './platform/store';
 import { hasSpotifyLogin, redirectUriFor, savedClientId } from './spotify/loginHint';
 import { App } from './ui/App';
 import { I18nContext } from './ui/i18nContext';
-import type { DataControl } from './ui/data/DataCard';
+import type { DataControl, ImportResult } from './ui/data/DataCard';
 import {
   createBackup,
   deliverFile,
@@ -30,6 +30,8 @@ import {
   type FileTarget,
 } from './io/backup';
 import { createShare } from './io/share';
+import { createImporter } from './io/import';
+import { ModelError } from './model/model';
 import './ui/styles.css';
 
 /** Vissa webbläsare kastar fel redan när localStorage läses. */
@@ -175,7 +177,36 @@ function browserFileTarget(win: Window): FileTarget {
 }
 
 /** Säkerhetskopian (#24) och delningen (#25). */
-function createData(win: Window, appStore: AppStore, store: KeyValueStore): DataControl {
+/** Läser en fil utan att spara. En säkerhetskopia startar om sidan efter importen (#26). */
+function createImport(
+  win: Window,
+  appStore: AppStore,
+  { store, i18n }: { store: KeyValueStore; i18n: I18n },
+) {
+  const importer = createImporter({ app: appStore, store, setLang: (lang) => i18n.setLang(lang) });
+  return (text: string): ImportResult => {
+    try {
+      const pending = importer.prepare(text);
+      if (pending.kind === 'share') return pending;
+      return {
+        ...pending,
+        confirm: () => {
+          pending.confirm();
+          void appStore.flush().then(() => win.location.reload());
+        },
+      };
+    } catch (error) {
+      if (error instanceof ModelError) return error.code;
+      throw error;
+    }
+  };
+}
+
+function createData(
+  win: Window,
+  appStore: AppStore,
+  { store, i18n }: { store: KeyValueStore; i18n: I18n },
+): DataControl {
   const deliver = async (kind: ExportKind, file: object, now: Date) => {
     const text = JSON.stringify(file, null, 2);
     await deliverFile({ name: exportFileName(kind, now), text }, browserFileTarget(win));
@@ -190,6 +221,7 @@ function createData(win: Window, appStore: AppStore, store: KeyValueStore): Data
       const now = new Date();
       await deliver('share', createShare({ data: appStore.data.value, now }), now);
     },
+    prepareImport: createImport(win, appStore, { store, i18n }),
   };
 }
 
@@ -223,7 +255,7 @@ function startApp(win: Window, root: HTMLElement) {
         storage={appStore}
         match={match}
         settings={createSettingsControl(appStore)}
-        data={createData(win, appStore, store)}
+        data={createData(win, appStore, { store, i18n })}
         buttons={{
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
           loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),
