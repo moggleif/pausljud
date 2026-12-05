@@ -1,6 +1,7 @@
 import { computed, effect, signal } from '@preact/signals';
 import { render } from 'preact';
 import { activeProfile, createMatchControl } from './app/match';
+import { connectVolume, createSettingsControl } from './app/settings';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { createAudioEngine } from './audio/engine';
 import { notReadyBackend } from './audio/notReady';
@@ -83,7 +84,7 @@ function createMatch(win: Window, appStore: AppStore, loader: Loader) {
     fadeMs: () => settings().fadeMs,
     volume: settings().volume / PERCENT,
   });
-  effect(() => engine.setVolume(settings().volume / PERCENT));
+  connectVolume(engine, () => settings().volume);
   const profile = computed(() => activeProfile(appStore.data.value));
   const control = createMatchControl({
     profile: () => profile.value,
@@ -121,6 +122,8 @@ function startApp(win: Window, root: HTMLElement) {
         copyText={(text) => win.navigator.clipboard.writeText(text)}
         storage={appStore}
         match={match}
+        settings={createSettingsControl(appStore)}
+        initialView={hasSpotifyLogin(store, win.location.href) ? 'match' : 'settings'}
         enginePlaying={enginePlaying}
         showStopKeys={hasKeyboardHint((query) => win.matchMedia(query).matches)}
         onStop={() => {

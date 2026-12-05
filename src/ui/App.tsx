@@ -1,4 +1,8 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
+import { useState } from 'preact/hooks';
+import type { SettingsControl } from '../app/settings';
+import { SettingsView } from './settings/SettingsView';
+import { TopBar, type View } from './TopBar';
 import type { BrowserReport } from '../browser/check';
 import { BrowserCheckCard } from './BrowserCheckCard';
 import { Footer } from './Footer';
@@ -12,7 +16,6 @@ import { StopBar } from './StopBar';
 import { StorageNotice } from './StorageNotice';
 import type { StorageStatus } from '../storage/appStore';
 import type { Persistence } from '../storage/persist';
-import { TopBar } from './TopBar';
 
 /** Spotify-delen som sidan visar när den har laddats (#105). */
 export interface LoadedSpotify {
@@ -32,6 +35,10 @@ export interface AppProps {
   redirectUri: string;
   copyText: (text: string) => Promise<void>;
   onStop: () => void;
+  /** Vyn som visas först: matchen med sparad inloggning, annars inställningarna (#81). */
+  initialView?: View;
+  /** Inställningsvyns ändringar (#81). */
+  settings?: SettingsControl;
   /** Matchvyn (#18). */
   match?: AppMatch;
   /** Ljudmotorn spelar något. */
@@ -70,49 +77,61 @@ function StorageState({ storage }: Pick<AppProps, 'storage'>) {
 const isPlaying = (loaded: LoadedSpotify | null, engine?: ReadonlySignal<boolean>) =>
   (loaded?.clip.state.value.phase ?? 'idle') !== 'idle' || engine?.value === true;
 
-export function App({
-  report,
-  spotify,
-  pendingSession,
-  clientId,
-  redirectUri,
-  copyText,
-  onStop,
-  showStopKeys = true,
-  storage,
-  match,
-  enginePlaying,
-}: AppProps) {
+interface SpotifyPartsProps {
+  loaded: LoadedSpotify | null;
+  props: AppProps;
+}
+
+/** Webbläsarkontrollen, Spotify-kortet och testpanelen, som hör till inställningarna. */
+function SpotifyParts({ loaded, props }: SpotifyPartsProps) {
+  return (
+    <>
+      <BrowserCheckCard report={props.report.value} />
+      <SpotifyCard
+        session={loaded?.session ?? props.pendingSession}
+        clientId={props.clientId()}
+        redirectUri={props.redirectUri}
+        copyText={props.copyText}
+      />
+      {loaded?.session.loggedIn.value && (
+        <PlaybackTestCard
+          session={loaded.session}
+          web={loaded.web}
+          clip={loaded.clip}
+          loadTrack={loaded.loadTrack}
+        />
+      )}
+    </>
+  );
+}
+
+function SettingsSection({ props }: { props: AppProps }) {
+  const parts = <SpotifyParts loaded={props.spotify.value} props={props} />;
+  if (!props.settings) return parts;
+  return <SettingsView control={props.settings}>{parts}</SettingsView>;
+}
+
+export function App(props: AppProps) {
   const { t } = useI18n();
-  const loaded = spotify.value;
+  const [view, setView] = useState<View>(props.initialView ?? 'settings');
+  const { storage, match, onStop, showStopKeys = true, enginePlaying } = props;
 
   return (
     <>
       <div class="page">
-        <TopBar />
+        <TopBar view={view} onNavigate={setView} />
         <p class="notice">{t('app.testNotice')}</p>
         <main>
           <StorageState storage={storage} />
-          <MatchSection match={match} />
-          <BrowserCheckCard report={report.value} />
-          <SpotifyCard
-            session={loaded?.session ?? pendingSession}
-            clientId={clientId()}
-            redirectUri={redirectUri}
-            copyText={copyText}
-          />
-          {loaded?.session.loggedIn.value && (
-            <PlaybackTestCard
-              session={loaded.session}
-              web={loaded.web}
-              clip={loaded.clip}
-              loadTrack={loaded.loadTrack}
-            />
-          )}
+          {view === 'match' ? <MatchSection match={match} /> : <SettingsSection props={props} />}
         </main>
         <Footer />
       </div>
-      <StopBar onStop={onStop} showKeys={showStopKeys} playing={isPlaying(loaded, enginePlaying)} />
+      <StopBar
+        onStop={onStop}
+        showKeys={showStopKeys}
+        playing={isPlaying(props.spotify.value, enginePlaying)}
+      />
     </>
   );
 }
