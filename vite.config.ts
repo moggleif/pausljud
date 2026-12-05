@@ -26,9 +26,9 @@ export default defineConfig({
       reporter: ['text', 'html', 'json-summary'],
       // Golv för täckningen (#88). Höjs när täckningen ökar, sänks aldrig.
       thresholds: {
-        statements: 94,
-        branches: 84,
-        functions: 90,
+        statements: 95,
+        branches: 85,
+        functions: 92,
         lines: 97,
       },
     },
