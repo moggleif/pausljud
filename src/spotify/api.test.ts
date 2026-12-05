@@ -69,6 +69,80 @@ describe('#9 API-anrop och token', () => {
   });
 });
 
+describe('#9 felkoder och anropets form', () => {
+  it.each([
+    { status: 403, reason: 'PREMIUM_REQUIRED', path: '/me', code: 'premium' },
+    { status: 403, reason: 'OTHER', path: '/me', code: 'forbidden' },
+    { status: 404, reason: '', path: '/me/player/play', code: 'noDevice' },
+    { status: 404, reason: '', path: '/tracks/x', code: 'http' },
+    { status: 500, reason: '', path: '/me/player/play', code: 'http' },
+  ])(
+    '#9 $status på $path med orsak "$reason" ger $code',
+    async ({ status, reason, path, code }) => {
+      const s = setup();
+      s.net.on('GET', `${API_URL}${path}`, {
+        status,
+        json: { error: { status, reason, message: 'Förklaring från Spotify' } },
+      });
+      await expect(s.api.request('GET', path)).rejects.toMatchObject({ code, status });
+    },
+  );
+
+  it('#9 Spotifys förklaring följer med felet', async () => {
+    const s = setup();
+    s.net.on('GET', ME, { status: 500, json: { error: { message: 'Trasigt' } } });
+    await expect(s.api.request('GET', '/me')).rejects.toThrow('http: Trasigt');
+  });
+
+  it('#9 fel utan förklaring har bara koden som meddelande', async () => {
+    const s = setup();
+    s.net.on('GET', ME, { status: 500 });
+    await expect(s.api.request('GET', '/me')).rejects.toThrow(/^http$/);
+  });
+
+  it('#9 429 utan Retry-After väntar en sekund och försöker igen', async () => {
+    const s = setup();
+    s.net.once('GET', ME, { status: 429 });
+    s.net.on('GET', ME, { json: { id: 'anna' } });
+    expect(await s.api.request('GET', '/me')).toEqual({ id: 'anna' });
+    expect(s.sleep).toHaveBeenCalledWith(1_000);
+  });
+
+  it('#9 429 med exakt tre sekunder väntar, fyra sekunder ger fel direkt', async () => {
+    const s = setup();
+    s.net.once('GET', ME, { status: 429, headers: { 'Retry-After': '3' } });
+    s.net.once('GET', ME, { json: { id: 'anna' } });
+    expect(await s.api.request('GET', '/me')).toEqual({ id: 'anna' });
+    s.net.on('GET', ME, { status: 429, headers: { 'Retry-After': '4' } });
+    await expect(s.api.request('GET', '/me')).rejects.toMatchObject({ code: 'rateLimited' });
+    expect(s.sleep).toHaveBeenCalledTimes(1);
+  });
+
+  it('#9 andra fel än 401 och 429 görs inte om', async () => {
+    const s = setup();
+    s.net.on('GET', ME, { status: 500 });
+    await expect(s.api.request('GET', '/me')).rejects.toMatchObject({ code: 'http' });
+    expect(s.net.calls).toHaveLength(1);
+    expect(s.sleep).not.toHaveBeenCalled();
+  });
+
+  it('#9 en kropp skickas som JSON med rätt innehållstyp', async () => {
+    const s = setup();
+    s.net.on('PUT', `${API_URL}/me/player/play`, { status: 204 });
+    await s.api.request('PUT', '/me/player/play', { uris: ['spotify:track:x'] });
+    expect(s.net.calls[0]!.headers['content-type']).toBe('application/json');
+    expect(s.net.calls[0]!.body).toBe('{"uris":["spotify:track:x"]}');
+  });
+
+  it('#9 utan kropp skickas varken kropp eller innehållstyp', async () => {
+    const s = setup();
+    s.net.on('GET', ME, { json: {} });
+    await s.api.request('GET', '/me');
+    expect(s.net.calls[0]!.headers['content-type']).toBeUndefined();
+    expect(s.net.calls[0]!.body).toBeNull();
+  });
+});
+
 describe('#9 förnyelse i bakgrunden', () => {
   afterEach(() => {
     vi.useRealTimers();
