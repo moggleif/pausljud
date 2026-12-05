@@ -7,6 +7,9 @@ import type { LoadTrack, PanelClip, PanelSession, PanelWeb } from './panelTypes'
 import { PlaybackTestCard } from './PlaybackTestCard';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { StopBar } from './StopBar';
+import { StorageNotice } from './StorageNotice';
+import type { StorageStatus } from '../storage/appStore';
+import type { Persistence } from '../storage/persist';
 import { TopBar } from './TopBar';
 
 /** Spotify-delen som sidan visar när den har laddats (#105). */
@@ -27,8 +30,15 @@ export interface AppProps {
   redirectUri: string;
   copyText: (text: string) => Promise<void>;
   onStop: () => void;
+  /** Lagringens läge (#7). */
+  storage?: { status: Signal<StorageStatus>; persistence: Signal<Persistence | null> };
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
   showStopKeys?: boolean;
+}
+
+function StorageState({ storage }: Pick<AppProps, 'storage'>) {
+  if (!storage) return null;
+  return <StorageNotice status={storage.status.value} persistence={storage.persistence.value} />;
 }
 
 export function App({
@@ -40,6 +50,7 @@ export function App({
   copyText,
   onStop,
   showStopKeys = true,
+  storage,
 }: AppProps) {
   const { t } = useI18n();
   const loaded = spotify.value;
@@ -50,6 +61,7 @@ export function App({
         <TopBar />
         <p class="notice">{t('app.testNotice')}</p>
         <main>
+          <StorageState storage={storage} />
           <BrowserCheckCard report={report.value} />
           <SpotifyCard
             session={loaded?.session ?? pendingSession}

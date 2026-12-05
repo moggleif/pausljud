@@ -84,6 +84,11 @@ export const en: Record<MessageKey, string> = {
     'The browser player is not ready yet. Wait a few seconds, or pick another Spotify device.',
   'track.fromSpotify': 'From Spotify',
   'track.openInSpotify': 'Open in Spotify',
+  'storage.unavailable':
+    'The browser does not let Pausljud save anything. Your changes last until the page is closed. Try without private mode.',
+  'storage.persisted': 'The browser keeps your buttons and songs.',
+  'storage.notPersisted':
+    'The browser may clear your buttons and songs if it runs out of space. Consider making a backup.',
   'app.github': 'Source code on GitHub',
   'app.license': 'Free software (MIT). Everything is stored only in your browser.',
   'browser.title': 'Browser check',
