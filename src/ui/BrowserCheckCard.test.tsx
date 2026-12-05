@@ -1,19 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/preact';
+import { renderWithI18n } from '../test/renderWithI18n';
+import { cleanup, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { BrowserReport } from '../browser/check';
-import { createI18n } from '../i18n';
 import { sv } from '../i18n/sv';
-import { memoryStore } from '../test/memoryStore';
 import { BrowserCheckCard } from './BrowserCheckCard';
-import { I18nContext } from './i18nContext';
 
-const show = (report: BrowserReport | null) =>
-  render(
-    <I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>
-      <BrowserCheckCard report={report} />
-    </I18nContext.Provider>,
-  );
+const show = (report: BrowserReport | null) => renderWithI18n(<BrowserCheckCard report={report} />);
 
 const base: BrowserReport = {
   browser: 'chrome',

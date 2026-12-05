@@ -1,19 +1,17 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { renderWithI18n } from '../test/renderWithI18n';
+import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createI18n } from '../i18n';
 import { sv } from '../i18n/sv';
-import { memoryStore } from '../test/memoryStore';
-import { I18nContext } from './i18nContext';
 import { StopBar } from './StopBar';
 
 function show(playing = false) {
   const onStop = vi.fn();
-  render(
-    <I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>
+  renderWithI18n(
+    <>
       <input aria-label="fält" />
       <StopBar onStop={onStop} playing={playing} />
-    </I18nContext.Provider>,
+    </>,
   );
   return {
     onStop,

@@ -1,16 +1,14 @@
 // @vitest-environment jsdom
+import { renderWithI18n } from '../test/renderWithI18n';
 import { signal } from '@preact/signals';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createI18n } from '../i18n';
 import { sv } from '../i18n/sv';
 import type { ClipState } from '../spotify/clipTest';
 import type { Device } from '../spotify/devices';
 import type { SpotifyErrorCode } from '../spotify/errors';
 import type { PlaybackTarget } from '../spotify/playback';
 import type { WebPlayerStatus } from '../spotify/webPlayer';
-import { memoryStore } from '../test/memoryStore';
-import { I18nContext } from './i18nContext';
 import { PlaybackTestCard } from './PlaybackTestCard';
 import { SpotifyCard } from './SpotifyCard';
 
@@ -27,12 +25,7 @@ const IDLE: ClipState = {
   target: null,
 };
 
-const wrap = (ui: preact.ComponentChild) =>
-  render(
-    <I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>
-      {ui}
-    </I18nContext.Provider>,
-  );
+const wrap = (ui: preact.ComponentChild) => renderWithI18n(ui);
 
 afterEach(cleanup);
 

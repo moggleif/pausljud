@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { renderWithI18n } from '../test/renderWithI18n';
 import { signal } from '@preact/signals';
-import { cleanup, render } from '@testing-library/preact';
+import { cleanup } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserReport } from '../browser/check';
-import { createI18n, type I18n } from '../i18n';
 import type { ClipState } from '../spotify/clipTest';
 import type { Device } from '../spotify/devices';
 import type { SpotifyErrorCode } from '../spotify/errors';
@@ -11,9 +11,7 @@ import type { PlaybackTarget } from '../spotify/playback';
 import type { WebPlayerStatus } from '../spotify/webPlayer';
 import axe from 'axe-core';
 import { accessibilityViolations } from '../test/axe';
-import { memoryStore } from '../test/memoryStore';
 import { App } from './App';
-import { I18nContext } from './i18nContext';
 
 const ID = '4cOdK2wGLETKBW3PvgPWqT';
 const REDIRECT = 'https://moggleif.github.io/pausljud/';
@@ -46,12 +44,6 @@ interface Scenario {
   report?: BrowserReport | null;
 }
 
-function i18nFor(lang: 'sv' | 'en'): I18n {
-  const i18n = createI18n({ store: memoryStore(), root: { lang: '' } });
-  i18n.setLang(lang);
-  return i18n;
-}
-
 function renderApp(s: Scenario) {
   const session = {
     loggedIn: signal(s.loggedIn),
@@ -74,27 +66,26 @@ function renderApp(s: Scenario) {
     state: signal<ClipState>(s.clip ?? { ...PLAYING, phase: 'idle', target: null }),
     run: vi.fn(async () => {}),
   };
-  return render(
-    <I18nContext.Provider value={i18nFor(s.lang ?? 'sv')}>
-      <App
-        report={signal(s.report === undefined ? REPORT : s.report)}
-        session={session}
-        web={web}
-        clip={clip}
-        clientId={() => (s.loggedIn ? CLIENT_ID : '')}
-        redirectUri={REDIRECT}
-        copyText={vi.fn(async () => {})}
-        loadTrack={vi.fn(async () => ({
-          id: ID,
-          uri: `spotify:track:${ID}`,
-          name: 'Låt',
-          artists: 'A',
-          durationMs: 200_000,
-          image: '',
-        }))}
-        onStop={vi.fn()}
-      />
-    </I18nContext.Provider>,
+  return renderWithI18n(
+    <App
+      report={signal(s.report === undefined ? REPORT : s.report)}
+      session={session}
+      web={web}
+      clip={clip}
+      clientId={() => (s.loggedIn ? CLIENT_ID : '')}
+      redirectUri={REDIRECT}
+      copyText={vi.fn(async () => {})}
+      loadTrack={vi.fn(async () => ({
+        id: ID,
+        uri: `spotify:track:${ID}`,
+        name: 'Låt',
+        artists: 'A',
+        durationMs: 200_000,
+        image: '',
+      }))}
+      onStop={vi.fn()}
+    />,
+    s.lang,
   );
 }
 

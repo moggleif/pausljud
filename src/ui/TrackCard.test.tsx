@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/preact';
+import { renderWithI18n } from '../test/renderWithI18n';
+import { cleanup, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createI18n } from '../i18n';
 import { sv } from '../i18n/sv';
-import { memoryStore } from '../test/memoryStore';
-import { I18nContext } from './i18nContext';
 import { TrackCard } from './TrackCard';
 
 const ID = '4cOdK2wGLETKBW3PvgPWqT';
@@ -17,12 +15,7 @@ const track = {
   image: '',
 };
 
-const show = (t = track) =>
-  render(
-    <I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>
-      <TrackCard track={t} />
-    </I18nContext.Provider>,
-  );
+const show = (t = track) => renderWithI18n(<TrackCard track={t} />);
 
 afterEach(cleanup);
 
