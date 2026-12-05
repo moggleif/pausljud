@@ -27,6 +27,8 @@ export interface AppProps {
   redirectUri: string;
   copyText: (text: string) => Promise<void>;
   onStop: () => void;
+  /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
+  showStopKeys?: boolean;
 }
 
 export function App({
@@ -37,6 +39,7 @@ export function App({
   redirectUri,
   copyText,
   onStop,
+  showStopKeys = true,
 }: AppProps) {
   const { t } = useI18n();
   const loaded = spotify.value;
@@ -65,7 +68,11 @@ export function App({
         </main>
         <Footer />
       </div>
-      <StopBar onStop={onStop} playing={(loaded?.clip.state.value.phase ?? 'idle') !== 'idle'} />
+      <StopBar
+        onStop={onStop}
+        showKeys={showStopKeys}
+        playing={(loaded?.clip.state.value.phase ?? 'idle') !== 'idle'}
+      />
     </>
   );
 }
