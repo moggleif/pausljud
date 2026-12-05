@@ -216,3 +216,72 @@ describe('#14 ljudmotorn och ljudkällorna', () => {
     expect(other.playing).toBeNull();
   });
 });
+
+describe('#15 ljudmotorns kantfall', () => {
+  it('#15 medan ljudet startar visar motorn att det startar', async () => {
+    const s = setup();
+    s.audio.playDelayMs = 300;
+    const pressed = s.press('mal', A);
+    await settle(10);
+    expect(s.engine.state.value).toMatchObject({ phase: 'starting', key: 'mal', uri: A });
+    await settle(300);
+    await pressed;
+    expect(s.engine.state.value.phase).toBe('playing');
+  });
+
+  it('#15 ett fel utan felkod blir okänt fel', async () => {
+    const s = setup();
+    s.audio.failNextPlay = new Error('nej');
+    await s.press('mal', A);
+    expect(s.engine.state.value.error).toBe('unknown');
+  });
+
+  it('#15 volym som ändras när inget spelar gäller nästa ljud', async () => {
+    const s = setup();
+    s.engine.setVolume(0.4);
+    await settle();
+    expect(s.audio.volumes).toEqual([]);
+    await s.press('mal', A);
+    expect(s.audio.volume).toBe(0.4);
+  });
+
+  it('#15 volymändring under uttoning höjer inte ljudet igen', async () => {
+    const s = setup({ fadeMs: 1_000 });
+    await s.press('mal', A, { startMs: 0, endMs: 2_000 });
+    await settle(1_500);
+    const during = s.audio.volume;
+    s.engine.setVolume(1);
+    await settle(10);
+    expect(s.audio.volume).toBeLessThanOrEqual(during);
+  });
+
+  it('#15 STOPP under uttoning, sedan ett nytt ljud: det nya spelar med full volym', async () => {
+    const s = setup({ fadeMs: 1_000 });
+    await s.press('mal', A, { startMs: 0, endMs: 2_000 });
+    await settle(1_500);
+    await s.engine.stop();
+    await s.press('horna', B);
+    await settle(3_000);
+    expect(s.audio.playing?.uri).toBe(B);
+    expect(s.audio.volume).toBe(1);
+    expect(s.engine.state.value.phase).toBe('playing');
+  });
+
+  it('#15 en knapp utan klipp tystar bara det som spelar', async () => {
+    const s = setup();
+    await s.press('mal', A);
+    await s.engine.play({ key: 'tom', queue: [] });
+    expect(s.audio.playing).toBeNull();
+    expect(s.engine.state.value.phase).not.toBe('playing');
+  });
+
+  it('#15 ett klipp som slutar av sig självt följs av tystnad, och nästa tryck spelar direkt', async () => {
+    const s = setup({ fadeMs: 500 });
+    await s.press('mal', A, { startMs: 0, endMs: 1_000 });
+    await settle(1_000);
+    expect(s.audio.playing).toBeNull();
+    const before = s.audio.calls.length;
+    await s.press('horna', B);
+    expect(s.audio.calls.slice(before)).toEqual([`play ${B}@30000`]);
+  });
+});
