@@ -16,7 +16,8 @@
     "test:watch": "vitest",
     "knip": "knip",
     "size": "size-limit",
-    "smoke": "playwright test"
+    "smoke": "playwright test",
+    "tdd-order": "node scripts/tdd/cli.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
