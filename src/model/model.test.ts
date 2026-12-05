@@ -278,3 +278,98 @@ describe('#6 data som inte är Pausljud', () => {
     },
   );
 });
+
+describe('#6 gränser och fältvärden', () => {
+  it('#6 långa låtnamn behålls, och för långa texter kortas', () => {
+    const long = 'L'.repeat(200);
+    const p = parseProfile(
+      raw(
+        profile({
+          tracks: [{ uri: URI_A, name: long, artists: long, durationMs: 1, image: '' }],
+          buttons: [],
+        }),
+      ),
+    );
+    expect(p.tracks[0]?.name).toBe(long);
+    expect(p.tracks[0]?.artists).toBe(long);
+    const tooLong = parseProfile(
+      raw(profile({ buttons: [button({ hotkey: 'k'.repeat(100), id: 'i'.repeat(100) })] })),
+    );
+    expect(firstButton(tooLong).hotkey?.length).toBeLessThanOrEqual(16);
+    expect(firstButton(tooLong).id.length).toBeLessThanOrEqual(64);
+  });
+
+  it('#6 knappar utan giltigt id tas bort', () => {
+    const p = parseProfile(
+      raw(
+        profile({
+          buttons: [
+            button({ id: 5 as never }),
+            button({ id: '' }),
+            button({ id: 'a b' }),
+            button({ id: '!ab' }),
+            button({ id: 'ab!' }),
+            button({ id: 'ok-1' }),
+          ],
+        }),
+      ),
+    );
+    expect(p.buttons.map((b) => b.id)).toEqual(['ok-1']);
+  });
+
+  it('#6 en profil utan id får ett id', () => {
+    const { id: _id, ...rest } = raw(profile()) as Profile;
+    expect(parseProfile(rest).id).toMatch(/^[\w-]+$/);
+  });
+
+  it('#6 färger måste vara hela hexkoder', () => {
+    for (const color of ['x#1f7a3a', '#1f7a3a0', '#1f7a3', 7]) {
+      const p = parseProfile(raw(profile({ buttons: [button({ color: color as never })] })));
+      expect(firstButton(p).color).not.toBe(color);
+      expect(firstButton(p).color).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  });
+
+  it('#6 auto-fortsättning sparas, och saknade texter blir tomma', () => {
+    const b = raw(button({ autoContinue: true })) as Record<string, unknown>;
+    delete b.name;
+    delete b.icon;
+    const p = parseProfile(raw(profile({ buttons: [b as never] })));
+    expect(firstButton(p).autoContinue).toBe(true);
+    expect(firstButton(p).name).toBe('');
+    expect(firstButton(p).icon).toBe('');
+  });
+
+  it('#6 ett slut som inte är ett tal tar bort klippet', () => {
+    const p = parseProfile(
+      raw(
+        profile({
+          buttons: [
+            button({ intro: null, clips: [{ trackUri: URI_A, startMs: 0, endMs: 'x' as never }] }),
+          ],
+        }),
+      ),
+    );
+    expect(firstButton(p).clips).toEqual([]);
+  });
+
+  it('#6 vald profil behålls bland flera, och dubbletter tas bort', () => {
+    const second = profile({ id: 'p2', name: 'P13' });
+    const data = parseAppData(
+      raw(
+        appData({
+          profiles: [profile(), second, profile({ id: 'p2', name: 'Kopia' })],
+          activeProfileId: 'p2',
+        }),
+      ),
+    );
+    expect(data.profiles.map((p) => p.name)).toEqual(['P12', 'P13']);
+    expect(data.activeProfileId).toBe('p2');
+  });
+
+  it('#6 en saknad migrering räknas som okänd data', () => {
+    expect(() => migrate({ schemaVersion: 0 }, 1, {})).toThrow(
+      expect.objectContaining({ code: 'notPausljud' }),
+    );
+  });
+});
