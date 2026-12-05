@@ -22,6 +22,7 @@ const MERGE_PREFIX = 'Merge ';
 const EXCEPTION = /^TDD-undantag:\s*\S/m;
 const ISSUE_REF = /#(\d+)/g;
 const TEST_FILE = /(^src\/test\/|\.test\.tsx?$)/;
+const REVERT = /This reverts commit ([^\s.]+)\./;
 
 export function issueRefs(text: string): number[] {
   const numbers = [...text.matchAll(ISSUE_REF)].map((match) => Number(match[1]));
@@ -62,11 +63,23 @@ function violationFor(commit: Commit, tested: ReadonlySet<number>): string | nul
   return implementationViolation(commit, tested);
 }
 
+const sameCommit = (sha: string, ref: string) => sha.startsWith(ref) || ref.startsWith(sha);
+
+/** En commit som återställs i samma PR tar ut sig själv, till exempel en tillfällig överträdelse. */
+function withoutReverted(commits: readonly Commit[]): Commit[] {
+  const pairs = commits.flatMap((revert) => {
+    const ref = REVERT.exec(revert.body)?.[1];
+    const original = ref ? commits.find((c) => sameCommit(c.sha, ref)) : undefined;
+    return original ? [original, revert] : [];
+  });
+  return commits.filter((commit) => !pairs.includes(commit));
+}
+
 /** Går igenom en PR:s commits i ordning, äldst först. */
 export function checkTddOrder(commits: readonly Commit[], links: IssueLinks): Violation[] {
   const tested = new Set<number>();
   const violations: Violation[] = [];
-  for (const commit of commits) {
+  for (const commit of withoutReverted(commits)) {
     const reason = violationFor(commit, tested);
     if (reason) violations.push({ sha: commit.sha, subject: commit.subject, reason });
     if (isTestCommit(commit) && !reason) {

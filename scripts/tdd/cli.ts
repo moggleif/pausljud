@@ -69,6 +69,7 @@ function report(violations: Violation[]): string {
     '',
     'Committa testerna först med `Tester: … (röda)` och samma issue. Ren refaktorering märks',
     '`Refaktorering:`, och andra undantag motiveras med raden `TDD-undantag: <varför>`.',
+    'En tillfällig commit tas bort med `git revert`, så räknas ingen av dem.',
   ].join('\n');
 }
 
