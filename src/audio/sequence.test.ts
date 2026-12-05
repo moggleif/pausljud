@@ -79,10 +79,11 @@ describe('#16 sekvens: intro och sedan låt', () => {
     const s = setup();
     await s.press(button());
     await vi.advanceTimersByTimeAsync(500);
-    await s.press(
+    const pressed = s.press(
       button({ id: 'paus', intro: null, clips: [{ trackUri: OTHER, startMs: 0, endMs: null }] }),
     );
     await vi.advanceTimersByTimeAsync(5_000);
+    await pressed;
     expect(s.audio.playing?.uri).toBe(OTHER);
     expect(s.audio.calls.some((c) => c.startsWith(`play ${SONG}`))).toBe(false);
     expect(s.speaker.maxActive).toBe(1);
