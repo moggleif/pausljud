@@ -45,7 +45,9 @@ describe('#25 dela knappar och låtar', () => {
 });
 
 describe('#26 import', () => {
-  function showImport(result: ImportResult) {
+  type Prepared = Exclude<ImportResult, string>;
+
+  function showImport(result: Exclude<ImportResult, Prepared> | Omit<Prepared, 'confirm'>) {
     const confirm = vi.fn();
     const prepared = typeof result === 'string' ? result : { ...result, confirm };
     const control = {
