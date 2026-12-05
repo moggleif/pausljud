@@ -32,7 +32,7 @@ const UNSAFE_HTML_RULES = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'reports', 'node_modules'] },
+  { ignores: ['dist', 'coverage', 'reports', '.stryker-tmp', 'playwright-report', 'node_modules'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -84,7 +84,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.js', '**/*.cjs'],
+    files: ['**/*.js', '**/*.cjs', '**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: { ...globals.node } },
   },

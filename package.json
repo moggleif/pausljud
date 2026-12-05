@@ -17,7 +17,8 @@
     "knip": "knip",
     "size": "size-limit",
     "smoke": "playwright test",
-    "tdd-order": "node scripts/tdd/cli.ts"
+    "tdd-order": "node scripts/tdd/cli.ts",
+    "mutation": "stryker run"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
@@ -30,6 +31,8 @@
     "@playwright/test": "1.65.2",
     "@preact/preset-vite": "^2.10.6",
     "@size-limit/file": "14.3.0",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@testing-library/preact": "^3.2.6",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",

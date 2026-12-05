@@ -1,0 +1,30 @@
+name: Mutationstestning varje vecka
+
+# Hela kärnlogiken mutationstestas varje vecka på main (#92). På PR:er körs samma
+# test i jobbet Ren kod och tester när src/spotify, src/audio eller src/model ändras.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: Mutationstestning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run mutation
+      - name: Ladda upp mutationsrapporten
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: reports/mutation
