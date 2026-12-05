@@ -131,3 +131,34 @@ describe('#17 auto-fortsättning', () => {
     expect(s.audio.playing).toBeNull();
   });
 });
+
+describe('#17 klippen som knappen ger motorn', () => {
+  it('#17 slump med två klipp växlar mellan dem', () => {
+    const selector = createSelector(() => 0.99);
+    const two = button({ pick: 'random', clips: clips.slice(0, 2) });
+    const picks = [1, 2, 3, 4].map(() => firstUri(two, selector));
+    expect(picks).toEqual([URIS[1], URIS[0], URIS[1], URIS[0]]);
+  });
+
+  it('#17 auto-fortsättning med slump fortsätter slumpa', () => {
+    const selector = createSelector(() => 0.99);
+    const request = buttonRequest(button({ pick: 'random', autoContinue: true }), tracks, selector);
+    expect(request?.queue[0]?.uri).toBe(URIS[3]);
+    expect(request?.more?.()?.uri).toBe(URIS[2]);
+  });
+
+  it('#17 ett klipp till slutet får längden från sin egen låt, och låtar tonas ut', () => {
+    const own: Track[] = [
+      { uri: URIS[0]!, name: '', artists: '', durationMs: 100_000, image: '' },
+      { uri: URIS[1]!, name: '', artists: '', durationMs: 150_000, image: '' },
+    ];
+    const b = button({ clips: [{ trackUri: URIS[1]!, startMs: 0, endMs: null }] });
+    expect(buttonRequest(b, own, createSelector())?.queue[0]).toEqual({
+      uri: URIS[1],
+      startMs: 0,
+      endMs: null,
+      durationMs: 150_000,
+      fadeOut: true,
+    });
+  });
+});
