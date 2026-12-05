@@ -89,7 +89,7 @@ describe('#12 sökning medan man skriver', () => {
   });
 
   it('#12 svar från en äldre sökning skriver inte över en nyare', async () => {
-    const slow = { resolve: (_: Track[]) => {} };
+    const slow: { resolve: (hits: Track[]) => void } = { resolve: () => {} };
     const search = vi.fn((q: string) =>
       q === 'gammal'
         ? new Promise<Track[]>((resolve) => (slow.resolve = resolve))
