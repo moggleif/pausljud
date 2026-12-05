@@ -49,25 +49,48 @@ export interface PlaybackDeps {
   sleep?: (ms: number) => Promise<void>;
 }
 
-/**
- * Spelar Spotify-låtar från en viss position, i webbläsaren eller på en annan enhet.
- * I webbläsaren är ljudet avstängt tills Spotify bekräftat rätt låt på rätt position,
- * så att låtens början aldrig hörs innan den hoppar fram.
- */
-// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
-export function createSpotifyPlayback({ api, web, volume, sleep = defaultSleep }: PlaybackDeps) {
-  let attempt = 0;
+async function playWithRetry(
+  { api, sleep }: Pick<Required<PlaybackDeps>, 'api' | 'sleep'>,
+  deviceId: string,
+  body: unknown,
+) {
+  try {
+    await api.request('PUT', playPath(deviceId), body);
+  } catch (error) {
+    if (errorCodeOf(error) !== 'noDevice') throw error;
+    await sleep(NEW_DEVICE_RETRY_MS);
+    await api.request('PUT', playPath(deviceId), body);
+  }
+}
+
+async function pauseInBrowser(web: WebPlayer) {
+  const player = web.player();
+  if (!player) return;
+  await player.setVolume(0);
+  await player.pause();
+}
+
+async function pauseDevice(api: SpotifyApi, deviceId: string) {
+  try {
+    await api.request('PUT', pausePath(deviceId));
+  } catch (error) {
+    if (!HARMLESS_PAUSE_ERRORS.has(errorCodeOf(error))) throw error;
+  }
+}
+
+/** Håller reda på en start i webbläsaren där ljudet är av tills Spotify bekräftat den. */
+function createMutedStart(web: WebPlayer, volume: () => number) {
   let pending: PendingStart | null = null;
   let confirmTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const cancelPending = () => {
+  const cancel = () => {
     pending = null;
     clearTimeout(confirmTimer);
   };
 
   const unmute = (id: number) => {
     if (pending?.id !== id) return;
-    cancelPending();
+    cancel();
     void web.player()?.setVolume(volume());
   };
 
@@ -75,15 +98,26 @@ export function createSpotifyPlayback({ api, web, volume, sleep = defaultSleep }
     if (pending && isPlaying(state, pending)) unmute(pending.id);
   });
 
-  async function playWithRetry(deviceId: string, body: unknown) {
-    try {
-      await api.request('PUT', playPath(deviceId), body);
-    } catch (error) {
-      if (errorCodeOf(error) !== 'noDevice') throw error;
-      await sleep(NEW_DEVICE_RETRY_MS);
-      await api.request('PUT', playPath(deviceId), body);
-    }
-  }
+  return {
+    cancel,
+    begin: (start: PendingStart) => {
+      pending = start;
+    },
+    /** Slår på ljudet efter en gräns om bekräftelsen dröjer, så länge starten gäller. */
+    confirmLater: (id: number) => {
+      if (pending?.id === id) confirmTimer = setTimeout(() => unmute(id), CONFIRM_TIMEOUT_MS);
+    },
+  };
+}
+
+/**
+ * Spelar Spotify-låtar från en viss position, i webbläsaren eller på en annan enhet.
+ * I webbläsaren är ljudet avstängt tills Spotify bekräftat rätt låt på rätt position,
+ * så att låtens början aldrig hörs innan den hoppar fram.
+ */
+export function createSpotifyPlayback({ api, web, volume, sleep = defaultSleep }: PlaybackDeps) {
+  let attempt = 0;
+  const muted = createMutedStart(web, volume);
 
   async function playInBrowser(id: number, uri: string, positionMs: number) {
     const deviceId = web.deviceId.value;
@@ -91,43 +125,32 @@ export function createSpotifyPlayback({ api, web, volume, sleep = defaultSleep }
     if (!deviceId || !player) throw new SpotifyError('notReady');
 
     await player.setVolume(0);
-    pending = { id, uri, positionMs };
+    muted.begin({ id, uri, positionMs });
     try {
-      await playWithRetry(deviceId, { uris: [uri], position_ms: positionMs });
+      await playWithRetry({ api, sleep }, deviceId, { uris: [uri], position_ms: positionMs });
     } catch (error) {
       if (id === attempt) {
-        cancelPending();
+        muted.cancel();
         await player.setVolume(volume());
       }
       throw error;
     }
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- pending kan ha nollställts av STOPP under await, vilket TypeScript inte ser.
-    if (pending?.id === id) confirmTimer = setTimeout(() => unmute(id), CONFIRM_TIMEOUT_MS);
+    muted.confirmLater(id);
   }
 
   return {
     async play({ uri, positionMs, target }: PlayRequest): Promise<void> {
       const id = ++attempt;
-      cancelPending();
+      muted.cancel();
       if (target.kind === 'web') return playInBrowser(id, uri, positionMs);
       await api.request('PUT', playPath(target.deviceId), { uris: [uri], position_ms: positionMs });
     },
 
     async stop(target: PlaybackTarget): Promise<void> {
       attempt += 1;
-      cancelPending();
-      if (target.kind === 'web') {
-        const player = web.player();
-        if (!player) return;
-        await player.setVolume(0);
-        await player.pause();
-        return;
-      }
-      try {
-        await api.request('PUT', pausePath(target.deviceId));
-      } catch (error) {
-        if (!HARMLESS_PAUSE_ERRORS.has(errorCodeOf(error))) throw error;
-      }
+      muted.cancel();
+      if (target.kind === 'web') return pauseInBrowser(web);
+      await pauseDevice(api, target.deviceId);
     },
   };
 }
