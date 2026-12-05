@@ -92,5 +92,3 @@ export function createClipTest({
 
   return { state, run: start, stop };
 }
-
-export type ClipTest = ReturnType<typeof createClipTest>;

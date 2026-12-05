@@ -11,7 +11,7 @@ export interface FakeResponse {
 
 export type FakeHandler = (request: RecordedRequest) => FakeResponse | 'network-error';
 
-export interface RecordedRequest {
+interface RecordedRequest {
   method: string;
   url: string;
   headers: Record<string, string>;
@@ -95,5 +95,3 @@ export function fakeFetch() {
     },
   };
 }
-
-export type FakeFetch = ReturnType<typeof fakeFetch>;

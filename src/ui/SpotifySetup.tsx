@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { isValidClientId } from '../spotify/link';
 import { useI18n } from './i18nContext';
 
-export const DASHBOARD_URL = 'https://developer.spotify.com/dashboard';
+const DASHBOARD_URL = 'https://developer.spotify.com/dashboard';
 
 type CopyStatus = 'idle' | 'copied' | 'failed';
 

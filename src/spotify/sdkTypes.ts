@@ -1,6 +1,6 @@
 /** Den del av Spotify Web Playback SDK som Pausljud använder. */
 
-export interface SdkTrack {
+interface SdkTrack {
   uri: string;
   id: string | null;
   linked_from?: { uri: string | null; id: string | null };

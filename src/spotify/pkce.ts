@@ -5,7 +5,7 @@ const STATE_BYTES = 16;
 
 const randomBytes = (length: number) => crypto.getRandomValues(new Uint8Array(length));
 
-export function base64Url(bytes: ArrayBuffer | Uint8Array): string {
+function base64Url(bytes: ArrayBuffer | Uint8Array): string {
   const array = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let binary = '';
   for (const byte of array) binary += String.fromCharCode(byte);
