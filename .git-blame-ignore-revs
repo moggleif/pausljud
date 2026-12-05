@@ -1,0 +1,3 @@
+# Rena formateringscommits som git blame ska hoppa över:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+cfe9bef5f3b2fc15b920d0ce3e8b44a1d607be7c21e1271324e945a7c7ee9732
