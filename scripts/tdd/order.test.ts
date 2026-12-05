@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkTddOrder, issueRefs, type Commit } from './order';
+import { checkTddOrder, issueRefs, type Commit } from './order.ts';
 
 const commit = (subject: string, files: string[], body = ''): Commit => ({
   sha: subject.slice(0, 7).padEnd(7, '0'),
@@ -31,9 +31,9 @@ describe('#98 kontroll av TDD-ordningen', () => {
 
   it('#98 implementation utan föregående testcommit stoppas', () => {
     const commits = [commit('Tolka tider', ['src/util/time.ts'], 'Refs #59')];
-    expect(checkTddOrder(commits, NO_LINKS)).toEqual([
-      expect.objectContaining({ subject: 'Tolka tider', reason: expect.stringContaining('#59') }),
-    ]);
+    const violations = checkTddOrder(commits, NO_LINKS);
+    expect(violations.map((v) => v.subject)).toEqual(['Tolka tider']);
+    expect(violations[0]?.reason).toContain('#59');
   });
 
   it('#98 testcommit efter implementationen räcker inte', () => {
@@ -66,18 +66,18 @@ describe('#98 kontroll av TDD-ordningen', () => {
       commit('Tester: tider (röda)', ['src/util/time.test.ts'], 'Refs #59'),
       commit('Tolka tider', ['src/util/time.ts']),
     ];
-    expect(checkTddOrder(commits, NO_LINKS)).toEqual([
-      expect.objectContaining({ reason: expect.stringContaining('issue') }),
-    ]);
+    const violations = checkTddOrder(commits, NO_LINKS);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.reason).toContain('issue');
   });
 
   it('#98 testcommit som också ändrar produktionskod stoppas', () => {
     const commits = [
       commit('Tester: tider (röda)', ['src/util/time.test.ts', 'src/util/time.ts'], 'Refs #59'),
     ];
-    expect(checkTddOrder(commits, NO_LINKS)).toEqual([
-      expect.objectContaining({ reason: expect.stringContaining('produktionskod') }),
-    ]);
+    const violations = checkTddOrder(commits, NO_LINKS);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.reason).toContain('produktionskod');
   });
 
   it('#98 commits som inte rör produktionskod kontrolleras inte', () => {
