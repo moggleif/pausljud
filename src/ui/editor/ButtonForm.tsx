@@ -5,6 +5,7 @@ import { BUTTON_COLORS } from '../../app/buttons';
 import type { Button } from '../../model/types';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
+import type { ClipPreview } from '../clip/ClipEditor';
 import { ClipList } from './ClipList';
 import type { LoadModelTrack } from './TrackAdder';
 
@@ -159,7 +160,8 @@ export function ButtonForm({
   control,
   loadTrack,
   onDone,
-}: FormProps & { loadTrack: LoadModelTrack; onDone: () => void }) {
+  preview,
+}: FormProps & { loadTrack: LoadModelTrack; onDone: () => void; preview?: ClipPreview }) {
   const { t } = useI18n();
   return (
     <form
@@ -172,7 +174,7 @@ export function ButtonForm({
       <h3>{buttonLabel(button, t) || t('editor.unnamed')}</h3>
       <LooksFields button={button} control={control} />
       <PlaceFields button={button} control={control} />
-      <ClipList button={button} control={control} loadTrack={loadTrack} />
+      <ClipList button={button} control={control} loadTrack={loadTrack} preview={preview} />
       <PlayFields button={button} control={control} />
       <button type="submit" class="primary">
         {t('editor.done')}

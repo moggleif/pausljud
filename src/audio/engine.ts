@@ -106,6 +106,11 @@ class AudioEngine {
     await target.stop();
   }
 
+  /** Var i låten det som spelar är, eller null. Används av "Markera här" (#23). */
+  async position(): Promise<number | null> {
+    return (await this.active?.position()) ?? null;
+  }
+
   setVolume(next: number) {
     this.level = next;
     const target = this.active;

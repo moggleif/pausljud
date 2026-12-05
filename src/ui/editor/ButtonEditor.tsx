@@ -4,6 +4,7 @@ import type { Button } from '../../model/types';
 import { suggestHotkey } from '../../app/hotkeys';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
+import type { ClipPreview } from '../clip/ClipEditor';
 import { ButtonForm, type LoadModelTrack } from './ButtonForm';
 
 interface RowProps {
@@ -86,9 +87,12 @@ function ButtonRow({ button, control, onEdit }: RowProps) {
 export function ButtonEditor({
   control,
   loadTrack,
+  preview,
 }: {
   control: ButtonsControl;
   loadTrack: LoadModelTrack;
+  /** Provlyssning genom ljudmotorn (#23). */
+  preview?: ClipPreview;
 }) {
   const { t } = useI18n();
   const [editing, setEditing] = useState<string | null>(null);
@@ -114,6 +118,7 @@ export function ButtonEditor({
           button={current}
           control={control}
           loadTrack={loadTrack}
+          preview={preview}
           onDone={() => setEditing(null)}
         />
       )}

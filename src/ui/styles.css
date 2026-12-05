@@ -515,3 +515,30 @@ label.inline {
   align-items: center;
   gap: 6px;
 }
+
+.clip-times {
+  flex-basis: 100%;
+}
+
+.clip-times summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.clip-edge {
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  margin: 8px 0;
+  padding: 8px 12px;
+}
+
+.clip-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.clip-steps button {
+  padding: 6px 10px;
+}

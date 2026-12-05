@@ -1,12 +1,40 @@
 import type { ButtonsControl } from '../../app/buttons';
 import type { Button, Clip, Track } from '../../model/types';
 import { useI18n } from '../i18nContext';
+import { ClipEditor, type ClipPreview } from '../clip/ClipEditor';
 import { TrackAdder, type LoadModelTrack } from './TrackAdder';
+
+/** Utan ljudmotor, till exempel i tester av redigeraren, går det inte att provlyssna. */
+const NO_PREVIEW: ClipPreview = { play: () => undefined, position: () => Promise.resolve(null) };
 
 interface Props {
   button: Button;
   control: ButtonsControl;
   loadTrack: LoadModelTrack;
+  preview?: ClipPreview;
+}
+
+/** Start och slut för ett klipp, hopfällt tills det behövs (#23). */
+function ClipTimes({
+  clip,
+  tracks,
+  preview,
+  onChange,
+}: {
+  clip: Clip;
+  tracks: readonly Track[];
+  preview: ClipPreview;
+  onChange: (clip: Clip) => void;
+}) {
+  const { t } = useI18n();
+  const track = tracks.find((tr) => tr.uri === clip.trackUri);
+  if (!track) return null;
+  return (
+    <details class="clip-times">
+      <summary>{t('clip.edit')}</summary>
+      <ClipEditor clip={clip} track={track} preview={preview} onChange={onChange} />
+    </details>
+  );
 }
 
 const wholeTrack = (track: Track): Clip => ({ trackUri: track.uri, startMs: 0, endMs: null });
@@ -16,7 +44,7 @@ const trackText = (tracks: readonly Track[], uri: string) => {
   return track ? `${track.name} – ${track.artists}` : uri;
 };
 
-function IntroField({ button, control }: Omit<Props, 'loadTrack'>) {
+function IntroField({ button, control, preview = NO_PREVIEW }: Omit<Props, 'loadTrack'>) {
   const { t } = useI18n();
   const tracks = control.tracks.value;
   return (
@@ -37,12 +65,20 @@ function IntroField({ button, control }: Omit<Props, 'loadTrack'>) {
           </option>
         ))}
       </select>
+      {button.intro && (
+        <ClipTimes
+          clip={button.intro}
+          tracks={tracks}
+          preview={preview}
+          onChange={(intro) => control.change(button.id, { intro })}
+        />
+      )}
     </div>
   );
 }
 
 /** Knappens intro och låtar, och fält för att lägga till fler. */
-export function ClipList({ button, control, loadTrack }: Props) {
+export function ClipList({ button, control, loadTrack, preview = NO_PREVIEW }: Props) {
   const { t } = useI18n();
   const tracks = control.tracks.value;
   const addClip = (track: Track) => {
@@ -52,7 +88,7 @@ export function ClipList({ button, control, loadTrack }: Props) {
   return (
     <fieldset class="clips">
       <legend>{t('editor.clips')}</legend>
-      <IntroField button={button} control={control} />
+      <IntroField button={button} control={control} preview={preview} />
       {button.clips.length === 0 && <p class="hint">{t('editor.noClips')}</p>}
       <ol class="clip-list">
         {button.clips.map((clip, index) => (
@@ -67,6 +103,16 @@ export function ClipList({ button, control, loadTrack }: Props) {
             >
               {t('editor.removeClip')}
             </button>
+            <ClipTimes
+              clip={clip}
+              tracks={tracks}
+              preview={preview}
+              onChange={(next) =>
+                control.change(button.id, {
+                  clips: button.clips.map((c, i) => (i === index ? next : c)),
+                })
+              }
+            />
           </li>
         ))}
       </ol>

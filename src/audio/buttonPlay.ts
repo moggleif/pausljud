@@ -7,6 +7,14 @@ function playable(clip: Clip, tracks: readonly Track[], fadeOut: boolean): Playa
   return { uri: clip.trackUri, startMs: clip.startMs, endMs: clip.endMs, durationMs, fadeOut };
 }
 
+/** Provlyssningen räknas inte som en knapp i matchvyn. */
+const PREVIEW_KEY = 'preview';
+
+/** Provlyssning av ett klipp, precis som det spelas i matchen (#23). */
+export function previewRequest(clip: Clip, tracks: readonly Track[]): EnginePlayRequest {
+  return { key: PREVIEW_KEY, queue: [playable(clip, tracks, true)] };
+}
+
 /**
  * Det som ska spelas när en knapp trycks: först introt till sitt slut (#16), sedan
  * ett klipp enligt knappens låtval, och med auto-fortsättning nästa klipp (#17).
