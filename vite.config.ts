@@ -27,7 +27,7 @@ export default defineConfig({
       // Golv för täckningen (#88). Höjs när täckningen ökar, sänks aldrig.
       thresholds: {
         statements: 95,
-        branches: 85,
+        branches: 88,
         functions: 92,
         lines: 97,
       },

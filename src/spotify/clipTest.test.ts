@@ -82,4 +82,63 @@ describe('#10 testpanelen: spela ett klipp', () => {
     await clip.run({ uri: URI, startMs: 0, lengthMs: 5_000, target: WEB });
     expect(clip.state.value).toMatchObject({ phase: 'idle', error: 'premium' });
   });
+
+  it('#10 medan klippet startar visas det och vilken enhet det gäller', async () => {
+    const { playback, clip } = setup();
+    playback.play.mockImplementation(() => new Promise(() => {}));
+    void clip.run({ uri: URI, startMs: 0, lengthMs: 5_000, target: WEB });
+    await Promise.resolve();
+    expect(clip.state.value).toMatchObject({ phase: 'starting', target: WEB, error: null });
+  });
+
+  it('#10 sluttiden är starttiden plus längden', async () => {
+    const { playback } = setup();
+    let time = 1_000;
+    const clip = createClipTest({ playback, now: () => time });
+    playback.play.mockImplementation(async () => {
+      time = 1_200;
+    });
+    await clip.run({ uri: URI, startMs: 0, lengthMs: 5_000, target: WEB });
+    expect(clip.state.value).toMatchObject({ startedAt: 1_200, endsAt: 6_200, latencyMs: 200 });
+  });
+
+  it('#10 STOPP medan klippet startar gör att det aldrig visas som spelande', async () => {
+    const { playback, clip } = setup();
+    let finish = () => {};
+    playback.play.mockImplementation(() => new Promise<void>((resolve) => (finish = resolve)));
+    const run = clip.run({ uri: URI, startMs: 0, lengthMs: 5_000, target: WEB });
+    await clip.stop();
+    finish();
+    await run;
+    expect(clip.state.value.phase).toBe('idle');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(playback.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('#10 fel från ett avbrutet klipp skriver inte över det nya', async () => {
+    const { playback, clip } = setup();
+    let fail: (error: unknown) => void = () => {};
+    playback.play.mockImplementationOnce(
+      () => new Promise<void>((_resolve, reject) => (fail = reject)),
+    );
+    const old = clip.run({ uri: URI, startMs: 0, lengthMs: 0, target: WEB });
+    await clip.run({ uri: URI, startMs: 0, lengthMs: 0, target: WEB });
+    fail(new SpotifyError('premium'));
+    await old;
+    expect(clip.state.value).toMatchObject({ phase: 'playing', error: null });
+  });
+
+  it('#10 STOPP utan vald enhet och utan klipp gör inget anrop', async () => {
+    const { playback, clip } = setup();
+    await clip.stop();
+    expect(playback.stop).not.toHaveBeenCalled();
+  });
+
+  it('#10 ett nytt klipp avbryter det gamlas tidtagning', async () => {
+    const { playback, clip } = setup();
+    await clip.run({ uri: URI, startMs: 0, lengthMs: 5_000, target: WEB });
+    await clip.run({ uri: URI, startMs: 0, lengthMs: 0, target: WEB });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(playback.stop).not.toHaveBeenCalled();
+  });
 });
