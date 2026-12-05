@@ -73,7 +73,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.test.ts', '**/*.test.tsx', 'src/test/**'],
+    files: ['**/*.test.ts', '**/*.test.tsx', 'src/test/**', 'e2e/**'],
     // Förfalskningar implementerar asynkrona gränssnitt utan att vänta på något,
     // och tester får läsa värden som de själva just har lagt dit.
     rules: {
