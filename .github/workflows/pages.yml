@@ -51,6 +51,23 @@ jobs:
         with:
           name: coverage
           path: coverage
+      - name: Mutationstesta kärnlogiken om den ändrats
+        id: mutation
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA" HEAD | grep -qE '^src/(spotify|audio|model)/'; then
+            npm run mutation
+          else
+            echo "Ingen kärnlogik ändrad, mutationstestningen hoppas över."
+          fi
+      - name: Ladda upp mutationsrapporten
+        if: ${{ !cancelled() && steps.mutation.conclusion != 'skipped' && hashFiles('reports/mutation/index.html') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: reports/mutation
       - run: npm run build
       - run: npm run size
       - run: npx playwright install --with-deps chromium
