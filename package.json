@@ -15,18 +15,22 @@
     "arch": "depcruise src",
     "test:watch": "vitest",
     "knip": "knip",
-    "size": "size-limit"
+    "size": "size-limit",
+    "smoke": "playwright test"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
     "preact": "^10.29.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.65.2",
     "@preact/preset-vite": "^2.10.6",
     "@size-limit/file": "14.3.0",
     "@testing-library/preact": "^3.2.6",
+    "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "dependency-cruiser": "18.9.0",
