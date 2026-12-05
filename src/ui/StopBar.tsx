@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useI18n } from './i18nContext';
 
 const TYPING_TARGETS = 'input, textarea, select, [contenteditable="true"]';
@@ -11,7 +11,9 @@ function useStopShortcuts(onStop: () => void) {
   const latest = useRef(onStop);
   latest.current = onStop;
 
-  useEffect(() => {
+  // useLayoutEffect, så att tangenterna kopplas loss direkt när knappen försvinner.
+  // Preact 11 kör städningen av useEffect först efter avmonteringen.
+  useLayoutEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const space = event.key === ' ' && !isTyping(event.target);
       if (event.key !== 'Escape' && !space) return;
