@@ -17,6 +17,8 @@ export default defineConfig({
       // main.tsx kopplar bara ihop delarna och röktestas i webbläsaren.
       exclude: [
         'src/main.tsx',
+        // Kopplar ihop Spotify-delen, precis som main.tsx gör för resten (#105).
+        'src/spotifyParts.ts',
         'src/test/**',
         '**/*.test.{ts,tsx}',
         '**/*.d.ts',
