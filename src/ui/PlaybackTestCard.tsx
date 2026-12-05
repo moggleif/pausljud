@@ -64,7 +64,7 @@ function useTrack(link: string, loadTrack: Props['loadTrack']) {
       (loaded) => {
         if (current) setTrack(loaded);
       },
-      (e) => {
+      (e: unknown) => {
         if (current) setError(errorCodeOf(e));
       },
     );
@@ -161,6 +161,7 @@ function PlaybackStatus({ state }: { state: ClipState }) {
   );
 }
 
+// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
 export function PlaybackTestCard({ session, web, clip, loadTrack }: Props) {
   const { t } = useI18n();
   const [link, setLink] = useState('');

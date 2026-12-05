@@ -27,6 +27,7 @@ export interface WebPlayerDeps {
 }
 
 /** Gör webbläsaren till en Spotify-enhet med Web Playback SDK. */
+// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
 export function createWebPlayer({ loadSdk, getToken }: WebPlayerDeps) {
   const status = signal<WebPlayerStatus>('idle');
   const deviceId = signal<string | null>(null);
@@ -73,7 +74,8 @@ export function createWebPlayer({ loadSdk, getToken }: WebPlayerDeps) {
     player = new sdk.Player({
       name: PLAYER_NAME,
       getOAuthToken: (callback) => {
-        getToken().then(callback, () => {});
+        // Utan token visar SDK:t självt ett autentiseringsfel, så felet kan släppas här.
+        getToken().then(callback, () => undefined);
       },
     });
     listen(player);

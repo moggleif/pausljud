@@ -30,15 +30,21 @@ function errorFor(status: number, reason: string, path: string): SpotifyErrorCod
   return 'http';
 }
 
+interface ErrorBody {
+  error?: { reason?: string; message?: string };
+}
+
+// eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
 async function parse<T>(response: Response, path: string): Promise<T | null> {
   const text = await response.text();
-  const json = text ? JSON.parse(text) : null;
+  const json: unknown = text ? JSON.parse(text) : null;
   if (response.ok) return json as T | null;
-  const reason: string = json?.error?.reason ?? '';
+  const body = json as ErrorBody | null;
+  const reason = body?.error?.reason ?? '';
   throw new SpotifyError(
     errorFor(response.status, reason, path),
     response.status,
-    json?.error?.message ?? '',
+    body?.error?.message ?? '',
   );
 }
 
@@ -91,7 +97,8 @@ export function keepTokenFresh(
   intervalMs = TOKEN_REFRESH_INTERVAL_MS,
 ) {
   const id = setInterval(() => {
-    auth.accessToken().catch(() => {});
+    // Misslyckad förnyelse visas vid nästa riktiga anrop, så felet kan släppas här.
+    auth.accessToken().catch(() => undefined);
   }, intervalMs);
   return () => clearInterval(id);
 }

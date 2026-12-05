@@ -40,7 +40,7 @@ export function StopBar({ onStop, playing }: { onStop: () => void; playing: bool
         type="button"
         class={playing ? 'stop playing' : 'stop'}
         onClick={(event) => {
-          (event.currentTarget as HTMLButtonElement).blur();
+          event.currentTarget.blur();
           onStop();
         }}
       >

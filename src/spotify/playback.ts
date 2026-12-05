@@ -54,6 +54,7 @@ export interface PlaybackDeps {
  * I webbläsaren är ljudet avstängt tills Spotify bekräftat rätt låt på rätt position,
  * så att låtens början aldrig hörs innan den hoppar fram.
  */
+// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
 export function createSpotifyPlayback({ api, web, volume, sleep = defaultSleep }: PlaybackDeps) {
   let attempt = 0;
   let pending: PendingStart | null = null;
@@ -100,6 +101,7 @@ export function createSpotifyPlayback({ api, web, volume, sleep = defaultSleep }
       }
       throw error;
     }
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- pending kan ha nollställts av STOPP under await, vilket TypeScript inte ser.
     if (pending?.id === id) confirmTimer = setTimeout(() => unmute(id), CONFIRM_TIMEOUT_MS);
   }
 

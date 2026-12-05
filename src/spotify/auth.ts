@@ -62,6 +62,7 @@ function tokenErrorCode(error: string | undefined, grantType: string): SpotifyEr
   return 'authFailed';
 }
 
+// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
 export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
   let refreshing: Promise<StoredTokens> | null = null;
 
@@ -87,6 +88,7 @@ export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
     return { state, verifier };
   };
 
+  // eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
   async function requestTokens(fields: Record<string, string>): Promise<StoredTokens> {
     let response: Response;
     try {
@@ -166,6 +168,7 @@ export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
     },
 
     /** Tar hand om `?code=…` eller `?error=…` när Spotify skickar tillbaka användaren. */
+    // eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
     async completeLogin(pageUrl: string): Promise<LoginResult> {
       const params = new URL(pageUrl).searchParams;
       const code = params.get('code');

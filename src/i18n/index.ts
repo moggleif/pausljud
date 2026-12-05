@@ -14,7 +14,7 @@ const PLACEHOLDER = /\{(\w+)\}/g;
 
 export interface I18n {
   lang: Signal<Lang>;
-  t(key: MessageKey, params?: Params): string;
+  t: (key: MessageKey, params?: Params) => string;
   setLang(lang: Lang): void;
 }
 
