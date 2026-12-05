@@ -99,5 +99,3 @@ export function createSession({
     },
   };
 }
-
-export type Session = ReturnType<typeof createSession>;

@@ -4,8 +4,8 @@ import { en } from './en';
 import { sv, type MessageKey } from './sv';
 
 export type { MessageKey } from './sv';
-export type Lang = 'sv' | 'en';
-export type Params = Record<string, string | number>;
+type Lang = 'sv' | 'en';
+type Params = Record<string, string | number>;
 
 export const LANG_STORAGE_KEY = 'pausljud.lang';
 const DEFAULT_LANG: Lang = 'sv';

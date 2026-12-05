@@ -9,7 +9,7 @@ import type {
 type Listener = (payload: never) => void;
 
 /** Ersätter Spotify Web Playback SDK i tester. Testerna styr händelserna med `emit`. */
-export class FakeSdkPlayer implements SdkPlayer {
+class FakeSdkPlayer implements SdkPlayer {
   readonly options: SdkPlayerOptions;
   readonly volumes: number[] = [];
   pauseCalls = 0;

@@ -26,9 +26,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run format:check
       - run: npm run lint
       - run: npm run arch
+      - run: npm run knip
       - run: npm test
       - name: Ladda upp täckningsrapporten
         if: ${{ !cancelled() }}
@@ -37,6 +39,7 @@ jobs:
           name: coverage
           path: coverage
       - run: npm run build
+      - run: npm run size
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
