@@ -1,0 +1,48 @@
+import { useEffect, useRef } from 'preact/hooks';
+import { useI18n } from './i18nContext';
+
+const TYPING_TARGETS = 'input, textarea, select, [contenteditable="true"]';
+
+const isTyping = (target: EventTarget | null) => target instanceof Element && target.closest(TYPING_TARGETS) !== null;
+
+/** Esc stoppar alltid. Mellanslag stoppar utom när man skriver i ett fält. */
+function useStopShortcuts(onStop: () => void) {
+  const latest = useRef(onStop);
+  latest.current = onStop;
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const space = event.key === ' ' && !isTyping(event.target);
+      if (event.key !== 'Escape' && !space) return;
+      event.preventDefault();
+      latest.current();
+    };
+    // Hindrar att mellanslag även "klickar" på den knapp som råkar ha fokus.
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === ' ' && !isTyping(event.target)) event.preventDefault();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keyup', onKeyUp);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keyup', onKeyUp);
+    };
+  }, []);
+}
+
+export function StopBar({ onStop, playing }: { onStop: () => void; playing: boolean }) {
+  const { t } = useI18n();
+  useStopShortcuts(onStop);
+  return (
+    <div class="stopbar">
+      <button
+        type="button"
+        class={playing ? 'stop playing' : 'stop'}
+        onClick={(event) => { (event.currentTarget as HTMLButtonElement).blur(); onStop(); }}
+      >
+        <span class="stop-label">{t('stop.label')}</span>
+        <kbd>{t('stop.keys')}</kbd>
+      </button>
+    </div>
+  );
+}
