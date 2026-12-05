@@ -6,22 +6,63 @@ const DASHBOARD_URL = 'https://developer.spotify.com/dashboard';
 
 type CopyStatus = 'idle' | 'copied' | 'failed';
 
-/** Steg för steg: skapa en egen app hos Spotify och lägg in rätt redirect-adress. */
+/** Webbadressen till appen hos Spotify: sidans egen adress utan avslutande snedstreck. */
+const websiteFor = (redirectUri: string) => redirectUri.replace(/\/$/, '');
+
+type CopyText = (text: string) => Promise<void>;
+
+/** En text att klistra in hos Spotify, med en egen kopieringsknapp och bekräftelse. */
+function CopyRow({
+  label,
+  text,
+  buttonLabel,
+  copyText,
+}: {
+  label?: string;
+  text: string;
+  buttonLabel: string;
+  copyText: CopyText;
+}) {
+  const { t } = useI18n();
+  const [status, setStatus] = useState<CopyStatus>('idle');
+  const copy = () =>
+    copyText(text).then(
+      () => setStatus('copied'),
+      () => setStatus('failed'),
+    );
+
+  return (
+    <div class="copy-field">
+      {label && <span class="copy-label">{label}</span>}
+      <div class="copy-row">
+        <code class="redirect">{text}</code>
+        <button type="button" class="secondary" onClick={() => void copy()}>
+          {buttonLabel}
+        </button>
+      </div>
+      {status === 'copied' && (
+        <p class="hint ok" role="status">
+          {t('spotify.guide.copied')}
+        </p>
+      )}
+      {status === 'failed' && (
+        <p class="hint warn" role="status">
+          {t('spotify.guide.copyFailed')}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Steg för steg: skapa en egen app hos Spotify, med förslag att kopiera till varje fält (#84). */
 export function SpotifyGuide({
   redirectUri,
   copyText,
 }: {
   redirectUri: string;
-  copyText: (text: string) => Promise<void>;
+  copyText: CopyText;
 }) {
   const { t } = useI18n();
-  const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
-
-  const copy = () =>
-    copyText(redirectUri).then(
-      () => setCopyStatus('copied'),
-      () => setCopyStatus('failed'),
-    );
 
   return (
     <ol class="steps">
@@ -31,28 +72,35 @@ export function SpotifyGuide({
           {t('spotify.guide.openDashboard')}
         </a>
       </li>
-      <li>{t('spotify.guide.step2')}</li>
+      <li>
+        {t('spotify.guide.step2')}
+        <CopyRow
+          label="App name"
+          text={t('spotify.guide.appName')}
+          buttonLabel={t('spotify.guide.copyName')}
+          copyText={copyText}
+        />
+        <CopyRow
+          label="App description"
+          text={t('spotify.guide.appDescription')}
+          buttonLabel={t('spotify.guide.copyDescription')}
+          copyText={copyText}
+        />
+        <CopyRow
+          label={t('spotify.guide.websiteLabel')}
+          text={websiteFor(redirectUri)}
+          buttonLabel={t('spotify.guide.copyWebsite')}
+          copyText={copyText}
+        />
+      </li>
       <li>
         {t('spotify.guide.step3')}
-        <div class="copy-row">
-          <code class="redirect">{redirectUri}</code>
-          <button type="button" class="secondary" onClick={() => void copy()}>
-            {t('spotify.guide.copy')}
-          </button>
-        </div>
-        {copyStatus === 'copied' && (
-          <p class="hint ok" role="status">
-            {t('spotify.guide.copied')}
-          </p>
-        )}
-        {copyStatus === 'failed' && (
-          <p class="hint warn" role="status">
-            {t('spotify.guide.copyFailed')}
-          </p>
-        )}
+        <CopyRow text={redirectUri} buttonLabel={t('spotify.guide.copy')} copyText={copyText} />
+        <p class="hint">{t('spotify.guide.addBeforeSave')}</p>
         <p class="hint">{t('spotify.guide.otherAddresses')}</p>
       </li>
-      <li>{t('spotify.guide.step4')}</li>
+      <li>{t('spotify.guide.apis')}</li>
+      <li>{t('spotify.guide.terms')}</li>
       <li>{t('spotify.guide.step5')}</li>
     </ol>
   );

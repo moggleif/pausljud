@@ -29,15 +29,24 @@ export const en: Record<MessageKey, string> = {
     'Pausljud controls Spotify with your own account. You need Spotify Premium and your own Client ID from Spotify for Developers. It takes about five minutes and you only do it once.',
   'spotify.guide.step1': 'Log in to Spotify for Developers with your Spotify account.',
   'spotify.guide.openDashboard': 'Open Spotify for Developers',
-  'spotify.guide.step2':
-    'Choose "Create app". Enter any name and description, for example "Pausljud".',
+  'spotify.guide.step2': 'Choose "Create app" and fill in the form with these suggestions:',
+  'spotify.guide.appName': 'Pausljud',
+  'spotify.guide.appDescription': 'Private music from the scorer’s table with Pausljud',
+  'spotify.guide.websiteLabel': 'Website (optional)',
+  'spotify.guide.copyName': 'Copy the name',
+  'spotify.guide.copyDescription': 'Copy the description',
+  'spotify.guide.copyWebsite': 'Copy the website',
   'spotify.guide.step3': 'Paste this address under "Redirect URIs" and press "Add":',
   'spotify.guide.copy': 'Copy the address',
-  'spotify.guide.copied': 'The address has been copied.',
-  'spotify.guide.copyFailed': 'Could not copy. Select the address and copy it yourself.',
+  'spotify.guide.copied': 'Copied.',
+  'spotify.guide.copyFailed': 'Could not copy. Select the text and copy it yourself.',
+  'spotify.guide.addBeforeSave':
+    'Press "Add" before you press "Save", or the address will not be saved.',
   'spotify.guide.otherAddresses':
     'If you use Pausljud from several addresses, for example both here and on your own computer, add each address as a separate Redirect URI in the same Spotify app.',
-  'spotify.guide.step4': 'Tick "Web API" and "Web Playback SDK", accept the terms and save.',
+  'spotify.guide.apis':
+    'Tick only "Web API" and "Web Playback SDK". Leave "Ads API", "iOS" and "Android" empty.',
+  'spotify.guide.terms': 'Tick that you accept the terms and press "Save".',
   'spotify.guide.step5': 'Open the app’s "Settings", copy the "Client ID" and paste it below.',
   'spotify.clientId.label': 'Client ID',
   'spotify.clientId.invalid':
