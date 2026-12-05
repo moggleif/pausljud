@@ -59,3 +59,24 @@ describe('#19 STOPP-knappen', () => {
     expect(onStop).not.toHaveBeenCalled();
   });
 });
+
+describe('#79 tangenttipset på pekskärmar', () => {
+  it('#79 med fin pekare visas tipset', () => {
+    renderWithI18n(<StopBar onStop={vi.fn()} playing={false} showKeys />);
+    expect(screen.getByText(sv['stop.keys'])).toBeTruthy();
+    expect(screen.getByRole('button', { name: new RegExp(sv['stop.label']) })).toBeTruthy();
+  });
+
+  it('#79 utan tangentbord visas inte tipset och knappen heter STOPP', () => {
+    renderWithI18n(<StopBar onStop={vi.fn()} playing={false} showKeys={false} />);
+    expect(screen.queryByText(sv['stop.keys'])).toBeNull();
+    expect(screen.getByRole('button', { name: sv['stop.label'] })).toBeTruthy();
+  });
+
+  it('#79 utan tangentbord stoppar Esc ändå', () => {
+    const onStop = vi.fn();
+    renderWithI18n(<StopBar onStop={onStop} playing={false} showKeys={false} />);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+});
