@@ -33,6 +33,7 @@
     "globals": "^17.15.0",
     "jsdom": "^31.0.1",
     "knip": "6.52.0",
+    "lodash": "4.17.11",
     "prettier": "3.10.2",
     "size-limit": "14.3.0",
     "typescript": "~5.9",
