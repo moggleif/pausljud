@@ -2,12 +2,8 @@ import type { Signal } from '@preact/signals';
 import type { BrowserReport } from '../browser/check';
 import { BrowserCheckCard } from './BrowserCheckCard';
 import { useI18n } from './i18nContext';
-import {
-  PlaybackTestCard,
-  type PanelClip,
-  type PanelSession,
-  type PanelWeb,
-} from './PlaybackTestCard';
+import type { PanelClip, PanelSession, PanelWeb } from './panelTypes';
+import { PlaybackTestCard } from './PlaybackTestCard';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { StopBar } from './StopBar';
 import type { Track } from '../spotify/tracks';
