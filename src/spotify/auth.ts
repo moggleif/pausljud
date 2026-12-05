@@ -62,162 +62,218 @@ function tokenErrorCode(error: string | undefined, grantType: string): SpotifyEr
   return 'authFailed';
 }
 
-// eslint-disable-next-line max-lines-per-function -- Befintlig kod, delas upp i #99.
-export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
+const MS_PER_SECOND = 1000;
+
+/** Token, Client ID och inloggningens engångsvärden i lagringen. */
+function tokenStorage(store: KeyValueStore) {
+  return {
+    clientId: () => store.get(STORAGE_KEYS.clientId) ?? '',
+    setClientId: (id: string) => {
+      store.set(STORAGE_KEYS.clientId, id);
+    },
+    read: (): StoredTokens | null => {
+      try {
+        const tokens = JSON.parse(store.get(STORAGE_KEYS.tokens) ?? 'null') as StoredTokens | null;
+        return tokens && typeof tokens.refresh === 'string' ? tokens : null;
+      } catch {
+        return null;
+      }
+    },
+    write: (tokens: StoredTokens) => {
+      store.set(STORAGE_KEYS.tokens, JSON.stringify(tokens));
+    },
+    saveLoginState: (verifier: string, state: string) => {
+      store.set(STORAGE_KEYS.verifier, verifier);
+      store.set(STORAGE_KEYS.state, state);
+    },
+    takeLoginState: () => {
+      const state = store.get(STORAGE_KEYS.state);
+      const verifier = store.get(STORAGE_KEYS.verifier);
+      store.remove(STORAGE_KEYS.state);
+      store.remove(STORAGE_KEYS.verifier);
+      return { state, verifier };
+    },
+    clear: () => {
+      store.remove(STORAGE_KEYS.tokens);
+      store.remove(STORAGE_KEYS.verifier);
+      store.remove(STORAGE_KEYS.state);
+    },
+  };
+}
+
+type TokenStorage = ReturnType<typeof tokenStorage>;
+
+/** Skickar ett anrop till Spotifys tokenadress och ger svaret, eller ett SpotifyError. */
+async function postTokenRequest(
+  fetch: typeof globalThis.fetch,
+  fields: Record<string, string>,
+): Promise<TokenResponse & { access_token: string }> {
+  let response: Response;
+  try {
+    response = await fetch(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(fields).toString(),
+    });
+  } catch {
+    throw new SpotifyError('network');
+  }
+  const json = (await response.json().catch(() => ({}))) as TokenResponse;
+  if (!response.ok || !json.access_token) {
+    const code = tokenErrorCode(json.error, fields.grant_type ?? '');
+    throw new SpotifyError(code, response.status, json.error);
+  }
+  return { ...json, access_token: json.access_token };
+}
+
+interface TokenDeps {
+  storage: TokenStorage;
+  fetch: typeof globalThis.fetch;
+  now: () => number;
+}
+
+/** Hämtar, sparar och förnyar token. Samtidiga förnyelser blir ett enda anrop. */
+function createTokens({ storage, fetch, now }: TokenDeps) {
   let refreshing: Promise<StoredTokens> | null = null;
 
-  const clientId = () => store.get(STORAGE_KEYS.clientId) ?? '';
-
-  const readTokens = (): StoredTokens | null => {
-    try {
-      const tokens = JSON.parse(store.get(STORAGE_KEYS.tokens) ?? 'null') as StoredTokens | null;
-      return tokens && typeof tokens.refresh === 'string' ? tokens : null;
-    } catch {
-      return null;
-    }
-  };
-
-  const writeTokens = (tokens: StoredTokens) =>
-    store.set(STORAGE_KEYS.tokens, JSON.stringify(tokens));
-
-  const takeLoginState = () => {
-    const state = store.get(STORAGE_KEYS.state);
-    const verifier = store.get(STORAGE_KEYS.verifier);
-    store.remove(STORAGE_KEYS.state);
-    store.remove(STORAGE_KEYS.verifier);
-    return { state, verifier };
-  };
-
-  // eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
-  async function requestTokens(fields: Record<string, string>): Promise<StoredTokens> {
-    let response: Response;
-    try {
-      response = await fetch(TOKEN_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(fields).toString(),
-      });
-    } catch {
-      throw new SpotifyError('network');
-    }
-    const json = (await response.json().catch(() => ({}))) as TokenResponse;
-    if (!response.ok || !json.access_token) {
-      throw new SpotifyError(
-        tokenErrorCode(json.error, fields.grant_type ?? ''),
-        response.status,
-        json.error,
-      );
-    }
+  const request = async (fields: Record<string, string>): Promise<StoredTokens> => {
+    const json = await postTokenRequest(fetch, fields);
     const tokens = {
       access: json.access_token,
-      refresh: json.refresh_token ?? readTokens()?.refresh ?? '',
-      expiresAt: now() + (json.expires_in ?? DEFAULT_EXPIRES_IN_S) * 1000,
+      refresh: json.refresh_token ?? storage.read()?.refresh ?? '',
+      expiresAt: now() + (json.expires_in ?? DEFAULT_EXPIRES_IN_S) * MS_PER_SECOND,
     };
-    writeTokens(tokens);
+    storage.write(tokens);
     return tokens;
-  }
+  };
 
-  function logout() {
-    store.remove(STORAGE_KEYS.tokens);
-    store.remove(STORAGE_KEYS.verifier);
-    store.remove(STORAGE_KEYS.state);
-  }
-
-  async function refresh(tokens: StoredTokens): Promise<StoredTokens> {
+  const refresh = async (tokens: StoredTokens): Promise<StoredTokens> => {
     try {
-      return await requestTokens({
+      return await request({
         grant_type: 'refresh_token',
         refresh_token: tokens.refresh,
-        client_id: clientId(),
+        client_id: storage.clientId(),
       });
     } catch (error) {
-      if (errorCodeOf(error) === 'expired') logout();
+      if (errorCodeOf(error) === 'expired') storage.clear();
       throw error;
     }
+  };
+
+  const accessToken = async (): Promise<string> => {
+    const tokens = storage.read();
+    if (!tokens) throw new SpotifyError('notLoggedIn');
+    if (tokens.access && now() < tokens.expiresAt - REFRESH_MARGIN_MS) return tokens.access;
+    refreshing ??= refresh(tokens).finally(() => {
+      refreshing = null;
+    });
+    return (await refreshing).access;
+  };
+
+  /** Används när Spotify svarar 401: nästa anrop hämtar en ny token. */
+  const invalidate = () => {
+    const tokens = storage.read();
+    if (tokens) storage.write({ ...tokens, expiresAt: 0 });
+  };
+
+  return { request, accessToken, invalidate };
+}
+
+type Tokens = ReturnType<typeof createTokens>;
+
+interface Callback {
+  code: string | null;
+  error: string | null;
+  state: string | null;
+}
+
+type CallbackCheck =
+  { ok: true; code: string; verifier: string } | { ok: false; error: SpotifyErrorCode };
+
+/** Kontrollerar Spotifys svar mot det som sparades när inloggningen startade. */
+function checkCallback(
+  callback: Callback,
+  saved: { state: string | null; verifier: string | null },
+): CallbackCheck {
+  if (callback.error) {
+    return { ok: false, error: callback.error === 'access_denied' ? 'denied' : 'authFailed' };
   }
+  const { code } = callback;
+  const { verifier, state } = saved;
+  if (!code || !verifier || !state || callback.state !== state) {
+    return { ok: false, error: 'stateMismatch' };
+  }
+  return { ok: true, code, verifier };
+}
+
+/** Inloggning med PKCE: adressen till Spotify och mottagandet när användaren kommer tillbaka. */
+function createLogin(storage: TokenStorage, tokens: Tokens) {
+  /** Skapar adressen till Spotifys inloggning och sparar det som behövs när användaren kommer tillbaka. */
+  const loginUrl = async (pageUrl: string): Promise<string> => {
+    const id = storage.clientId();
+    if (!id) throw new SpotifyError('noClientId');
+    const verifier = createVerifier();
+    const state = createState();
+    storage.saveLoginState(verifier, state);
+    const params = new URLSearchParams({
+      response_type: 'code',
+      client_id: id,
+      scope: SCOPES.join(' '),
+      redirect_uri: redirectUriFor(pageUrl),
+      code_challenge_method: 'S256',
+      code_challenge: await challengeFor(verifier),
+      state,
+    });
+    return `${AUTH_URL}?${params}`;
+  };
+
+  /** Tar hand om `?code=…` eller `?error=…` när Spotify skickar tillbaka användaren. */
+  const completeLogin = async (pageUrl: string): Promise<LoginResult> => {
+    const params = new URL(pageUrl).searchParams;
+    const callback = {
+      code: params.get('code'),
+      error: params.get('error'),
+      state: params.get('state'),
+    };
+    if (!callback.code && !callback.error) return { kind: 'none' };
+    const cleanUrl = redirectUriFor(pageUrl);
+    const check = checkCallback(callback, storage.takeLoginState());
+    if (!check.ok) return { kind: 'error', error: check.error, cleanUrl };
+    try {
+      await tokens.request({
+        grant_type: 'authorization_code',
+        code: check.code,
+        redirect_uri: cleanUrl,
+        client_id: storage.clientId(),
+        code_verifier: check.verifier,
+      });
+      return { kind: 'ok', cleanUrl };
+    } catch (e) {
+      return { kind: 'error', error: errorCodeOf(e), cleanUrl };
+    }
+  };
+
+  return { loginUrl, completeLogin };
+}
+
+export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
+  const storage = tokenStorage(store);
+  const tokens = createTokens({ storage, fetch, now });
+  const login = createLogin(storage, tokens);
 
   return {
-    clientId,
-
+    clientId: storage.clientId,
     setClientId(id: string) {
       const trimmed = id.trim();
       if (!isValidClientId(trimmed)) throw new SpotifyError('invalidClientId');
-      store.set(STORAGE_KEYS.clientId, trimmed);
+      storage.setClientId(trimmed);
     },
-
-    isLoggedIn: () => Boolean(readTokens()?.refresh),
-
-    /** Skapar adressen till Spotifys inloggning och sparar det som behövs när användaren kommer tillbaka. */
-    async loginUrl(pageUrl: string): Promise<string> {
-      const id = clientId();
-      if (!id) throw new SpotifyError('noClientId');
-      const verifier = createVerifier();
-      const state = createState();
-      store.set(STORAGE_KEYS.verifier, verifier);
-      store.set(STORAGE_KEYS.state, state);
-      const params = new URLSearchParams({
-        response_type: 'code',
-        client_id: id,
-        scope: SCOPES.join(' '),
-        redirect_uri: redirectUriFor(pageUrl),
-        code_challenge_method: 'S256',
-        code_challenge: await challengeFor(verifier),
-        state,
-      });
-      return `${AUTH_URL}?${params}`;
-    },
-
-    /** Tar hand om `?code=…` eller `?error=…` när Spotify skickar tillbaka användaren. */
-    // eslint-disable-next-line complexity -- Befintlig kod, delas upp i #99.
-    async completeLogin(pageUrl: string): Promise<LoginResult> {
-      const params = new URL(pageUrl).searchParams;
-      const code = params.get('code');
-      const error = params.get('error');
-      if (!code && !error) return { kind: 'none' };
-
-      const cleanUrl = redirectUriFor(pageUrl);
-      const fail = (reason: SpotifyErrorCode): LoginResult => ({
-        kind: 'error',
-        error: reason,
-        cleanUrl,
-      });
-      const saved = takeLoginState();
-
-      if (error) return fail(error === 'access_denied' ? 'denied' : 'authFailed');
-      if (!code || !saved.verifier || !saved.state || params.get('state') !== saved.state)
-        return fail('stateMismatch');
-
-      try {
-        await requestTokens({
-          grant_type: 'authorization_code',
-          code,
-          redirect_uri: cleanUrl,
-          client_id: clientId(),
-          code_verifier: saved.verifier,
-        });
-        return { kind: 'ok', cleanUrl };
-      } catch (e) {
-        return fail(errorCodeOf(e));
-      }
-    },
-
-    async accessToken(): Promise<string> {
-      const tokens = readTokens();
-      if (!tokens) throw new SpotifyError('notLoggedIn');
-      if (tokens.access && now() < tokens.expiresAt - REFRESH_MARGIN_MS) return tokens.access;
-      refreshing ??= refresh(tokens).finally(() => {
-        refreshing = null;
-      });
-      return (await refreshing).access;
-    },
-
-    /** Används när Spotify svarar 401: nästa anrop hämtar en ny token. */
-    invalidate() {
-      const tokens = readTokens();
-      if (tokens) writeTokens({ ...tokens, expiresAt: 0 });
-    },
-
-    logout,
+    isLoggedIn: () => Boolean(storage.read()?.refresh),
+    loginUrl: login.loginUrl,
+    completeLogin: login.completeLogin,
+    accessToken: tokens.accessToken,
+    invalidate: tokens.invalidate,
+    logout: storage.clear,
   };
 }
 
