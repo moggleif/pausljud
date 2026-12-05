@@ -27,14 +27,32 @@ describe('#12 låtlänkar', () => {
 
   it('#12 en inklistrad länk hämtar spåret och omvandlas till Track', async () => {
     const net = fakeFetch();
-    net.on('GET', `${API_URL}/tracks/${ID}`, { json: {
-      id: ID, uri: `spotify:track:${ID}`, name: 'Låt', duration_ms: 200_000,
-      artists: [{ name: 'A' }, { name: 'B' }],
-      album: { images: [{ url: 'https://i.scdn.co/stor', width: 640 }, { url: 'https://i.scdn.co/liten', width: 64 }] },
-    } });
-    const api = createSpotifyApi({ auth: { accessToken: async () => 'T', invalidate: () => {} }, fetch: net.fetch });
+    net.on('GET', `${API_URL}/tracks/${ID}`, {
+      json: {
+        id: ID,
+        uri: `spotify:track:${ID}`,
+        name: 'Låt',
+        duration_ms: 200_000,
+        artists: [{ name: 'A' }, { name: 'B' }],
+        album: {
+          images: [
+            { url: 'https://i.scdn.co/stor', width: 640 },
+            { url: 'https://i.scdn.co/liten', width: 64 },
+          ],
+        },
+      },
+    });
+    const api = createSpotifyApi({
+      auth: { accessToken: async () => 'T', invalidate: () => {} },
+      fetch: net.fetch,
+    });
     expect(await getTrack(api, ID)).toEqual({
-      id: ID, uri: `spotify:track:${ID}`, name: 'Låt', artists: 'A, B', durationMs: 200_000, image: 'https://i.scdn.co/liten',
+      id: ID,
+      uri: `spotify:track:${ID}`,
+      name: 'Låt',
+      artists: 'A, B',
+      durationMs: 200_000,
+      image: 'https://i.scdn.co/liten',
     });
   });
 });

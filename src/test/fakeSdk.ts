@@ -1,4 +1,9 @@
-import type { SdkPlaybackState, SdkPlayer, SdkPlayerOptions, SpotifySdk } from '../spotify/sdkTypes';
+import type {
+  SdkPlaybackState,
+  SdkPlayer,
+  SdkPlayerOptions,
+  SpotifySdk,
+} from '../spotify/sdkTypes';
 
 // `never` som parameter gör att alla SDK:ns olika callback-typer kan registreras.
 type Listener = (payload: never) => void;

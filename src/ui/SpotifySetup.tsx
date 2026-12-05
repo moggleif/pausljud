@@ -7,27 +7,49 @@ export const DASHBOARD_URL = 'https://developer.spotify.com/dashboard';
 type CopyStatus = 'idle' | 'copied' | 'failed';
 
 /** Steg för steg: skapa en egen app hos Spotify och lägg in rätt redirect-adress. */
-export function SpotifyGuide({ redirectUri, copyText }: { redirectUri: string; copyText: (text: string) => Promise<void> }) {
+export function SpotifyGuide({
+  redirectUri,
+  copyText,
+}: {
+  redirectUri: string;
+  copyText: (text: string) => Promise<void>;
+}) {
   const { t } = useI18n();
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
 
-  const copy = () => copyText(redirectUri).then(() => setCopyStatus('copied'), () => setCopyStatus('failed'));
+  const copy = () =>
+    copyText(redirectUri).then(
+      () => setCopyStatus('copied'),
+      () => setCopyStatus('failed'),
+    );
 
   return (
     <ol class="steps">
       <li>
         {t('spotify.guide.step1')}{' '}
-        <a href={DASHBOARD_URL} target="_blank" rel="noopener noreferrer">{t('spotify.guide.openDashboard')}</a>
+        <a href={DASHBOARD_URL} target="_blank" rel="noopener noreferrer">
+          {t('spotify.guide.openDashboard')}
+        </a>
       </li>
       <li>{t('spotify.guide.step2')}</li>
       <li>
         {t('spotify.guide.step3')}
         <div class="copy-row">
           <code class="redirect">{redirectUri}</code>
-          <button type="button" class="secondary" onClick={copy}>{t('spotify.guide.copy')}</button>
+          <button type="button" class="secondary" onClick={copy}>
+            {t('spotify.guide.copy')}
+          </button>
         </div>
-        {copyStatus === 'copied' && <p class="hint ok" role="status">{t('spotify.guide.copied')}</p>}
-        {copyStatus === 'failed' && <p class="hint warn" role="status">{t('spotify.guide.copyFailed')}</p>}
+        {copyStatus === 'copied' && (
+          <p class="hint ok" role="status">
+            {t('spotify.guide.copied')}
+          </p>
+        )}
+        {copyStatus === 'failed' && (
+          <p class="hint warn" role="status">
+            {t('spotify.guide.copyFailed')}
+          </p>
+        )}
         <p class="hint">{t('spotify.guide.otherAddresses')}</p>
       </li>
       <li>{t('spotify.guide.step4')}</li>
@@ -37,7 +59,13 @@ export function SpotifyGuide({ redirectUri, copyText }: { redirectUri: string; c
 }
 
 /** Fält för Client ID. Skickar bara vidare ett giltigt ID. */
-export function ClientIdForm({ initial, onConnect }: { initial: string; onConnect: (clientId: string) => void }) {
+export function ClientIdForm({
+  initial,
+  onConnect,
+}: {
+  initial: string;
+  onConnect: (clientId: string) => void;
+}) {
   const { t } = useI18n();
   const [value, setValue] = useState(initial);
   const [invalid, setInvalid] = useState(false);
@@ -61,9 +89,15 @@ export function ClientIdForm({ initial, onConnect }: { initial: string; onConnec
           spellcheck={false}
           placeholder="0123456789abcdef0123456789abcdef"
         />
-        <button type="submit" class="primary">{t('spotify.connect')}</button>
+        <button type="submit" class="primary">
+          {t('spotify.connect')}
+        </button>
       </div>
-      {invalid && <p class="hint warn" role="alert">{t('spotify.clientId.invalid')}</p>}
+      {invalid && (
+        <p class="hint warn" role="alert">
+          {t('spotify.clientId.invalid')}
+        </p>
+      )}
       <p class="hint">{t('spotify.clientId.localOnly')}</p>
     </form>
   );

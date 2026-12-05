@@ -16,7 +16,8 @@ describe('#5 svenska och engelska', () => {
   });
 
   it('#5 inga texter är tomma', () => {
-    for (const text of [...Object.values(sv), ...Object.values(en)]) expect(text.trim()).not.toBe('');
+    for (const text of [...Object.values(sv), ...Object.values(en)])
+      expect(text.trim()).not.toBe('');
   });
 
   it('#5 standardspråket är svenska när inget är sparat', () => {
@@ -39,7 +40,9 @@ describe('#5 svenska och engelska', () => {
 
   it('#5 parametrar ersätts i texter', () => {
     const { i18n } = setup();
-    expect(i18n.t('spotify.loggedInAs', { name: 'Anna' })).toBe(sv['spotify.loggedInAs'].replace('{name}', 'Anna'));
+    expect(i18n.t('spotify.loggedInAs', { name: 'Anna' })).toBe(
+      sv['spotify.loggedInAs'].replace('{name}', 'Anna'),
+    );
   });
 
   it('#5 parametrar som saknas lämnas synliga', () => {

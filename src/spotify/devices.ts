@@ -25,7 +25,13 @@ export async function listDevices(api: SpotifyApi, ownDeviceId: string | null): 
   const response = await api.request<{ devices: ApiDevice[] }>('GET', '/me/player/devices');
   return (response?.devices ?? [])
     .filter((d): d is ApiDevice & { id: string } => Boolean(d.id) && d.id !== ownDeviceId)
-    .map((d) => ({ id: d.id, name: d.name, type: d.type, active: d.is_active, restricted: d.is_restricted }));
+    .map((d) => ({
+      id: d.id,
+      name: d.name,
+      type: d.type,
+      active: d.is_active,
+      restricted: d.is_restricted,
+    }));
 }
 
 const WEB: PlaybackTarget = { kind: 'web' };
@@ -33,7 +39,8 @@ const WEB: PlaybackTarget = { kind: 'web' };
 export function loadTarget(store: KeyValueStore): PlaybackTarget {
   try {
     const saved = JSON.parse(store.get(TARGET_STORAGE_KEY) ?? 'null') as PlaybackTarget | null;
-    if (saved?.kind === 'connect' && typeof saved.deviceId === 'string' && saved.deviceId) return saved;
+    if (saved?.kind === 'connect' && typeof saved.deviceId === 'string' && saved.deviceId)
+      return saved;
   } catch {
     // ett trasigt värde ger standardvalet
   }
@@ -45,7 +52,10 @@ export function saveTarget(store: KeyValueStore, target: PlaybackTarget) {
 }
 
 /** Hittar vald enhet i listan, och säger till om den inte syns längre. */
-export function describeTarget(target: PlaybackTarget, devices: Device[]): { missing: boolean; device: Device | null } {
+export function describeTarget(
+  target: PlaybackTarget,
+  devices: Device[],
+): { missing: boolean; device: Device | null } {
   if (target.kind === 'web') return { missing: false, device: null };
   const device = devices.find((d) => d.id === target.deviceId) ?? null;
   return { missing: device === null, device };

@@ -15,7 +15,11 @@ function show(playing = false) {
       <StopBar onStop={onStop} playing={playing} />
     </I18nContext.Provider>,
   );
-  return { onStop, button: screen.getByRole('button', { name: new RegExp(sv['stop.label']) }), input: screen.getByLabelText('fält') };
+  return {
+    onStop,
+    button: screen.getByRole('button', { name: new RegExp(sv['stop.label']) }),
+    input: screen.getByLabelText('fält'),
+  };
 }
 
 afterEach(cleanup);

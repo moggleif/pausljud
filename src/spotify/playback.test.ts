@@ -12,7 +12,11 @@ const PAUSE = `${API_URL}/me/player/pause`;
 
 async function setup() {
   const net = fakeFetch();
-  const api = createSpotifyApi({ auth: { accessToken: async () => 'T', invalidate: () => {} }, fetch: net.fetch, sleep: async () => {} });
+  const api = createSpotifyApi({
+    auth: { accessToken: async () => 'T', invalidate: () => {} },
+    fetch: net.fetch,
+    sleep: async () => {},
+  });
   const { sdk, players } = fakeSdk();
   const web = createWebPlayer({ loadSdk: async () => sdk, getToken: async () => 'T' });
   await web.connect();
@@ -24,8 +28,12 @@ async function setup() {
 
 const body = (net: ReturnType<typeof fakeFetch>, index = 0) => JSON.parse(net.calls[index]!.body!);
 
-beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('#10 uppspelning i webbläsaren', () => {
   it('#10 uppspelningen begär rätt enhet, låt och position', async () => {
@@ -63,7 +71,9 @@ describe('#10 uppspelning i webbläsaren', () => {
     net.on('PUT', PLAY, { status: 204 });
     await playback.play({ uri: URI, positionMs: 0, target: { kind: 'web' } });
     player.emit('player_state_changed', {
-      paused: false, position: 200, duration: 1,
+      paused: false,
+      position: 200,
+      duration: 1,
       track_window: { current_track: { uri: OTHER, id: 'x', linked_from: { uri: URI, id: 'y' } } },
     });
     expect(player.volume).toBe(0.8);
@@ -90,7 +100,9 @@ describe('#10 uppspelning i webbläsaren', () => {
   it('#10 fel vid uppspelning återställer volymen och skickas vidare', async () => {
     const { net, player, playback } = await setup();
     net.on('PUT', PLAY, { status: 403, json: { error: { reason: 'PREMIUM_REQUIRED' } } });
-    await expect(playback.play({ uri: URI, positionMs: 0, target: { kind: 'web' } })).rejects.toMatchObject({ code: 'premium' });
+    await expect(
+      playback.play({ uri: URI, positionMs: 0, target: { kind: 'web' } }),
+    ).rejects.toMatchObject({ code: 'premium' });
     expect(player.volume).toBe(0.8);
   });
 
@@ -117,10 +129,15 @@ describe('#10 uppspelning i webbläsaren', () => {
 
   it('#10 webbläsarspelaren som inte är redo ger fel utan anrop', async () => {
     const net = fakeFetch();
-    const api = createSpotifyApi({ auth: { accessToken: async () => 'T', invalidate: () => {} }, fetch: net.fetch });
+    const api = createSpotifyApi({
+      auth: { accessToken: async () => 'T', invalidate: () => {} },
+      fetch: net.fetch,
+    });
     const web = createWebPlayer({ loadSdk: async () => fakeSdk().sdk, getToken: async () => 'T' });
     const playback = createSpotifyPlayback({ api, web, volume: () => 1, sleep: async () => {} });
-    await expect(playback.play({ uri: URI, positionMs: 0, target: { kind: 'web' } })).rejects.toMatchObject({ code: 'notReady' });
+    await expect(
+      playback.play({ uri: URI, positionMs: 0, target: { kind: 'web' } }),
+    ).rejects.toMatchObject({ code: 'notReady' });
     expect(net.calls).toHaveLength(0);
   });
 });
@@ -139,7 +156,9 @@ describe('#11 uppspelning via Spotify Connect', () => {
   it('#11 404 ger "enheten hittades inte"', async () => {
     const { net, playback } = await setup();
     net.on('PUT', PLAY, { status: 404, json: { error: { message: 'Device not found' } } });
-    await expect(playback.play({ uri: URI, positionMs: 0, target: connect })).rejects.toMatchObject({ code: 'noDevice' });
+    await expect(playback.play({ uri: URI, positionMs: 0, target: connect })).rejects.toMatchObject(
+      { code: 'noDevice' },
+    );
   });
 
   it('#11 STOPP pausar vald enhet', async () => {
@@ -151,7 +170,10 @@ describe('#11 uppspelning via Spotify Connect', () => {
 
   it('#11 STOPP när enheten redan är pausad ger inget fel', async () => {
     const { net, playback } = await setup();
-    net.on('PUT', PAUSE, { status: 403, json: { error: { reason: 'UNKNOWN', message: 'Restriction violated' } } });
+    net.on('PUT', PAUSE, {
+      status: 403,
+      json: { error: { reason: 'UNKNOWN', message: 'Restriction violated' } },
+    });
     await expect(playback.stop(connect)).resolves.toBeUndefined();
   });
 });

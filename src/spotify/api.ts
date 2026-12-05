@@ -35,7 +35,11 @@ async function parse<T>(response: Response, path: string): Promise<T | null> {
   const json = text ? JSON.parse(text) : null;
   if (response.ok) return json as T | null;
   const reason: string = json?.error?.reason ?? '';
-  throw new SpotifyError(errorFor(response.status, reason, path), response.status, json?.error?.message ?? '');
+  throw new SpotifyError(
+    errorFor(response.status, reason, path),
+    response.status,
+    json?.error?.message ?? '',
+  );
 }
 
 export function createSpotifyApi({ auth, fetch, sleep = defaultSleep }: ApiDeps) {
@@ -56,7 +60,11 @@ export function createSpotifyApi({ auth, fetch, sleep = defaultSleep }: ApiDeps)
   }
 
   /** Ett anrop mot Spotify Web API. Gör om anropet en gång vid 401 (ny token) och vid kort 429. */
-  async function request<T = unknown>(method: string, path: string, body?: unknown): Promise<T | null> {
+  async function request<T = unknown>(
+    method: string,
+    path: string,
+    body?: unknown,
+  ): Promise<T | null> {
     const first = await send(method, path, body);
     if (first.status === 401) {
       auth.invalidate();
@@ -78,7 +86,12 @@ export function createSpotifyApi({ auth, fetch, sleep = defaultSleep }: ApiDeps)
 export type SpotifyApi = ReturnType<typeof createSpotifyApi>;
 
 /** Håller token färsk i bakgrunden, så att ett knapptryck aldrig behöver vänta på förnyelse. */
-export function keepTokenFresh(auth: Pick<TokenSource, 'accessToken'>, intervalMs = TOKEN_REFRESH_INTERVAL_MS) {
-  const id = setInterval(() => { auth.accessToken().catch(() => {}); }, intervalMs);
+export function keepTokenFresh(
+  auth: Pick<TokenSource, 'accessToken'>,
+  intervalMs = TOKEN_REFRESH_INTERVAL_MS,
+) {
+  const id = setInterval(() => {
+    auth.accessToken().catch(() => {});
+  }, intervalMs);
   return () => clearInterval(id);
 }

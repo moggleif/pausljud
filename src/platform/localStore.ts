@@ -21,7 +21,7 @@ export function createLocalStore(storage: Storage | undefined): KeyValueStore {
   return {
     get(key) {
       const result = tryStorage((s) => s.getItem(key));
-      return result.ok ? result.value : memory.get(key) ?? null;
+      return result.ok ? result.value : (memory.get(key) ?? null);
     },
     set(key, value) {
       if (!tryStorage((s) => s.setItem(key, value)).ok) memory.set(key, value);

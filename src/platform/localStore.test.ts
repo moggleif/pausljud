@@ -15,9 +15,15 @@ describe('#7 lagring i webbläsaren', () => {
 
   it('#7 fungerar i minnet när webbläsaren inte tillåter lagring', () => {
     const blocked = {
-      getItem: () => { throw new Error('SecurityError'); },
-      setItem: () => { throw new Error('QuotaExceededError'); },
-      removeItem: () => { throw new Error('SecurityError'); },
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {
+        throw new Error('SecurityError');
+      },
     } as unknown as Storage;
     const store = createLocalStore(blocked);
     store.set('a', '1');

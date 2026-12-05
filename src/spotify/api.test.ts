@@ -9,7 +9,9 @@ function setup() {
   let token = 'T1';
   const auth = {
     accessToken: vi.fn(async () => token),
-    invalidate: vi.fn(() => { token = 'T2'; }),
+    invalidate: vi.fn(() => {
+      token = 'T2';
+    }),
   };
   const sleep = vi.fn(async () => {});
   const api = createSpotifyApi({ auth, fetch: net.fetch, sleep });
@@ -68,7 +70,9 @@ describe('#9 API-anrop och token', () => {
 });
 
 describe('#9 förnyelse i bakgrunden', () => {
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('#9 token hämtas regelbundet så att inget knapptryck behöver vänta', async () => {
     vi.useFakeTimers();
@@ -83,7 +87,11 @@ describe('#9 förnyelse i bakgrunden', () => {
 
   it('#9 fel i bakgrunden kastas inte vidare', async () => {
     vi.useFakeTimers();
-    const auth = { accessToken: vi.fn(async () => { throw new Error('offline'); }) };
+    const auth = {
+      accessToken: vi.fn(async () => {
+        throw new Error('offline');
+      }),
+    };
     keepTokenFresh(auth);
     await vi.advanceTimersByTimeAsync(TOKEN_REFRESH_INTERVAL_MS);
     expect(auth.accessToken).toHaveBeenCalledTimes(1);

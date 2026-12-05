@@ -27,14 +27,22 @@ export function SpotifyCard({ session, clientId, redirectUri, copyText }: Props)
   return (
     <section class="card">
       <h2>{t('spotify.title')}</h2>
-      {error && <p class="message error" role="alert">{t(ERROR_MESSAGES[error])}</p>}
+      {error && (
+        <p class="message error" role="alert">
+          {t(ERROR_MESSAGES[error])}
+        </p>
+      )}
       {session.loggedIn.value ? (
         <>
           <p class="status supported">
-            <span class="icon" aria-hidden="true">✓</span>
+            <span class="icon" aria-hidden="true">
+              ✓
+            </span>
             <span>{t('spotify.loggedInAs', { name: session.userName.value ?? '…' })}</span>
           </p>
-          <button type="button" class="secondary" onClick={() => session.disconnect()}>{t('spotify.disconnect')}</button>
+          <button type="button" class="secondary" onClick={() => session.disconnect()}>
+            {t('spotify.disconnect')}
+          </button>
           <details class="guide-again">
             <summary>{t('spotify.showGuide')}</summary>
             {guide}
@@ -44,7 +52,12 @@ export function SpotifyCard({ session, clientId, redirectUri, copyText }: Props)
         <>
           <p>{t('spotify.intro')}</p>
           {guide}
-          <ClientIdForm initial={clientId} onConnect={(id) => { void session.connect(id); }} />
+          <ClientIdForm
+            initial={clientId}
+            onConnect={(id) => {
+              void session.connect(id);
+            }}
+          />
         </>
       )}
     </section>

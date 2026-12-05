@@ -11,7 +11,11 @@ const REDIRECT = 'https://moggleif.github.io/pausljud/';
 const CLIENT_ID = '0123456789abcdef0123456789abcdef';
 
 const withI18n = (ui: preact.ComponentChild) =>
-  render(<I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>{ui}</I18nContext.Provider>);
+  render(
+    <I18nContext.Provider value={createI18n({ store: memoryStore(), root: { lang: '' } })}>
+      {ui}
+    </I18nContext.Provider>,
+  );
 
 afterEach(cleanup);
 
@@ -30,7 +34,9 @@ describe('#8 guide på sidan', () => {
 
   it('#8 guiden länkar till Spotify for Developers i ny flik', () => {
     withI18n(<SpotifyGuide redirectUri={REDIRECT} copyText={vi.fn()} />);
-    const link = screen.getByRole('link', { name: sv['spotify.guide.openDashboard'] }) as HTMLAnchorElement;
+    const link = screen.getByRole('link', {
+      name: sv['spotify.guide.openDashboard'],
+    }) as HTMLAnchorElement;
     expect(link.href).toBe('https://developer.spotify.com/dashboard');
     expect(link.target).toBe('_blank');
     expect(link.rel).toContain('noopener');
@@ -41,7 +47,9 @@ describe('#8 Client ID-formuläret', () => {
   it('#8 ett giltigt Client ID skickas vidare', () => {
     const connect = vi.fn();
     withI18n(<ClientIdForm initial="" onConnect={connect} />);
-    fireEvent.input(screen.getByLabelText(sv['spotify.clientId.label']), { target: { value: CLIENT_ID } });
+    fireEvent.input(screen.getByLabelText(sv['spotify.clientId.label']), {
+      target: { value: CLIENT_ID },
+    });
     fireEvent.click(screen.getByRole('button', { name: sv['spotify.connect'] }));
     expect(connect).toHaveBeenCalledWith(CLIENT_ID);
   });
@@ -49,7 +57,9 @@ describe('#8 Client ID-formuläret', () => {
   it('#8 ett ogiltigt Client ID ger felmeddelande och skickas inte', () => {
     const connect = vi.fn();
     withI18n(<ClientIdForm initial="" onConnect={connect} />);
-    fireEvent.input(screen.getByLabelText(sv['spotify.clientId.label']), { target: { value: 'abc' } });
+    fireEvent.input(screen.getByLabelText(sv['spotify.clientId.label']), {
+      target: { value: 'abc' },
+    });
     fireEvent.click(screen.getByRole('button', { name: sv['spotify.connect'] }));
     expect(connect).not.toHaveBeenCalled();
     expect(screen.getByText(sv['spotify.clientId.invalid'])).toBeTruthy();

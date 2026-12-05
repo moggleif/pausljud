@@ -76,7 +76,8 @@ export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
     }
   };
 
-  const writeTokens = (tokens: StoredTokens) => store.set(STORAGE_KEYS.tokens, JSON.stringify(tokens));
+  const writeTokens = (tokens: StoredTokens) =>
+    store.set(STORAGE_KEYS.tokens, JSON.stringify(tokens));
 
   const takeLoginState = () => {
     const state = store.get(STORAGE_KEYS.state);
@@ -99,7 +100,11 @@ export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
     }
     const json = (await response.json().catch(() => ({}))) as TokenResponse;
     if (!response.ok || !json.access_token) {
-      throw new SpotifyError(tokenErrorCode(json.error, fields.grant_type ?? ''), response.status, json.error);
+      throw new SpotifyError(
+        tokenErrorCode(json.error, fields.grant_type ?? ''),
+        response.status,
+        json.error,
+      );
     }
     const tokens = {
       access: json.access_token,
@@ -118,7 +123,11 @@ export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
 
   async function refresh(tokens: StoredTokens): Promise<StoredTokens> {
     try {
-      return await requestTokens({ grant_type: 'refresh_token', refresh_token: tokens.refresh, client_id: clientId() });
+      return await requestTokens({
+        grant_type: 'refresh_token',
+        refresh_token: tokens.refresh,
+        client_id: clientId(),
+      });
     } catch (error) {
       if (errorCodeOf(error) === 'expired') logout();
       throw error;
@@ -164,11 +173,16 @@ export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
       if (!code && !error) return { kind: 'none' };
 
       const cleanUrl = redirectUriFor(pageUrl);
-      const fail = (reason: SpotifyErrorCode): LoginResult => ({ kind: 'error', error: reason, cleanUrl });
+      const fail = (reason: SpotifyErrorCode): LoginResult => ({
+        kind: 'error',
+        error: reason,
+        cleanUrl,
+      });
       const saved = takeLoginState();
 
       if (error) return fail(error === 'access_denied' ? 'denied' : 'authFailed');
-      if (!code || !saved.verifier || !saved.state || params.get('state') !== saved.state) return fail('stateMismatch');
+      if (!code || !saved.verifier || !saved.state || params.get('state') !== saved.state)
+        return fail('stateMismatch');
 
       try {
         await requestTokens({
@@ -188,7 +202,9 @@ export function createAuth({ store, fetch, now = Date.now }: AuthDeps) {
       const tokens = readTokens();
       if (!tokens) throw new SpotifyError('notLoggedIn');
       if (tokens.access && now() < tokens.expiresAt - REFRESH_MARGIN_MS) return tokens.access;
-      refreshing ??= refresh(tokens).finally(() => { refreshing = null; });
+      refreshing ??= refresh(tokens).finally(() => {
+        refreshing = null;
+      });
       return (await refreshing).access;
     },
 

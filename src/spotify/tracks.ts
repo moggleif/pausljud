@@ -19,7 +19,8 @@ interface ApiTrack {
   album?: { images?: { url: string; width: number | null }[] };
 }
 
-const TRACK_LINK = /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/;
+const TRACK_LINK =
+  /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/;
 const THUMBNAIL_MIN_WIDTH = 64;
 
 /** Spår-ID ur en Spotify-länk eller URI, eller null om det inte är en låt. */

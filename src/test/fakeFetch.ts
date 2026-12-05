@@ -29,13 +29,24 @@ export function fakeFetch() {
   const routes: Route[] = [];
   const calls: RecordedRequest[] = [];
 
-  const add = (method: string, pattern: string | RegExp, response: FakeResponse | FakeHandler | 'network-error', once: boolean) => {
-    const match = (url: string) => (typeof pattern === 'string' ? url === pattern || url.startsWith(`${pattern}?`) : pattern.test(url));
+  const add = (
+    method: string,
+    pattern: string | RegExp,
+    response: FakeResponse | FakeHandler | 'network-error',
+    once: boolean,
+  ) => {
+    const match = (url: string) =>
+      typeof pattern === 'string'
+        ? url === pattern || url.startsWith(`${pattern}?`)
+        : pattern.test(url);
     const handler: FakeHandler = typeof response === 'function' ? response : () => response;
     routes.push({ method, match, handler, once });
   };
 
-  const fetch = async (input: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
+  const fetch = async (
+    input: string | URL | Request,
+    init: RequestInit = {},
+  ): Promise<Response> => {
     const url = String(input);
     const method = (init.method ?? 'GET').toUpperCase();
     const headers = Object.fromEntries(new Headers(init.headers).entries());
@@ -59,10 +70,17 @@ export function fakeFetch() {
     fetch: fetch as typeof globalThis.fetch,
     calls,
     /** Svarar likadant varje gång. */
-    on: (method: string, pattern: string | RegExp, response: FakeResponse | FakeHandler | 'network-error') =>
-      add(method, pattern, response, false),
+    on: (
+      method: string,
+      pattern: string | RegExp,
+      response: FakeResponse | FakeHandler | 'network-error',
+    ) => add(method, pattern, response, false),
     /** Svarar en gång, sedan tas svaret bort. Registreras före `on` för samma adress. */
-    once: (method: string, pattern: string | RegExp, response: FakeResponse | FakeHandler | 'network-error') => {
+    once: (
+      method: string,
+      pattern: string | RegExp,
+      response: FakeResponse | FakeHandler | 'network-error',
+    ) => {
       add(method, pattern, response, true);
       const last = routes.pop()!;
       routes.unshift(last);
