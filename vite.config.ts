@@ -11,5 +11,19 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     passWithNoTests: true,
     setupFiles: ['src/test/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      // main.tsx kopplar bara ihop delarna och röktestas i webbläsaren.
+      exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],
+      reporter: ['text', 'html', 'json-summary'],
+      // Golv för täckningen (#88). Höjs när täckningen ökar, sänks aldrig.
+      thresholds: {
+        statements: 93,
+        branches: 82,
+        functions: 89,
+        lines: 95,
+      },
+    },
   },
 });

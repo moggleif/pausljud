@@ -30,6 +30,12 @@ jobs:
       - run: npm run lint
       - run: npm run arch
       - run: npm test
+      - name: Ladda upp täckningsrapporten
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage
       - run: npm run build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
