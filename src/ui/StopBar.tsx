@@ -33,7 +33,14 @@ function useStopShortcuts(onStop: () => void) {
   }, []);
 }
 
-export function StopBar({ onStop, playing }: { onStop: () => void; playing: boolean }) {
+interface StopBarProps {
+  onStop: () => void;
+  playing: boolean;
+  /** Visar tangenttipset. Döljs på pekskärmar utan tangentbord (#79). */
+  showKeys?: boolean;
+}
+
+export function StopBar({ onStop, playing, showKeys = true }: StopBarProps) {
   const { t } = useI18n();
   useStopShortcuts(onStop);
   return (
@@ -47,7 +54,7 @@ export function StopBar({ onStop, playing }: { onStop: () => void; playing: bool
         }}
       >
         <span class="stop-label">{t('stop.label')}</span>
-        <kbd>{t('stop.keys')}</kbd>
+        {showKeys && <kbd>{t('stop.keys')}</kbd>}
       </button>
     </div>
   );

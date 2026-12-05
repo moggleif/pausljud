@@ -2,6 +2,7 @@ import { signal } from '@preact/signals';
 import { render } from 'preact';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
+import { hasKeyboardHint } from './browser/pointer';
 import { createI18n } from './i18n';
 import { createLocalStore } from './platform/localStore';
 import type { KeyValueStore } from './platform/store';
@@ -51,6 +52,7 @@ function startApp(win: Window, root: HTMLElement) {
         clientId={() => savedClientId(store)}
         redirectUri={redirectUriFor(win.location.href)}
         copyText={(text) => win.navigator.clipboard.writeText(text)}
+        showStopKeys={hasKeyboardHint((query) => win.matchMedia(query).matches)}
         onStop={() => {
           const parts = loader.parts.value;
           if (parts) void parts.clip.stop(parts.session.target.value);
