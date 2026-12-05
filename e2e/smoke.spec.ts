@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/i18n/en';
 import { sv } from '../src/i18n/sv';
+import { CONTENT_SECURITY_POLICY } from '../src/security/csp';
 import { collectErrors, fakeSpotify, loggedIn } from './fakeSpotify';
 
 /** WCAG 2.1 nivå A och AA, inklusive kontrast som inte kan mätas i jsdom (#93). */
@@ -116,5 +117,26 @@ test.describe('#105 Spotify-delen laddas först när den behövs', () => {
     await page.goto('./');
     await expect(page.getByText(LOGGED_IN_AS)).toBeVisible();
     expect(scripts.filter(isSpotifyChunk)).toHaveLength(1);
+  });
+});
+
+test.describe('#28 säkerhet', () => {
+  test('#28 den byggda sidan har en Content-Security-Policy', async ({ page }) => {
+    await fakeSpotify(page);
+    await page.goto('./');
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
+      'content',
+      CONTENT_SECURITY_POLICY,
+    );
+  });
+
+  test('#28 inloggad sida laddar utan fel från policyn', async ({ page }) => {
+    const errors = collectErrors(page);
+    await loggedIn(page);
+    await fakeSpotify(page);
+    await page.goto('./');
+    await expect(page.getByText(LOGGED_IN_AS)).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(errors).toEqual([]);
   });
 });
