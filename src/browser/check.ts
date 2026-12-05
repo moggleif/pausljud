@@ -14,6 +14,10 @@ const DRM_CONFIG: MediaKeySystemConfiguration[] = [
 
 const MOBILE_USER_AGENT = /Android|iPhone|iPad|iPod|Mobile/;
 
+/** iPad med Safari säger sig vara en Mac. En Mac har ingen pekskärm, så fler pekpunkter avslöjar en iPad. */
+const MAC_USER_AGENT = 'Macintosh';
+const IPAD_MIN_TOUCH_POINTS = 2;
+
 export type BrowserFamily =
   'firefox' | 'chrome' | 'edge' | 'vivaldi' | 'chromium' | 'safari' | 'other';
 export type DrmStatus = 'supported' | 'missing' | 'unknown';
@@ -23,6 +27,7 @@ export interface BrowserEnv {
   userAgent: string;
   brands?: string[];
   mobile?: boolean;
+  maxTouchPoints?: number;
   isSecureContext: boolean;
   requestMediaKeySystemAccess?: (
     keySystem: string,
@@ -100,12 +105,26 @@ function adviceFor(report: Omit<BrowserReport, 'advice'>): MessageKey[] {
   return advice;
 }
 
+function isIpad({ userAgent, maxTouchPoints = 0 }: BrowserEnv): boolean {
+  return userAgent.includes(MAC_USER_AGENT) && maxTouchPoints >= IPAD_MIN_TOUCH_POINTS;
+}
+
+/** Mobil om webbläsaren säger det på något sätt, eftersom vissa låtsas vara datorer. */
+function isMobile(env: BrowserEnv): boolean {
+  return env.mobile === true || MOBILE_USER_AGENT.test(env.userAgent) || isIpad(env);
+}
+
+/** En mobil spelar sällan själv, så där är Spotify Connect standard. */
+export function defaultTargetKind(env: BrowserEnv): 'web' | 'connect' {
+  return isMobile(env) ? 'connect' : 'web';
+}
+
 export async function checkBrowser(env: BrowserEnv): Promise<BrowserReport> {
   const report = {
     browser: detectBrowser(env),
     drm: await checkDrm(env),
     secure: env.isSecureContext,
-    mobile: env.mobile ?? MOBILE_USER_AGENT.test(env.userAgent),
+    mobile: isMobile(env),
   };
   return { ...report, advice: adviceFor(report) };
 }
@@ -128,6 +147,7 @@ export function browserEnvFromWindow(win: Window = window): BrowserEnv {
     userAgent: nav.userAgent,
     brands: nav.userAgentData?.brands?.map((b) => b.brand),
     mobile: nav.userAgentData?.mobile,
+    maxTouchPoints: nav.maxTouchPoints,
     isSecureContext: win.isSecureContext,
     requestMediaKeySystemAccess: nav.requestMediaKeySystemAccess?.bind(nav),
   };
