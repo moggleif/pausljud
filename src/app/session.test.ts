@@ -11,7 +11,7 @@ import { createSession } from './session';
 const CLIENT_ID = '0123456789abcdef0123456789abcdef';
 const PAGE = 'https://moggleif.github.io/pausljud/';
 
-function setup(initial: Record<string, string> = {}, page = PAGE) {
+function setup(initial: Record<string, string> = {}, page = PAGE, preferConnect = false) {
   const store = memoryStore({ [STORAGE_KEYS.clientId]: CLIENT_ID, ...initial });
   const net = fakeFetch();
   const auth = createAuth({ store, fetch: net.fetch });
@@ -28,6 +28,7 @@ function setup(initial: Record<string, string> = {}, page = PAGE) {
     pageUrl: () => page,
     replaceUrl,
     navigate,
+    preferConnect: () => preferConnect,
   });
   return { store, net, session, players, replaceUrl, navigate };
 }
@@ -151,5 +152,69 @@ describe('#11 enheter i sessionen', () => {
     s.net.on('GET', `${API_URL}/me/player/devices`, 'network-error');
     await s.session.refreshDevices();
     expect(s.session.devicesError.value).toBe('network');
+  });
+});
+
+describe('#77 standardenhet på mobil', () => {
+  const devices = {
+    json: {
+      devices: [
+        {
+          id: 'D1',
+          name: 'Dator',
+          type: 'Computer',
+          is_active: false,
+          is_restricted: false,
+        },
+        {
+          id: 'D2',
+          name: 'Telefon',
+          type: 'Smartphone',
+          is_active: true,
+          is_restricted: false,
+        },
+      ],
+    },
+  };
+
+  it('#77 utan sparat val väljer mobilen den aktiva Spotify Connect-enheten', async () => {
+    const s = setup(loggedInTokens, PAGE, true);
+    s.net.on('GET', `${API_URL}/me/player/devices`, devices);
+    await s.session.refreshDevices();
+    expect(s.session.target.value).toEqual({ kind: 'connect', deviceId: 'D2' });
+  });
+
+  it('#77 utan aktiv enhet väljer mobilen den första', async () => {
+    const s = setup(loggedInTokens, PAGE, true);
+    s.net.on('GET', `${API_URL}/me/player/devices`, {
+      json: {
+        devices: [
+          {
+            id: 'D1',
+            name: 'Dator',
+            type: 'Computer',
+            is_active: false,
+            is_restricted: false,
+          },
+        ],
+      },
+    });
+    await s.session.refreshDevices();
+    expect(s.session.target.value).toEqual({ kind: 'connect', deviceId: 'D1' });
+  });
+
+  it('#77 ett sparat val gäller även på mobilen', async () => {
+    const saved = { [TARGET_STORAGE_KEY]: JSON.stringify({ kind: 'web' }) };
+    const s = setup({ ...loggedInTokens, ...saved }, PAGE, true);
+    s.net.on('GET', `${API_URL}/me/player/devices`, devices);
+    await s.session.refreshDevices();
+    expect(s.session.target.value).toEqual({ kind: 'web' });
+  });
+
+  it('#77 på dator är webbläsaren standard', async () => {
+    const s = setup(loggedInTokens);
+    s.net.on('GET', `${API_URL}/me/player/devices`, devices);
+    await s.session.refreshDevices();
+    expect(s.session.target.value).toEqual({ kind: 'web' });
   });
 });

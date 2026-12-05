@@ -47,6 +47,10 @@ export function loadTarget(store: KeyValueStore): PlaybackTarget {
   return WEB;
 }
 
+export function hasSavedTarget(store: KeyValueStore): boolean {
+  return store.get(TARGET_STORAGE_KEY) !== null;
+}
+
 export function saveTarget(store: KeyValueStore, target: PlaybackTarget) {
   store.set(TARGET_STORAGE_KEY, JSON.stringify(target));
 }

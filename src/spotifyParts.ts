@@ -1,4 +1,5 @@
 import { createSession } from './app/session';
+import { browserEnvFromWindow, defaultTargetKind } from './browser/check';
 import type { KeyValueStore } from './platform/store';
 import { createSpotifyApi, keepTokenFresh } from './spotify/api';
 import { createAuth } from './spotify/auth';
@@ -33,6 +34,7 @@ export function createSpotifyParts(win: Window, store: KeyValueStore) {
     pageUrl: () => win.location.href,
     replaceUrl: (url) => win.history.replaceState(null, '', url),
     navigate: (url) => win.location.assign(url),
+    preferConnect: () => defaultTargetKind(browserEnvFromWindow(win)) === 'connect',
   });
   void session.boot().then(() => {
     if (session.loggedIn.value) keepTokenFresh(auth);

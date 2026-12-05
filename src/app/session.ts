@@ -2,7 +2,13 @@ import { signal } from '@preact/signals';
 import type { KeyValueStore } from '../platform/store';
 import type { SpotifyApi } from '../spotify/api';
 import type { SpotifyAuth } from '../spotify/auth';
-import { listDevices, loadTarget, saveTarget, type Device } from '../spotify/devices';
+import {
+  hasSavedTarget,
+  listDevices,
+  loadTarget,
+  saveTarget,
+  type Device,
+} from '../spotify/devices';
 import { errorCodeOf, type SpotifyErrorCode } from '../spotify/errors';
 import type { PlaybackTarget } from '../spotify/playback';
 import type { WebPlayer } from '../spotify/webPlayer';
@@ -15,6 +21,8 @@ export interface SessionDeps {
   pageUrl: () => string;
   replaceUrl: (url: string) => void;
   navigate: (url: string) => void;
+  /** Sant på mobilen, där Spotify Connect är standard i stället för webbläsaren (#77). */
+  preferConnect?: () => boolean;
 }
 
 interface Me {
@@ -28,11 +36,28 @@ async function fetchUserName(api: SpotifyApi): Promise<string | null> {
   return me?.display_name || me?.id || null;
 }
 
+/** Den aktiva enheten, annars den första. */
+const suggestedDevice = (devices: Device[]): Device | undefined =>
+  devices.find((d) => d.active) ?? devices[0];
+
 /** Enhetslistan och vald enhet. Valet sparas till nästa besök. */
-function createDeviceState({ api, web, store }: Pick<SessionDeps, 'api' | 'web' | 'store'>) {
+function createDeviceState({
+  api,
+  web,
+  store,
+  preferConnect = () => false,
+}: Pick<SessionDeps, 'api' | 'web' | 'store' | 'preferConnect'>) {
   const devices = signal<Device[]>([]);
   const devicesError = signal<SpotifyErrorCode | null>(null);
   const target = signal<PlaybackTarget>(loadTarget(store));
+
+  /** Utan eget val föreslås en Spotify Connect-enhet på mobilen. Förslaget sparas inte. */
+  function suggestTarget() {
+    if (hasSavedTarget(store) || !preferConnect()) return;
+    const device = suggestedDevice(devices.value);
+    if (device) target.value = { kind: 'connect', deviceId: device.id };
+  }
+
   return {
     devices,
     devicesError,
@@ -41,6 +66,7 @@ function createDeviceState({ api, web, store }: Pick<SessionDeps, 'api' | 'web' 
       try {
         devices.value = await listDevices(api, web.deviceId.value);
         devicesError.value = null;
+        suggestTarget();
       } catch (error) {
         devicesError.value = errorCodeOf(error);
       }
