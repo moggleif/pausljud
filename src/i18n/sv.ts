@@ -27,15 +27,24 @@ export const sv = {
     'Pausljud styr Spotify med ditt eget konto. Du behöver Spotify Premium och ett eget Client ID från Spotify for Developers. Det tar ungefär fem minuter och görs bara en gång.',
   'spotify.guide.step1': 'Logga in med ditt Spotify-konto hos Spotify for Developers.',
   'spotify.guide.openDashboard': 'Öppna Spotify for Developers',
-  'spotify.guide.step2':
-    'Välj "Create app". Skriv ett valfritt namn och en beskrivning, till exempel "Pausljud".',
+  'spotify.guide.step2': 'Välj "Create app" och fyll i formuläret med förslagen här:',
+  'spotify.guide.appName': 'Pausljud',
+  'spotify.guide.appDescription': 'Privat musik från sekretariatet med Pausljud',
+  'spotify.guide.websiteLabel': 'Website (valfritt)',
+  'spotify.guide.copyName': 'Kopiera namnet',
+  'spotify.guide.copyDescription': 'Kopiera beskrivningen',
+  'spotify.guide.copyWebsite': 'Kopiera webbadressen',
   'spotify.guide.step3': 'Klistra in den här adressen under "Redirect URIs" och tryck "Add":',
   'spotify.guide.copy': 'Kopiera adressen',
-  'spotify.guide.copied': 'Adressen är kopierad.',
-  'spotify.guide.copyFailed': 'Kunde inte kopiera. Markera adressen och kopiera den själv.',
+  'spotify.guide.copied': 'Kopierat.',
+  'spotify.guide.copyFailed': 'Kunde inte kopiera. Markera texten och kopiera den själv.',
+  'spotify.guide.addBeforeSave':
+    'Tryck "Add" innan du trycker "Save", annars sparas inte adressen.',
   'spotify.guide.otherAddresses':
     'Använder du Pausljud från flera adresser, till exempel både här och på din egen dator, lägger du till varje adress som en egen Redirect URI i samma Spotify-app.',
-  'spotify.guide.step4': 'Kryssa i "Web API" och "Web Playback SDK", godkänn villkoren och spara.',
+  'spotify.guide.apis':
+    'Kryssa bara i "Web API" och "Web Playback SDK". Lämna "Ads API", "iOS" och "Android" tomma.',
+  'spotify.guide.terms': 'Kryssa i att du godkänner villkoren och tryck "Save".',
   'spotify.guide.step5':
     'Öppna appens inställningar ("Settings"), kopiera "Client ID" och klistra in det här nedanför.',
   'spotify.clientId.label': 'Client ID',

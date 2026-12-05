@@ -120,6 +120,16 @@ main {
   margin-top: 10px;
 }
 
+.copy-field {
+  margin-top: 8px;
+}
+
+.copy-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
 .copy-row {
   display: flex;
   flex-wrap: wrap;
