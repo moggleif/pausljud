@@ -1,4 +1,4 @@
-import { signal } from '@preact/signals';
+import { signal, type ReadonlySignal } from '@preact/signals';
 
 /** Det som behövs av `navigator.wakeLock`. */
 export interface WakeLockLike {
@@ -53,5 +53,24 @@ export function createMatchMode({ activateAudio, wakeLock, doc, enterFullscreen 
       await keepAwake();
       if (fullscreen) await quietly(enterFullscreen);
     },
+  };
+}
+
+interface StartableMode {
+  active: ReadonlySignal<boolean>;
+  start(options: { fullscreen: boolean }): Promise<void>;
+}
+
+/**
+ * Ett knapptryck som först startar matchläget om det inte redan är igång (#191).
+ * Trycket är en användargest, så webbläsaren tillåter ljud och vaken skärm då.
+ */
+export function pressInMatchMode(
+  mode: StartableMode,
+  press: (key: string) => Promise<void> | void,
+): (key: string) => Promise<void> {
+  return async (key) => {
+    if (!mode.active.value) await mode.start({ fullscreen: false });
+    await press(key);
   };
 }

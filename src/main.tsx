@@ -1,8 +1,8 @@
-import { computed, effect, signal } from '@preact/signals';
+import { computed, effect, signal, type ReadonlySignal } from '@preact/signals';
 import { render } from 'preact';
 import { createButtonsControl, withDefaultButtons } from './app/buttons';
 import { activeProfile, createMatchControl } from './app/match';
-import { createMatchMode } from './app/matchMode';
+import { createMatchMode, pressInMatchMode } from './app/matchMode';
 import { connectVolume, createSettingsControl } from './app/settings';
 import { createProfilesControl } from './app/profiles';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
@@ -125,7 +125,7 @@ function createMode(win: Window, loader: Loader, buttons: () => readonly Button[
   const ready = computed(
     () => !needsSpotifyWarning({ spotifyReady: spotifyReady.value, buttons: buttons() }),
   );
-  return { active: mode.active, ready, start: (o: { fullscreen: boolean }) => void mode.start(o) };
+  return { mode, ready };
 }
 
 const MAX_TRACK_NAME = 240;
@@ -196,6 +196,27 @@ function createLocalAudio(win: Window) {
 
 type LocalAudio = ReturnType<typeof createLocalAudio>;
 
+/** Knapptrycken i matchvyn, där första trycket startar matchläget (#21, #191). */
+function createPressing(
+  win: Window,
+  loader: Loader,
+  {
+    profile,
+    control,
+  }: { profile: ReadonlySignal<Profile>; control: ReturnType<typeof createMatchControl> },
+) {
+  const { mode, ready } = createMode(win, loader, () => profile.value.buttons);
+  const press = pressInMatchMode(mode, (key) => loader.ensure().then(() => control.press(key)));
+  return {
+    onPress: (key: string) => void press(key),
+    mode: {
+      active: mode.active,
+      ready,
+      start: (options: { fullscreen: boolean }) => void mode.start(options),
+    },
+  };
+}
+
 /** Ljudmotorn och matchvyn (#15, #18). Spotify blir ljudkälla när den delen laddats. */
 function createMatch(
   win: Window,
@@ -225,9 +246,7 @@ function createMatch(
     profile,
     playing,
     now: createClock(win, () => enginePlaying.value),
-    onPress: (key: string) => {
-      void loader.ensure().then(() => control.press(key));
-    },
+    ...createPressing(win, loader, { profile, control }),
   };
   const preview = {
     play: (clip: Clip) => {
@@ -242,7 +261,7 @@ function createMatch(
   };
   return {
     engine,
-    match: { ...match, mode: createMode(win, loader, () => profile.value.buttons) },
+    match,
     enginePlaying,
     preview,
     previewTrack,
