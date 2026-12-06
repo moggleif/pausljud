@@ -28,8 +28,8 @@ export const hasSound = (sound: Sound): boolean => sound.clips.length > 0 || sou
 
 export function soundOf(button: Button, side: Side): Sound {
   if (side === 'away') return button.away;
-  const { hotkey, intro, clips, pick, autoContinue } = button;
-  return { hotkey, intro, clips, pick, autoContinue };
+  const { hotkey, intro, clips, pick, autoContinue, maxMs } = button;
+  return { hotkey, intro, clips, pick, autoContinue, maxMs };
 }
 
 /** Hemmasidan och en allmän knapp har knappens id, så att tidigare låtval gäller. */

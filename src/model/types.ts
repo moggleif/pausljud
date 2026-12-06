@@ -57,6 +57,8 @@ export interface Sound {
   clips: Clip[];
   pick: PickMode;
   autoContinue: boolean;
+  /** Längsta speltid från knapptrycket, med intro och auto-fortsättning. Saknas: ingen gräns (#216). */
+  maxMs?: number;
 }
 
 /**

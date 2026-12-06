@@ -376,3 +376,24 @@ describe('#6 gränser och fältvärden', () => {
     );
   });
 });
+
+describe('#216 längsta speltid per knapp', () => {
+  it('#216 gränsen sparas för båda sidorna', () => {
+    const b = button({ maxMs: 20_000, away: { ...EMPTY_SOUND, maxMs: 900_000 } });
+    const p = parseProfile(raw(profile({ buttons: [b] })));
+    expect(firstButton(p).maxMs).toBe(20_000);
+    expect(firstButton(p).away.maxMs).toBe(900_000);
+  });
+
+  it('#216 ogiltiga värden blir ingen gräns', () => {
+    for (const maxMs of [0, -5, 1.5, '20000', 86_400_001, null]) {
+      const p = parseProfile(raw(profile({ buttons: [button({ maxMs: maxMs as never })] })));
+      expect(firstButton(p).maxMs).toBeUndefined();
+    }
+  });
+
+  it('#216 en knapp utan gräns får ingen gräns', () => {
+    const p = parseProfile(raw(profile()));
+    expect(firstButton(p).maxMs).toBeUndefined();
+  });
+});
