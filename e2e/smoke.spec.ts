@@ -389,3 +389,24 @@ test.describe('#220 pennan i matchvyn', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('#222 Om Pausljud', () => {
+  test('#222 Om-sidan nås från menyn, hämtar inget utifrån och stängs med ✕', async ({ page }) => {
+    const errors = collectErrors(page);
+    const net = await fakeSpotify(page);
+    await page.goto('./');
+    await page.getByRole('button', { name: sv['nav.close'], exact: true }).click();
+    await page.getByRole('button', { name: sv['nav.menu'], exact: true }).click();
+    await page.getByRole('button', { name: sv['nav.about'], exact: true }).click();
+    await expect(page.getByRole('heading', { name: sv['nav.about'] })).toBeVisible();
+    const link = page.getByRole('link', { name: sv['about.source.link'] });
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    await page.waitForLoadState('networkidle');
+    expect(await accessibilityViolations(page)).toEqual([]);
+    expect(net.spotify).toEqual([]);
+    expect(errors).toEqual([]);
+    await page.getByRole('button', { name: sv['nav.close'], exact: true }).click();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+  });
+});

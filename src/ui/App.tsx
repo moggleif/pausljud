@@ -8,6 +8,7 @@ import type { ClipPreview } from './clip/ClipEditor';
 import { TopBar, type View } from './TopBar';
 import type { UpdateMessage } from '../app/appUpdate';
 import type { BrowserReport } from '../browser/check';
+import { AboutPage } from './AboutPage';
 import { Footer } from './Footer';
 import type { LoadedSpotify } from './panelTypes';
 import type { DataControl } from './data/DataCard';
@@ -186,6 +187,7 @@ function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
       />
     );
   if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
+  if (view === 'about') return <AboutPage version={props.version ?? ''} />;
   return <LazySettingsPage {...props} target={target} go={go} />;
 }
 

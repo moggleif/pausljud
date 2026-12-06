@@ -3,10 +3,10 @@ import type { UpdateMessage } from '../app/appUpdate';
 import { useRef, useState } from 'preact/hooks';
 import { useI18n } from './i18nContext';
 
-export type View = 'match' | 'buttons' | 'settings';
+export type View = 'match' | 'buttons' | 'settings' | 'about';
 
 /** Vyerna i menyn. Matchen är startsidan och nås med ✕ (#218). */
-const MENU_VIEWS = ['buttons', 'settings'] as const;
+const MENU_VIEWS = ['buttons', 'settings', 'about'] as const;
 
 interface TopBarProps {
   view: View;
