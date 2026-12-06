@@ -42,6 +42,8 @@ async function renderSettings() {
       }}
     />,
   );
+  // Inställningsvyn hämtas när den visas (#171).
+  await screen.findByLabelText(sv['settings.fade']);
   return { store, settings, profile };
 }
 

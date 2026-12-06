@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderWithI18n } from '../test/renderWithI18n';
 import { signal } from '@preact/signals';
-import { cleanup } from '@testing-library/preact';
+import { cleanup, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserReport } from '../browser/check';
 import type { Device } from '../spotify/devices';
@@ -32,7 +32,8 @@ interface Scenario {
   report?: BrowserReport | null;
 }
 
-function renderApp(s: Scenario) {
+/** Inställningsvyn hämtas när den visas (#171), så testerna väntar på dess kort. */
+async function renderApp(s: Scenario) {
   const session = {
     loggedIn: signal(s.loggedIn),
     userName: signal(s.loggedIn ? 'Anna' : null),
@@ -52,7 +53,7 @@ function renderApp(s: Scenario) {
   };
   // Utloggad visas kortet innan Spotify-delen laddats (#105).
   const spotify = s.loggedIn ? { session, web } : null;
-  return renderWithI18n(
+  const view = renderWithI18n(
     <App
       report={signal(s.report === undefined ? REPORT : s.report)}
       spotify={signal(spotify)}
@@ -64,6 +65,8 @@ function renderApp(s: Scenario) {
     />,
     s.lang,
   );
+  await screen.findAllByRole('heading', { level: 2 });
+  return view;
 }
 
 /** axe-reglerna som kräver att knappar, fält och val har ett namn. */
@@ -84,12 +87,12 @@ describe('#93 tillgänglighet', () => {
   ];
 
   it.each(scenarios)('#93 sidan %s har inga axe-fel', async (_name, scenario) => {
-    const { container } = renderApp(scenario);
+    const { container } = await renderApp(scenario);
     expect(await accessibilityViolations(container)).toEqual([]);
   });
 
   it('#93 alla knappar, fält och val har ett tillgängligt namn', async () => {
-    const { container } = renderApp({ loggedIn: true });
+    const { container } = await renderApp({ loggedIn: true });
     const result = await axe.run(container, {
       runOnly: { type: 'rule', values: NAME_RULES },
     });
