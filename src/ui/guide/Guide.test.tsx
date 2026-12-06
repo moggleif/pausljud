@@ -9,11 +9,12 @@ import { en } from '../../i18n/en';
 import { sv } from '../../i18n/sv';
 import { parseAppData, SCHEMA_VERSION } from '../../model/model';
 import type { AppData } from '../../model/types';
+import type { SpotifyErrorCode } from '../../spotify/errors';
 import { memoryStore } from '../../test/memoryStore';
 import { renderWithI18n } from '../../test/renderWithI18n';
 import { Guide } from './Guide';
 
-function renderGuide(lang: 'sv' | 'en' = 'sv') {
+function renderGuide(lang: 'sv' | 'en' = 'sv', authError: SpotifyErrorCode | null = null) {
   const data = signal<AppData>(parseAppData({ schemaVersion: SCHEMA_VERSION }));
   const store = {
     data,
@@ -33,7 +34,7 @@ function renderGuide(lang: 'sv' | 'en' = 'sv') {
       pendingSession={{
         loggedIn: signal(false),
         userName: signal(null),
-        authError: signal(null),
+        authError: signal(authError),
         connect: vi.fn(async () => {}),
         disconnect: vi.fn(),
       }}
@@ -137,5 +138,19 @@ describe('#241 guiden', () => {
     for (const key of keys) expect(en[key]).toBeTruthy();
     renderGuide('en');
     expect(screen.getByRole('dialog', { name: en['guide.title'] })).toBeTruthy();
+  });
+});
+
+describe('#252 tips när Spotify inte godtar adressen', () => {
+  it('#252 i guidens Spotify-steg visas adressen med en kopieringsknapp', () => {
+    renderGuide('sv', 'notReturned');
+    next();
+    next();
+    const alert = within(dialog()).getByRole('alert');
+    expect(within(alert).getByText(sv['spotify.redirectTip'])).toBeTruthy();
+    expect(within(alert).getByText('https://pausljud.se/')).toBeTruthy();
+    expect(
+      within(alert).getByRole('button', { name: sv['spotify.redirectTip.copy'] }),
+    ).toBeTruthy();
   });
 });
