@@ -10,11 +10,31 @@ const DRM_TEXT: Record<DrmStatus, MessageKey> = {
 
 const DRM_ICON: Record<DrmStatus, string> = { supported: '✓', missing: '✗', unknown: '?' };
 
-export function BrowserCheckCard({ report }: { report: BrowserReport | null }) {
+/** Webbläsarkontrollen (#40), fälld när den inte behövs (#175). */
+export function BrowserCheckCard({
+  report,
+  open = true,
+}: {
+  report: BrowserReport | null;
+  open?: boolean;
+}) {
   const { t } = useI18n();
   return (
-    <section class="card">
-      <h2>{t('browser.title')}</h2>
+    <section class="card browser-check">
+      <details open={open}>
+        <summary>
+          <h2>{t('browser.title')}</h2>
+        </summary>
+        <BrowserCheckResult report={report} />
+      </details>
+    </section>
+  );
+}
+
+function BrowserCheckResult({ report }: { report: BrowserReport | null }) {
+  const { t } = useI18n();
+  return (
+    <>
       {report === null ? (
         <p>{t('browser.checking')}</p>
       ) : (
@@ -34,6 +54,6 @@ export function BrowserCheckCard({ report }: { report: BrowserReport | null }) {
           )}
         </>
       )}
-    </section>
+    </>
   );
 }
