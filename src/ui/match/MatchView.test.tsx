@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../../i18n/en';
 import { sv } from '../../i18n/sv';
+import { EMPTY_SOUND, soundKey } from '../../model/sides';
 import type { Button, Profile } from '../../model/types';
 import { renderWithI18n } from '../../test/renderWithI18n';
 import { MatchView, type MatchPlaying } from './MatchView';
@@ -21,6 +22,7 @@ const button = (over: Partial<Button>): Button => ({
   clips: [{ trackUri: SONG, startMs: 0, endMs: 30_000 }],
   pick: 'first',
   autoContinue: false,
+  away: EMPTY_SOUND,
   ...over,
 });
 
@@ -35,9 +37,16 @@ const profile = (buttons: Button[]): Profile => ({
 });
 
 const buttons = [
-  button({ id: 'mal', name: 'Mål', icon: '⚽', group: 'home', color: '#1f7a3a' }),
+  button({
+    id: 'mal',
+    name: 'Mål',
+    icon: '⚽',
+    group: 'team',
+    color: '#1f7a3a',
+    away: { ...EMPTY_SOUND, hotkey: 'b', clips: [{ trackUri: SONG, startMs: 0, endMs: null }] },
+  }),
   button({ id: 'paus', name: 'Paus', group: 'general', color: '#2f5fb3' }),
-  button({ id: 'motmal', name: 'Motståndarmål', group: 'away', color: '#8a2be2' }),
+  button({ id: 'utv', name: 'Utvisning', group: 'team' }),
   button({ id: 'tom', name: 'Tom', group: 'general', clips: [], intro: null }),
 ];
 
@@ -51,6 +60,10 @@ function show(playing: MatchPlaying | null = null, now = 0, lang: 'sv' | 'en' = 
 }
 
 const matchButton = (name: string) => screen.getByRole('button', { name: new RegExp(name) });
+const region = (group: 'home' | 'general' | 'away') =>
+  within(screen.getByRole('region', { name: new RegExp(sv[`match.group.${group}`]) }));
+const homeButton = (name: string) => region('home').getByRole('button', { name: new RegExp(name) });
+const awayButton = (name: string) => region('away').getByRole('button', { name: new RegExp(name) });
 
 afterEach(cleanup);
 
@@ -75,7 +88,7 @@ describe('#18 matchvyn', () => {
 
   it('#18 knappar visar namn, färg och ikon', () => {
     show();
-    const goal = matchButton('Mål');
+    const goal = homeButton('Mål');
     expect(goal.textContent).toContain('⚽');
     expect(goal.style.getPropertyValue('--button-color')).toBe('#1f7a3a');
   });
@@ -83,7 +96,7 @@ describe('#18 matchvyn', () => {
   it('#18 knappen som spelar är markerad', () => {
     show({ key: 'paus', uri: SONG, endsAt: 25_000 });
     expect(matchButton('Paus').classList.contains('playing')).toBe(true);
-    expect(matchButton('Mål').classList.contains('playing')).toBe(false);
+    expect(homeButton('Mål').classList.contains('playing')).toBe(false);
   });
 
   it('#18 pågående låt och återstående tid visas', () => {
@@ -101,19 +114,49 @@ describe('#18 matchvyn', () => {
   it('#18 knappar utan klipp är inaktiva', () => {
     show();
     expect((matchButton('Tom') as HTMLButtonElement).disabled).toBe(true);
-    expect((matchButton('Mål') as HTMLButtonElement).disabled).toBe(false);
+    expect((homeButton('Mål') as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('#18 klick på en knapp skickar knappens id', () => {
     const { onPress } = show();
-    fireEvent.click(matchButton('Mål'));
+    fireEvent.click(homeButton('Mål'));
     expect(onPress).toHaveBeenCalledWith('mal');
+  });
+});
+
+describe('#169 samma knappar för hemma och borta', () => {
+  it('#169 en lagknapp står i både Hemma och Borta, en allmän bara i mitten', () => {
+    show();
+    expect(homeButton('Mål')).toBeTruthy();
+    expect(awayButton('Mål')).toBeTruthy();
+    expect(region('general').queryByRole('button', { name: /Mål/ })).toBeNull();
+    expect(region('home').queryByRole('button', { name: /Paus/ })).toBeNull();
+    expect(region('away').queryByRole('button', { name: /Paus/ })).toBeNull();
+  });
+
+  it('#169 ett tryck på bortasidan spelar bortasidans ljud', () => {
+    const { onPress } = show();
+    fireEvent.click(awayButton('Mål'));
+    expect(onPress).toHaveBeenCalledWith(soundKey('mal', 'away'));
+  });
+
+  it('#169 bara sidan som spelar är markerad och har sin egen tangent', () => {
+    show({ key: soundKey('mal', 'away'), uri: SONG, endsAt: 25_000 });
+    expect(awayButton('Mål').classList.contains('playing')).toBe(true);
+    expect(homeButton('Mål').classList.contains('playing')).toBe(false);
+    expect(awayButton('Mål').querySelector('kbd')?.textContent).toBe('B');
+  });
+
+  it('#169 en sida utan ljud visas men går inte att trycka på', () => {
+    show();
+    expect((homeButton('Utvisning') as HTMLButtonElement).disabled).toBe(false);
+    expect((awayButton('Utvisning') as HTMLButtonElement).disabled).toBe(true);
   });
 });
 
 describe('#5 standardknapparnas namn följer språket', () => {
   it('#5 en standardknapp utan eget namn visas på valt språk', () => {
-    const builtIn = [button({ id: 'goal', builtIn: 'goal', name: '', group: 'home' })];
+    const builtIn = [button({ id: 'goal', builtIn: 'goal', name: '', group: 'general' })];
     const onPress = vi.fn();
     renderWithI18n(
       <MatchView profile={profile(builtIn)} playing={null} now={0} onPress={onPress} />,
@@ -125,7 +168,9 @@ describe('#5 standardknapparnas namn följer språket', () => {
   });
 
   it('#5 en standardknapp med eget namn visar det namnet', () => {
-    const renamed = [button({ id: 'goal', builtIn: 'goal', name: 'Bollen i nät', group: 'home' })];
+    const renamed = [
+      button({ id: 'goal', builtIn: 'goal', name: 'Bollen i nät', group: 'general' }),
+    ];
     renderWithI18n(
       <MatchView profile={profile(renamed)} playing={null} now={0} onPress={vi.fn()} />,
       'en',

@@ -29,6 +29,10 @@ async function show({ defaults = true } = {}) {
   return { store, control, loadTrack };
 }
 
+/** Fälten för en sida i formuläret för en lagknapp (#169). */
+const side = (which: 'home' | 'away') =>
+  within(screen.getByRole('group', { name: new RegExp(sv[`editor.side.${which}`]) }));
+
 const names = () =>
   screen.getAllByRole('listitem').map((li) => li.querySelector('.editor-name')?.textContent);
 
@@ -41,10 +45,9 @@ describe('#22 knappredigeraren', () => {
       sv['button.builtIn.goal'],
       sv['button.builtIn.corner'],
       sv['button.builtIn.penalty'],
+      sv['button.builtIn.win'],
       sv['button.builtIn.timeout'],
       sv['button.builtIn.break'],
-      sv['button.builtIn.win'],
-      sv['button.builtIn.opponentGoal'],
     ]);
   });
 
@@ -73,12 +76,12 @@ describe('#22 knappredigeraren', () => {
     const s = await show();
     const goal = screen.getAllByRole('listitem')[0]!;
     fireEvent.click(within(goal).getByRole('button', { name: sv['editor.remove'] }));
-    expect(s.control.buttons.value).toHaveLength(7);
+    expect(s.control.buttons.value).toHaveLength(6);
     fireEvent.click(screen.getByRole('button', { name: sv['editor.cancel'] }));
-    expect(s.control.buttons.value).toHaveLength(7);
+    expect(s.control.buttons.value).toHaveLength(6);
     fireEvent.click(within(goal).getByRole('button', { name: sv['editor.remove'] }));
     fireEvent.click(screen.getByRole('button', { name: sv['editor.confirmRemove'] }));
-    expect(s.control.buttons.value).toHaveLength(6);
+    expect(s.control.buttons.value).toHaveLength(5);
     expect(names()[0]).toBe(sv['button.builtIn.corner']);
   });
 
@@ -88,15 +91,18 @@ describe('#22 knappredigeraren', () => {
     fireEvent.input(screen.getByLabelText(sv['editor.name']), { target: { value: 'Mål' } });
     fireEvent.change(screen.getByLabelText(sv['editor.color']), { target: { value: '#8a2be2' } });
     fireEvent.input(screen.getByLabelText(sv['editor.icon']), { target: { value: '⚽' } });
-    fireEvent.change(screen.getByLabelText(sv['editor.group']), { target: { value: 'home' } });
-    fireEvent.input(screen.getByLabelText(sv['editor.hotkey']), { target: { value: 'M' } });
-    fireEvent.change(screen.getByLabelText(sv['editor.pick']), { target: { value: 'random' } });
-    fireEvent.click(screen.getByLabelText(sv['editor.autoContinue']));
+    fireEvent.change(screen.getByLabelText(sv['editor.group']), { target: { value: 'general' } });
+    fireEvent.change(screen.getByLabelText(sv['editor.group']), { target: { value: 'team' } });
+    fireEvent.input(side('home').getByLabelText(sv['editor.hotkey']), { target: { value: 'M' } });
+    fireEvent.change(side('home').getByLabelText(sv['editor.pick']), {
+      target: { value: 'random' },
+    });
+    fireEvent.click(side('home').getByLabelText(sv['editor.autoContinue']));
     expect(s.control.buttons.value[0]).toMatchObject({
       name: 'Mål',
       color: '#8a2be2',
       icon: '⚽',
-      group: 'home',
+      group: 'team',
       hotkey: 'm',
       pick: 'random',
       autoContinue: true,
@@ -106,15 +112,17 @@ describe('#22 knappredigeraren', () => {
   it('#22 en låt läggs till med en Spotify-länk, och kan bli intro', async () => {
     const s = await show({ defaults: false });
     fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
-    fireEvent.input(screen.getByLabelText(sv['editor.trackLink']), {
+    fireEvent.input(side('home').getByLabelText(sv['editor.trackLink']), {
       target: { value: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=x' },
     });
-    fireEvent.click(screen.getByRole('button', { name: sv['editor.addTrack'] }));
+    fireEvent.click(side('home').getByRole('button', { name: sv['editor.addTrack'] }));
     await waitFor(() => expect(s.control.buttons.value[0]?.clips).toHaveLength(1));
     expect(s.loadTrack).toHaveBeenCalledWith('4cOdK2wGLETKBW3PvgPWqT');
     expect(s.control.tracks.value.map((t) => t.uri)).toEqual([SONG.uri]);
     expect(screen.getAllByText(/Segerlåten/).length).toBeGreaterThan(0);
-    fireEvent.change(screen.getByLabelText(sv['editor.intro']), { target: { value: SONG.uri } });
+    fireEvent.change(side('home').getByLabelText(sv['editor.intro']), {
+      target: { value: SONG.uri },
+    });
     expect(s.control.buttons.value[0]?.intro).toEqual({
       trackUri: SONG.uri,
       startMs: 0,
@@ -125,10 +133,10 @@ describe('#22 knappredigeraren', () => {
   it('#22 en ogiltig länk ger ett fel och lägger inte till något', async () => {
     const s = await show({ defaults: false });
     fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
-    fireEvent.input(screen.getByLabelText(sv['editor.trackLink']), {
+    fireEvent.input(side('home').getByLabelText(sv['editor.trackLink']), {
       target: { value: 'https://open.spotify.com/album/4cOdK2wGLETKBW3PvgPWqT' },
     });
-    fireEvent.click(screen.getByRole('button', { name: sv['editor.addTrack'] }));
+    fireEvent.click(side('home').getByRole('button', { name: sv['editor.addTrack'] }));
     expect(screen.getByRole('alert').textContent).toBe(sv['editor.trackLink.invalid']);
     expect(s.loadTrack).not.toHaveBeenCalled();
   });
@@ -141,5 +149,56 @@ describe('#22 knappredigeraren', () => {
     fireEvent.click(await screen.findByRole('button', { name: new RegExp(sv['editor.edit']) }));
     fireEvent.click(screen.getByRole('button', { name: sv['editor.removeClip'] }));
     expect(s.control.buttons.value[0]?.clips).toEqual([]);
+  });
+});
+
+describe('#169 lagknappar och allmänna knappar i inställningarna', () => {
+  it('#169 lagknappar och allmänna knappar står under var sin rubrik', async () => {
+    await show();
+    const team = screen.getByRole('region', { name: sv['editor.list.team'] });
+    const general = screen.getByRole('region', { name: sv['editor.list.general'] });
+    expect(within(team).getByText(sv['button.builtIn.penalty'])).toBeTruthy();
+    expect(within(team).getByText(sv['button.builtIn.goal'])).toBeTruthy();
+    expect(within(general).getByText(sv['button.builtIn.break'])).toBeTruthy();
+    expect(within(general).queryByText(sv['button.builtIn.goal'])).toBeNull();
+  });
+
+  it('#169 en lagknapp har ljud för hemma och borta med lagnamnen', async () => {
+    const s = await show();
+    s.store.update((d) => ({
+      ...d,
+      profiles: d.profiles.map((p) => ({ ...p, homeTeam: 'Vikingarna', awayTeam: 'Örnarna' })),
+    }));
+    const goal = screen.getAllByRole('listitem')[0]!;
+    fireEvent.click(within(goal).getByRole('button', { name: sv['editor.edit'] }));
+    const home = screen.getByRole('group', { name: new RegExp(sv['editor.side.home']) });
+    const away = screen.getByRole('group', { name: new RegExp(sv['editor.side.away']) });
+    expect(home.querySelector('legend')?.textContent).toContain('Vikingarna');
+    expect(away.querySelector('legend')?.textContent).toContain('Örnarna');
+    expect(side('away').getByLabelText(sv['editor.hotkey'])).toHaveProperty('value', 'b');
+  });
+
+  it('#169 bortasidans låtar ändras utan att hemmasidan ändras', async () => {
+    const s = await show({ defaults: false });
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    fireEvent.input(side('away').getByLabelText(sv['editor.trackLink']), {
+      target: { value: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT' },
+    });
+    fireEvent.click(side('away').getByRole('button', { name: sv['editor.addTrack'] }));
+    await waitFor(() => expect(s.control.buttons.value[0]?.away.clips).toHaveLength(1));
+    expect(s.control.buttons.value[0]?.clips).toEqual([]);
+    fireEvent.change(side('away').getByLabelText(sv['editor.pick']), {
+      target: { value: 'sequence' },
+    });
+    expect(s.control.buttons.value[0]?.away.pick).toBe('sequence');
+    expect(s.control.buttons.value[0]?.pick).toBe('first');
+  });
+
+  it('#169 en allmän knapp har bara ett ljud', async () => {
+    await show({ defaults: false });
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    fireEvent.change(screen.getByLabelText(sv['editor.group']), { target: { value: 'general' } });
+    expect(screen.queryByRole('group', { name: new RegExp(sv['editor.side.away']) })).toBeNull();
+    expect(screen.getAllByLabelText(sv['editor.hotkey'])).toHaveLength(1);
   });
 });

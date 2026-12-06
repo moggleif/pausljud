@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseAppData, SCHEMA_VERSION } from './model';
 import { addProfile, copyProfile, removeProfile, renameProfile, selectProfile } from './profiles';
+import { EMPTY_SOUND } from './sides';
 import type { AppData, Button } from './types';
 
 const BUTTON: Button = {
@@ -9,12 +10,13 @@ const BUTTON: Button = {
   builtIn: 'goal',
   color: '#2f5fb3',
   icon: '⚽',
-  group: 'home',
+  group: 'team',
   hotkey: 'm',
   intro: null,
   clips: [],
   pick: 'first',
   autoContinue: false,
+  away: EMPTY_SOUND,
 };
 
 function start(): AppData {

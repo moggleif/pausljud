@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EMPTY_SOUND } from '../model/sides';
 import type { Button, Clip, Track } from '../model/types';
 import { FakeAudioBackend } from '../test/fakeAudio';
 import { buttonRequest } from './buttonPlay';
@@ -28,6 +29,7 @@ const button = (over: Partial<Button> = {}): Button => ({
   clips,
   pick: 'first',
   autoContinue: false,
+  away: EMPTY_SOUND,
   ...over,
 });
 

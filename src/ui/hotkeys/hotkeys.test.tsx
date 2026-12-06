@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createButtonsControl } from '../../app/buttons';
 import { sv } from '../../i18n/sv';
+import { EMPTY_SOUND, soundKey } from '../../model/sides';
 import type { Button, Profile } from '../../model/types';
 import { createAppStore } from '../../storage/appStore';
 import { openIndexedDb } from '../../storage/documents';
@@ -19,12 +20,13 @@ const button = (over: Partial<Button>): Button => ({
   builtIn: null,
   color: '#1f7a3a',
   icon: '',
-  group: 'home',
+  group: 'team',
   hotkey: 'm',
   intro: null,
   clips: [{ trackUri: SONG, startMs: 0, endMs: null }],
   pick: 'first',
   autoContinue: false,
+  away: EMPTY_SOUND,
   ...over,
 });
 
@@ -74,11 +76,24 @@ describe('#20 snabbtangenter i matchen', () => {
       homeTeam: '',
       awayTeam: '',
       tracks: [],
-      buttons: [button({})],
+      buttons: [button({ group: 'general' })],
     };
     renderWithI18n(<MatchView profile={profile} playing={null} now={0} onPress={vi.fn()} />);
     const goal = screen.getByRole('button', { name: /Mål/ });
     expect(goal.querySelector('kbd')?.textContent).toBe('M');
+  });
+
+  it('#169 bortasidans tangent startar bortasidan', () => {
+    const onPress = vi.fn();
+    const away = {
+      ...EMPTY_SOUND,
+      hotkey: 'b',
+      clips: [{ trackUri: SONG, startMs: 0, endMs: null }],
+    };
+    render(<Keys buttons={[button({ away })]} onPress={onPress} />);
+    fireEvent.keyDown(document.body, { key: 'b' });
+    fireEvent.keyDown(document.body, { key: 'm' });
+    expect(onPress.mock.calls).toEqual([[soundKey('mal', 'away')], [soundKey('mal', 'home')]]);
   });
 });
 
@@ -92,6 +107,12 @@ describe('#20 snabbtangenter i redigeraren', () => {
     return control;
   }
 
+  /** Hemmasidans fält i formuläret för en lagknapp (#169). */
+  const homeSide = () =>
+    within(screen.getByRole('group', { name: new RegExp(sv['editor.side.home']) }));
+  const awaySide = () =>
+    within(screen.getByRole('group', { name: new RegExp(sv['editor.side.away']) }));
+
   it('#20 nya knappar får ett ledigt förslag', async () => {
     const control = await editor();
     fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
@@ -104,15 +125,25 @@ describe('#20 snabbtangenter i redigeraren', () => {
     const control = await editor();
     control.add({ hotkey: 'm' });
     fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
-    fireEvent.input(screen.getByLabelText(sv['editor.hotkey']), { target: { value: 'm' } });
+    fireEvent.input(homeSide().getByLabelText(sv['editor.hotkey']), { target: { value: 'm' } });
     expect(screen.getByRole('alert').textContent).toBe(sv['editor.hotkey.duplicate']);
   });
 
   it('#20 mellanslag kan inte väljas och ger ett fel', async () => {
     const control = await editor();
     fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
-    fireEvent.input(screen.getByLabelText(sv['editor.hotkey']), { target: { value: ' ' } });
+    fireEvent.input(homeSide().getByLabelText(sv['editor.hotkey']), { target: { value: ' ' } });
     expect(screen.getByRole('alert').textContent).toBe(sv['editor.hotkey.reserved']);
     expect(control.buttons.value[0]?.hotkey).toBe('1');
+  });
+
+  it('#169 bortasidan har en egen tangent och dubbletter räknas över båda sidor', async () => {
+    const control = await editor();
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    fireEvent.input(awaySide().getByLabelText(sv['editor.hotkey']), { target: { value: 'b' } });
+    expect(control.buttons.value[0]?.away.hotkey).toBe('b');
+    expect(control.buttons.value[0]?.hotkey).toBe('1');
+    fireEvent.input(awaySide().getByLabelText(sv['editor.hotkey']), { target: { value: '1' } });
+    expect(awaySide().getByRole('alert').textContent).toBe(sv['editor.hotkey.duplicate']);
   });
 });

@@ -26,7 +26,9 @@ describe('#33 mallar per sport', () => {
 
   it.each(SPORTS)('#33 mallen %s har olika snabbtangenter och id', (sport) => {
     const buttons = templateButtons(sport);
-    const keys = buttons.map((b) => b.hotkey).filter((k) => k !== null);
+    const keys = buttons
+      .flatMap((b) => (b.group === 'team' ? [b.hotkey, b.away.hotkey] : [b.hotkey]))
+      .filter((k) => k !== null);
     expect(new Set(keys).size).toBe(keys.length);
     expect(new Set(buttons.map((b) => b.id)).size).toBe(buttons.length);
   });
@@ -45,5 +47,30 @@ describe('#33 mallar per sport', () => {
     const first = templateButtons('bandy');
     first[0]!.name = 'ändrad';
     expect(templateButtons('bandy')[0]!.name).toBe('');
+  });
+});
+
+describe('#169 mallarnas lagknappar', () => {
+  const TEAM = ['goal', 'corner', 'powerPlay', 'basket', 'threePointer', 'penalty', 'win'];
+  const GENERAL = ['timeout', 'break', 'freeThrow'];
+
+  it.each(SPORTS)('#169 mallen %s har lagknappar och allmänna knappar enligt kraven', (sport) => {
+    for (const b of templateButtons(sport)) {
+      if (TEAM.includes(b.builtIn!)) expect(b.group).toBe('team');
+      else expect(GENERAL).toContain(b.builtIn);
+      if (GENERAL.includes(b.builtIn!)) expect(b.group).toBe('general');
+    }
+  });
+
+  it.each(SPORTS)('#169 mallen %s har inga motståndarknappar', (sport) => {
+    const builtIns = templateButtons(sport).map((b) => b.builtIn);
+    expect(builtIns).not.toContain('opponentGoal');
+    expect(builtIns).not.toContain('opponentBasket');
+  });
+
+  it('#169 målets bortasida har en egen tangent', () => {
+    const goal = templateButtons('floorball').find((b) => b.builtIn === 'goal');
+    expect(goal?.away.hotkey).toBeTruthy();
+    expect(goal?.away.hotkey).not.toBe(goal?.hotkey);
   });
 });
