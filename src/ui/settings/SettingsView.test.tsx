@@ -120,7 +120,7 @@ describe('#175 inställningar i den ordning man behöver dem', () => {
       sv['profile.title'],
       sv['settings.language'],
     ];
-    expect(headings.filter((h) => order.includes(h ?? ''))).toEqual(order);
+    expect(headings.filter((h) => order.includes(h))).toEqual(order);
   });
 
   it('#175 matchkortet har profilval och lagnamn, profilhanteringen har ett eget kort', async () => {
