@@ -127,3 +127,24 @@ describe('#37 senaste säkerhetskopian', () => {
     expect(await screen.findByText(/5 dec\.? 2026/)).toBeTruthy();
   });
 });
+
+describe('#30 lagring för ljudfiler', () => {
+  it('#30 kortet visar hur mycket ljudfilerna använder', async () => {
+    const audioBytes = signal<number | null>(null);
+    renderWithI18n(
+      <DataCard
+        control={{
+          backup: vi.fn(async () => {}),
+          share: vi.fn(async () => {}),
+          prepareImport: vi.fn(() => 'notPausljud' as const),
+          eraseAll: vi.fn(async () => {}),
+          lastBackup: signal<Date | null>(null),
+          audioBytes,
+        }}
+      />,
+    );
+    expect(screen.queryByText(/MB/)).toBeNull();
+    audioBytes.value = 2_500_000;
+    expect(await screen.findByText(sv['local.usage'].replace('{size}', '2,5 MB'))).toBeTruthy();
+  });
+});
