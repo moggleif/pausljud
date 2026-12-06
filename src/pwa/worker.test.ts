@@ -39,7 +39,8 @@ function env(network: (url: string) => Promise<Response>) {
   return { env: { caches, fetch }, stores, fetch };
 }
 
-const page = () => new Request(BASE, { mode: 'navigate' });
+/** Node låter inte koden skapa en navigering, så läget sätts i efterhand. */
+const page = () => Object.defineProperty(new Request(BASE), 'mode', { value: 'navigate' });
 const asset = (name: string) => new Request(`${BASE}assets/${name}`);
 const offline = () => Promise.reject(new TypeError('Failed to fetch'));
 
