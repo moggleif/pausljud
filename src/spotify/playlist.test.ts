@@ -88,6 +88,55 @@ describe('#35 spellistans låtar', () => {
   });
 });
 
+describe('#35 spellistans kantfall', () => {
+  it('#35 sidorna hämtas från spellistans items med 50 i taget', async () => {
+    const { net, spotify } = api();
+    net.once('GET', ITEMS, { json: { items: [], next: null } });
+    await getPlaylistTracks(spotify, PLAYLIST);
+    const url = new URL(net.calls[0]!.url);
+    expect(url.pathname).toBe(`/v1/playlists/${PLAYLIST}/items`);
+    expect(url.searchParams.get('limit')).toBe('50');
+  });
+
+  it('#35 lokala filer och poster utan id hoppas över', async () => {
+    const { net, spotify } = api();
+    net.once('GET', ITEMS, {
+      json: {
+        items: [
+          { item: { ...apiTrack(A), uri: 'spotify:local:Artist:Album:Låt:120' } },
+          { item: { ...apiTrack(B), id: null } },
+          { item: { ...apiTrack(C), type: undefined } },
+          { item: apiTrack(C) },
+        ],
+        next: null,
+      },
+    });
+    expect((await getPlaylistTracks(spotify, PLAYLIST)).map((t) => t.id)).toEqual([C]);
+  });
+
+  it('#35 andra fel från Spotify skickas vidare som de är', async () => {
+    const { net, spotify } = api();
+    net.once('GET', ITEMS, { status: 500 });
+    const error = await getPlaylistTracks(spotify, PLAYLIST).catch((e: unknown) => e);
+    expect((error as SpotifyError).code).toBe('http');
+  });
+
+  it('#35 nätverksfel skickas vidare som de är', async () => {
+    const { net, spotify } = api();
+    net.once('GET', ITEMS, 'network-error');
+    const error = await getPlaylistTracks(spotify, PLAYLIST).catch((e: unknown) => e);
+    expect((error as SpotifyError).code).toBe('network');
+  });
+
+  it('#35 en lista utan slut läses högst 20 sidor', async () => {
+    const { net, spotify } = api();
+    net.on('GET', ITEMS, { json: { items: [{ item: apiTrack(A) }], next: `${ITEMS}?offset=x` } });
+    const tracks = await getPlaylistTracks(spotify, PLAYLIST);
+    expect(net.calls).toHaveLength(20);
+    expect(tracks).toHaveLength(20);
+  });
+});
+
 describe('#35 spellistan läggs till utan dubbletter', () => {
   it('#35 spellistans låtar läggs i biblioteket och på knappen utan dubbletter', () => {
     const data = signal<AppData>(
