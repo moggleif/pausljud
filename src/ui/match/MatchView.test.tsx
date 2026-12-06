@@ -189,3 +189,50 @@ describe('#185 hemma och borta bredvid varandra', () => {
     expect(names(sv['match.group.home'])).toEqual(names(sv['match.group.away']));
   });
 });
+
+describe('#179 matchvyn förklarar gråa knappar', () => {
+  const silent = [
+    button({ id: 'mal', name: 'Mål', group: 'team', clips: [] }),
+    button({ id: 'paus', name: 'Paus', clips: [] }),
+  ];
+
+  it('#179 utan ljud på någon knapp visas en förklaring och en knapp till Knappar', () => {
+    const onAddSounds = vi.fn();
+    renderWithI18n(
+      <MatchView
+        profile={profile(silent)}
+        playing={null}
+        now={0}
+        onPress={vi.fn()}
+        onAddSounds={onAddSounds}
+      />,
+    );
+    expect(screen.getByText(sv['match.noSounds'])).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: sv['match.addSounds'] }));
+    expect(onAddSounds).toHaveBeenCalledOnce();
+  });
+
+  it('#179 med ljud på någon knapp visas ingen förklaring', () => {
+    renderWithI18n(
+      <MatchView
+        profile={profile(buttons)}
+        playing={null}
+        now={0}
+        onPress={vi.fn()}
+        onAddSounds={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText(sv['match.noSounds'])).toBeNull();
+  });
+
+  it('#179 en knapp utan ljud beskriver varför den inte går att trycka på', () => {
+    show();
+    const empty = screen.getByRole('button', { name: /Tom/ });
+    expect(empty.getAttribute('title')).toBe(sv['match.noSound']);
+    const describedBy = empty.getAttribute('aria-describedby');
+    expect(describedBy && document.getElementById(describedBy)?.textContent).toBe(
+      sv['match.noSound'],
+    );
+    expect(screen.getByRole('button', { name: /Paus/ }).getAttribute('title')).toBeNull();
+  });
+});

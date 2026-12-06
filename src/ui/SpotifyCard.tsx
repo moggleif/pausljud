@@ -1,4 +1,5 @@
 import type { Signal } from '@preact/signals';
+import { useEffect, useRef } from 'preact/hooks';
 import type { SpotifyErrorCode } from '../spotify/errors';
 import { errorMessageKey } from './errorText';
 import { useI18n } from './i18nContext';
@@ -17,15 +18,22 @@ interface Props {
   clientId: string;
   redirectUri: string;
   copyText: (text: string) => Promise<void>;
+  /** Rulla till kortet när det visas, när man kommer från matchvyn (#179). */
+  scrollIntoView?: boolean;
 }
 
-export function SpotifyCard({ session, clientId, redirectUri, copyText }: Props) {
+export function SpotifyCard({ session, clientId, redirectUri, copyText, scrollIntoView }: Props) {
   const { t } = useI18n();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- jsdom saknar scrollIntoView
+    if (scrollIntoView) ref.current?.scrollIntoView?.({ block: 'start' });
+  }, [scrollIntoView]);
   const error = session.authError.value;
   const guide = <SpotifyGuide redirectUri={redirectUri} copyText={copyText} />;
 
   return (
-    <section class="card">
+    <section class="card" ref={ref}>
       <h2>{t('spotify.title')}</h2>
       {error && (
         <p class="message error" role="alert">

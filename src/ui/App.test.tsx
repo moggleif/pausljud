@@ -173,3 +173,45 @@ describe('#183 kompakt matchvy', () => {
     expect(screen.getByRole('alert').textContent).toBe(sv['storage.unavailable']);
   });
 });
+
+describe('#179 matchvyn leder rätt', () => {
+  function renderMatchApp() {
+    const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    const control = createButtonsControl({ data: signal(data), update: vi.fn() }, () => 'id');
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        buttons={{ control, loadTrack: vi.fn() }}
+        match={{
+          mode: { active: signal(false), ready: signal(false), start: vi.fn() },
+          profile: signal(data.profiles[0]!),
+          playing: signal(null),
+          now: signal(0),
+          onPress: vi.fn(),
+        }}
+        initialView="match"
+      />,
+    );
+  }
+
+  it('#179 knappen i varningen öppnar Inställningar vid Spotify-kortet', () => {
+    renderMatchApp();
+    fireEvent.click(screen.getByRole('button', { name: sv['matchMode.openSettings'] }));
+    expect(screen.getByRole('heading', { name: sv['spotify.title'] })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: sv['nav.settings'] }).getAttribute('aria-current'),
+    ).toBe('page');
+  });
+
+  it('#179 knappen Lägg till låtar öppnar Knappar', async () => {
+    renderMatchApp();
+    fireEvent.click(screen.getByRole('button', { name: sv['match.addSounds'] }));
+    expect(await screen.findByRole('heading', { name: sv['editor.title'] })).toBeTruthy();
+  });
+});

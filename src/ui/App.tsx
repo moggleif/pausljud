@@ -84,7 +84,14 @@ interface AppMatch {
   onPress: (key: string) => void;
 }
 
-function MatchSection({ match, profiles }: { match?: AppMatch; profiles?: ProfilesControl }) {
+interface MatchSectionProps {
+  match?: AppMatch;
+  profiles?: ProfilesControl;
+  /** Byter vy från matchvyn (#179). */
+  go: Go;
+}
+
+function MatchSection({ match, profiles, go }: MatchSectionProps) {
   if (!match) return null;
   return (
     <>
@@ -96,12 +103,14 @@ function MatchSection({ match, profiles }: { match?: AppMatch; profiles?: Profil
         playing={match.playing.value}
         now={match.now.value}
         onPress={match.onPress}
+        onAddSounds={() => go('buttons')}
       >
         {match.mode && (
           <MatchModeBar
             active={match.mode.active.value}
             ready={match.mode.ready.value}
             onStart={match.mode.start}
+            onOpenSettings={() => go('settings', 'spotify')}
           />
         )}
       </MatchView>
@@ -122,13 +131,18 @@ function StorageState({ storage, view }: Pick<AppProps, 'storage'> & { view: Vie
   return <StorageNotice status={storage.status.value} persistence={persistence} />;
 }
 
+/** Ett kort som vyn ska rulla till när den öppnas (#179). */
+type Target = 'spotify';
+type Go = (view: View, target?: Target) => void;
+
 interface SpotifyPartsProps {
   loaded: LoadedSpotify | null;
   props: AppProps;
+  target: Target | null;
 }
 
 /** Webbläsarkontrollen, Spotify-kortet och valet av enhet, som hör till inställningarna. */
-function SpotifyParts({ loaded, props }: SpotifyPartsProps) {
+function SpotifyParts({ loaded, props, target }: SpotifyPartsProps) {
   return (
     <>
       <BrowserCheckCard report={props.report.value} />
@@ -137,14 +151,15 @@ function SpotifyParts({ loaded, props }: SpotifyPartsProps) {
         clientId={props.clientId()}
         redirectUri={props.redirectUri}
         copyText={props.copyText}
+        scrollIntoView={target === 'spotify'}
       />
       {loaded?.session.loggedIn.value && <PlaybackCard session={loaded.session} web={loaded.web} />}
     </>
   );
 }
 
-function SettingsSection({ props }: { props: AppProps }) {
-  const parts = <SpotifyParts loaded={props.spotify.value} props={props} />;
+function SettingsSection({ props, target }: { props: AppProps; target: Target | null }) {
+  const parts = <SpotifyParts loaded={props.spotify.value} props={props} target={target} />;
   if (!props.settings) return parts;
   return (
     <>
@@ -157,23 +172,36 @@ function SettingsSection({ props }: { props: AppProps }) {
   );
 }
 
-function ViewContent({ view, props }: { view: View; props: AppProps }) {
-  if (view === 'match') return <MatchSection match={props.match} profiles={props.profiles} />;
+interface ViewContentProps {
+  view: View;
+  props: AppProps;
+  target: Target | null;
+  go: Go;
+}
+
+function ViewContent({ view, props, target, go }: ViewContentProps) {
+  if (view === 'match')
+    return <MatchSection match={props.match} profiles={props.profiles} go={go} />;
   if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
-  return <SettingsSection props={props} />;
+  return <SettingsSection props={props} target={target} />;
 }
 
 export function App(props: AppProps) {
   const [view, setView] = useState<View>(props.initialView ?? 'settings');
+  const [target, setTarget] = useState<Target | null>(null);
+  const go: Go = (next, nextTarget) => {
+    setView(next);
+    setTarget(nextTarget ?? null);
+  };
   const { storage, onStop, showStopKeys = true, enginePlaying } = props;
 
   return (
     <>
       <div class="page">
-        <TopBar view={view} onNavigate={setView} />
+        <TopBar view={view} onNavigate={(next) => go(next)} />
         <main>
           <StorageState storage={storage} view={view} />
-          <ViewContent view={view} props={props} />
+          <ViewContent view={view} props={props} target={target} go={go} />
           {props.match && <MatchHotkeys match={props.match} />}
         </main>
         <Footer />

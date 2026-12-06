@@ -576,8 +576,21 @@ button.danger {
 }
 
 .match-mode .message {
-  flex-basis: 100%;
   margin: 0;
+}
+
+/* Varningen och förklaringen med en knapp som leder rätt (#179). */
+.match-warning,
+.match-empty {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.match-empty {
+  margin: 0 0 12px;
 }
 
 label.inline {
