@@ -338,6 +338,20 @@ export const sv = {
   'data.share.hint':
     'Ge någon annan samma knappar och låtar. Filen innehåller inga Spotify-uppgifter.',
   'data.share': 'Dela knappar och låtar',
+  'data.shareLink.hint':
+    'En länk att skicka i ett sms eller en chatt. Egna ljudfiler och Spotify-uppgifter följer inte med.',
+  'data.shareLink': 'Dela länk till en annan telefon',
+  'data.shareLink.copied': 'Länken är kopierad. Klistra in den där du vill skicka den.',
+  'data.shareLink.failed': 'Länken kunde inte delas eller kopieras.',
+  'share.incoming.title': 'Knappar från en länk',
+  'share.incoming.summary':
+    '{buttons} knappar och {tracks} låtar. Inget sparas förrän du trycker på Använd.',
+  'share.incoming.localFiles':
+    '{count} egna ljudfiler följer inte med i en länk, så de knapparna blir tysta tills du lägger till filerna.',
+  'share.incoming.use': 'Använd',
+  'share.incoming.later': 'Inte nu',
+  'share.incoming.invalid': 'Länken gick inte att läsa. Be om en ny länk.',
+  'share.incoming.close': 'Stäng',
   'data.share.includeAudio': 'Ta med egna ljudfiler (blir en ZIP-fil)',
   'data.import.summaryFiles':
     'Filen innehåller {buttons} knappar, {tracks} låtar och {files} ljudfiler.',

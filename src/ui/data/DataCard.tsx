@@ -1,3 +1,4 @@
+import type { ShareLinkResult } from '../../io/shareLink';
 import type { ReadonlySignal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import type { ModelErrorCode } from '../../model/errors';
@@ -11,6 +12,8 @@ export interface DataControl {
   backup(includeLogin: boolean): Promise<void>;
   /** Sparar knappar och låtar utan Spotify-uppgifter (#25). */
   share(includeAudio: boolean): Promise<void>;
+  /** Delar en länk med den valda profilen, eller kopierar den (#249). */
+  shareLink?: () => Promise<ShareLinkResult>;
   /** Läser en fil utan att spara något, eller ger varför den inte går att läsa (#26). */
   prepareImport(text: string): ImportResult;
   /** Raderar allt som sparats i webbläsaren, även inloggningen (#27). */
@@ -190,6 +193,29 @@ function ShareField({ control }: { control: DataControl }) {
   );
 }
 
+function ShareLinkField({ shareLink }: { shareLink: () => Promise<ShareLinkResult> }) {
+  const { t } = useI18n();
+  const [result, setResult] = useState<ShareLinkResult | null>(null);
+  return (
+    <>
+      <p class="hint">{t('data.shareLink.hint')}</p>
+      <button
+        type="button"
+        class="secondary"
+        onClick={() => {
+          setResult(null);
+          void shareLink().then(setResult);
+        }}
+      >
+        {t('data.shareLink')}
+      </button>
+      <p role="status" class="hint">
+        {(result === 'copied' || result === 'failed') && t(`data.shareLink.${result}`)}
+      </p>
+    </>
+  );
+}
+
 function BackupField({ control }: { control: DataControl }) {
   const { t } = useI18n();
   const [includeLogin, setIncludeLogin] = useState(false);
@@ -237,6 +263,7 @@ export function DataCard({
       <BackupField control={control} />
       <h3>{t('data.share.title')}</h3>
       <ShareField control={control} />
+      {control.shareLink && <ShareLinkField shareLink={control.shareLink} />}
       <h3>{t('data.import.title')}</h3>
       <ImportField control={control} />
       <h3>{t('data.erase.title')}</h3>

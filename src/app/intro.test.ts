@@ -54,3 +54,14 @@ describe('#247 inget intro när något redan är sparat', () => {
     expect(intro.open.value).toBe(false);
   });
 });
+
+describe('#249 inget intro när en delad länk öppnas', () => {
+  it('#249 introt öppnas inte när en länk finns i adressen', () => {
+    const intro = createIntro(memoryStore(), {
+      firstVisit: true,
+      saved: signal(false),
+      incoming: true,
+    });
+    expect(intro.open.value).toBe(false);
+  });
+});

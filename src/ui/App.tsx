@@ -14,6 +14,8 @@ import { InstallRow } from './InstallRow';
 import { LazyIntro } from './LazyIntro';
 import { LazyGuide } from './guide/LazyGuide';
 import type { GuideControl } from '../app/guide';
+import type { IncomingShareControl } from '../app/incomingShare';
+import { LazyIncomingShare } from './LazyIncomingShare';
 import type { Sport } from '../model/templates';
 import type { IntroControl } from '../app/intro';
 import type { InstallControl } from '../app/install';
@@ -79,6 +81,8 @@ export interface AppProps {
   intro?: IntroControl;
   /** Guiden steg för steg (#241). */
   guide?: GuideControl;
+  /** En delad länk när appen öppnas (#249). */
+  incomingShare?: IncomingShareControl;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
   showStopKeys?: boolean;
 }
@@ -201,7 +205,13 @@ function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
 }
 
 /** Introt hämtas bara när det ska visas (#239). */
-function FirstVisit({ intro, install }: Pick<AppProps, 'intro' | 'install'>) {
+function FirstVisit({
+  intro,
+  install,
+  incomingShare,
+}: Pick<AppProps, 'intro' | 'install' | 'incomingShare'>) {
+  // En delad länk visas i stället för introt (#249).
+  if (incomingShare?.state.value) return <LazyIncomingShare control={incomingShare} />;
   if (!intro?.open.value) return null;
   return <LazyIntro control={intro} install={install} />;
 }
@@ -262,7 +272,7 @@ export function App(props: AppProps) {
         <Footer />
       </div>
       <StopArea {...props} />
-      <FirstVisit intro={props.intro} install={props.install} />
+      <FirstVisit intro={props.intro} install={props.install} incomingShare={props.incomingShare} />
       <GuideLayer props={props} go={go} />
     </>
   );
