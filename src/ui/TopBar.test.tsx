@@ -128,3 +128,37 @@ describe('#222 Om Pausljud i menyn', () => {
     expect(onClose).toHaveBeenCalledWith('match');
   });
 });
+
+describe('#243 Visa introduktionen i menyn', () => {
+  it('#243 Visa introduktionen finns i menyn och öppnar guiden', () => {
+    const onShowIntro = vi.fn();
+    renderWithI18n(
+      <TopBar
+        view="match"
+        onNavigate={vi.fn()}
+        version=""
+        intro={{ show: onShowIntro, done: false }}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.menu'] }));
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.intro'] }));
+    expect(onShowIntro).toHaveBeenCalledOnce();
+  });
+
+  it('#243 knappen är grön tills guiden gåtts igenom till slut', () => {
+    for (const done of [false, true]) {
+      renderWithI18n(
+        <TopBar view="match" onNavigate={vi.fn()} version="" intro={{ show: vi.fn(), done }} />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: sv['nav.menu'] }));
+      const item = screen.getByRole('button', { name: sv['nav.intro'] });
+      expect(item.classList.contains('primary')).toBe(!done);
+      cleanup();
+    }
+  });
+
+  it('#243 texten finns på svenska och engelska', () => {
+    expect(sv['nav.intro']).toBeTruthy();
+    expect(en['nav.intro']).toBeTruthy();
+  });
+});

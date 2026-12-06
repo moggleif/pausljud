@@ -28,16 +28,6 @@ export const sv = {
     'Sidan måste öppnas via https:// eller http://127.0.0.1 för att Spotify ska fungera.',
   'browser.advice.mobile':
     'På mobilen spelar Spotify inte i webbläsaren. Välj en Spotify-enhet i stället, till exempel Spotify-appen på telefonen eller en dator (Spotify Connect).',
-  'start.title': 'Kom igång',
-  'start.source': 'Koppla Spotify, eller lägg till egna ljudfiler under Knappar.',
-  'start.sounds': 'Lägg ljud på knapparna. {count} av {total} knappar har ljud.',
-  'start.match': 'Starta matchen.',
-  'start.done': 'Klart',
-  'start.todo': 'Inte klart',
-  'start.go.source': 'Till Spotify',
-  'start.go.sounds': 'Till Knappar',
-  'start.go.match': 'Till matchen',
-  'start.dismiss': 'Dölj Kom igång',
   'spotify.title': 'Koppla Spotify',
   'spotify.intro':
     'Pausljud styr Spotify med ditt eget konto. Du behöver Spotify Premium och ett eget Client ID från Spotify for Developers. Det tar ungefär fem minuter och görs bara en gång.',
@@ -153,6 +143,7 @@ export const sv = {
   'install.hint': 'Tryck på Dela och sedan Lägg till på hemskärmen.',
   'install.dismiss': 'Dölj',
   'nav.about': 'Om Pausljud',
+  'nav.intro': 'Visa introduktionen',
   'about.text':
     'Pausljud spelar rätt ljud vid rätt tillfälle på barnens matcher: mål, utvisning, timeout och paus. Ett tryck på en stor knapp, och STOPP är alltid nära.',
   'about.privacy':

@@ -15,6 +15,8 @@ interface TopBarProps {
   version: string;
   /** Ett tryck på namnet letar efter en ny version (#228). */
   update?: { check: () => void; message: ReadonlySignal<UpdateMessage | null> };
+  /** Visa introduktionen i menyn. Grön tills guiden gåtts igenom till slut (#243). */
+  intro?: { show: () => void; done: boolean };
 }
 
 /** Namnet och versionen. Med uppdatering är de en knapp som letar efter en ny version (#228). */
@@ -48,8 +50,33 @@ function Identity({ version, update }: Pick<TopBarProps, 'version' | 'update'>) 
 
 const MENU_ID = 'main-menu';
 
+/** Visa introduktionen, grön tills guiden gåtts igenom till slut (#243). */
+function IntroItem({
+  intro,
+  onPick,
+}: {
+  intro: NonNullable<TopBarProps['intro']>;
+  onPick: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <li>
+      <button
+        type="button"
+        class={intro.done ? 'menu-item' : 'menu-item primary'}
+        onClick={() => {
+          onPick();
+          intro.show();
+        }}
+      >
+        {t('nav.intro')}
+      </button>
+    </li>
+  );
+}
+
 /** Menyn i matchvyn, som öppnar de andra vyerna (#218). Esc stänger och fokus går tillbaka. */
-function Menu({ onNavigate }: Pick<TopBarProps, 'onNavigate'>) {
+function Menu({ onNavigate, intro }: Pick<TopBarProps, 'onNavigate' | 'intro'>) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -85,6 +112,7 @@ function Menu({ onNavigate }: Pick<TopBarProps, 'onNavigate'>) {
               </button>
             </li>
           ))}
+          {intro && <IntroItem intro={intro} onPick={() => setOpen(false)} />}
         </ul>
       )}
     </nav>
@@ -126,7 +154,7 @@ function LangButton() {
  * Namnet med versionen till vänster. I matchvyn en meny till höger, i de andra vyerna
  * språkbytet och ✕ tillbaka till matchen (#218).
  */
-export function TopBar({ view, onNavigate, version, update }: TopBarProps) {
+export function TopBar({ view, onNavigate, version, update, intro }: TopBarProps) {
   const { t } = useI18n();
   // Under matchen behövs bara menyn, så att knapparna får plats (#183).
   const compact = view === 'match';
@@ -137,7 +165,7 @@ export function TopBar({ view, onNavigate, version, update }: TopBarProps) {
         {!compact && <p class="tagline">{t('app.tagline')}</p>}
       </div>
       {compact ? (
-        <Menu onNavigate={onNavigate} />
+        <Menu onNavigate={onNavigate} intro={intro} />
       ) : (
         <div class="topbar-actions">
           <LangButton />

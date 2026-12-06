@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_SOUND } from '../model/sides';
 import type { Button, Clip } from '../model/types';
-import { needsSpotifyWarning, startView, usesLocalAudio, usesSpotify } from './sources';
+import { needsSpotifyWarning, usesLocalAudio, usesSpotify } from './sources';
 
 const SONG = 'spotify:track:4cOdK2wGLETKBW3PvgPWqT';
 const FILE = 'local:tuta';
@@ -59,22 +59,5 @@ describe('#181 Spotify-varningen i matchvyn', () => {
   it('#181 utan något ljud alls visas varningen som i dag', () => {
     expect(needsSpotifyWarning({ spotifyReady: false, buttons: silent })).toBe(true);
     expect(needsSpotifyWarning({ spotifyReady: true, buttons: silent })).toBe(false);
-  });
-});
-
-describe('#181 vyn som appen öppnas i', () => {
-  it('#181 inloggad öppnas matchvyn', () => {
-    expect(startView({ loggedIn: true, buttons: silent })).toBe('match');
-  });
-
-  it('#181 med egna ljudfiler öppnas matchvyn utan inloggning', () => {
-    expect(startView({ loggedIn: false, buttons: localOnly })).toBe('match');
-  });
-
-  it('#181 utan inloggning och utan egna ljudfiler öppnas inställningarna', () => {
-    expect(startView({ loggedIn: false, buttons: silent })).toBe('settings');
-    expect(startView({ loggedIn: false, buttons: [button({ clips: [clip(SONG)] })] })).toBe(
-      'settings',
-    );
   });
 });

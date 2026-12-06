@@ -36,14 +36,3 @@ export function needsSpotifyWarning({
   const anySound = placedButtons(buttons).some((p) => hasSound(p.sound));
   return usesSpotify(buttons) || !anySound;
 }
-
-/** Matchvyn när något går att spela, annars inställningarna (#81, #181). */
-export function startView({
-  loggedIn,
-  buttons,
-}: {
-  loggedIn: boolean;
-  buttons: readonly Button[];
-}): 'match' | 'settings' {
-  return loggedIn || usesLocalAudio(buttons) ? 'match' : 'settings';
-}
