@@ -481,3 +481,55 @@ test.describe('#239 intro vid första besöket', () => {
     await expect(page.getByText(sv['install.text'])).toHaveCount(0);
   });
 });
+
+test.describe('#241 guiden steg för steg', () => {
+  test('#241 Kom igång öppnar guiden, och på en liten telefon syns räknaren och knapparna i varje steg', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    const errors = collectErrors(page);
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto('./');
+    await page
+      .getByRole('dialog', { name: sv['intro.title'] })
+      .getByRole('button', { name: sv['intro.start'] })
+      .click();
+    const guide = page.getByRole('dialog', { name: sv['guide.title'] });
+    await expect(guide).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    const inView = async (name: string) => {
+      const box = (await guide.getByRole('button', { name, exact: true }).boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(553);
+    };
+    for (let step = 1; step < 8; step += 1) {
+      await expect(guide.getByText(`${step} / 8`)).toBeVisible();
+      await inView(sv['guide.close']);
+      await inView(sv['guide.next']);
+      await guide.getByRole('button', { name: sv['guide.next'], exact: true }).click();
+    }
+    await expect(guide.getByText('8 / 8')).toBeVisible();
+    await guide.getByRole('button', { name: sv['matchMode.start'], exact: true }).click();
+    await expect(guide).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('#241 guiden fortsätter på samma steg efter en omladdning, som efter Spotify-inloggningen', async ({
+    page,
+  }) => {
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto('./');
+    await page
+      .getByRole('dialog', { name: sv['intro.title'] })
+      .getByRole('button', { name: sv['intro.start'] })
+      .click();
+    const guide = page.getByRole('dialog', { name: sv['guide.title'] });
+    await guide.getByRole('button', { name: sv['guide.next'], exact: true }).click();
+    await guide.getByRole('button', { name: sv['guide.next'], exact: true }).click();
+    await expect(guide.getByText('3 / 8')).toBeVisible();
+    await page.reload();
+    await expect(guide.getByText('3 / 8')).toBeVisible();
+    await expect(guide.getByRole('heading', { name: sv['guide.step.spotify'] })).toBeVisible();
+  });
+});

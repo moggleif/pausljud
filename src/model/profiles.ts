@@ -26,6 +26,27 @@ export function addProfile(
   });
 }
 
+/** Byter en profils knappar mot en malls, med mallens låtar, och ger den ett nytt namn (#241). */
+export function resetProfile(
+  data: AppData,
+  { id, name }: { id: string; name: string },
+  buttons: readonly Button[],
+): AppData {
+  return {
+    ...data,
+    profiles: data.profiles.map((p) =>
+      p.id === id
+        ? {
+            ...p,
+            name: cleanName(name),
+            buttons: buttons.map((b) => ({ ...b })),
+            tracks: presetTracks(buttons),
+          }
+        : p,
+    ),
+  };
+}
+
 export function renameProfile(data: AppData, id: string, name: string): AppData {
   return {
     ...data,

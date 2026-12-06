@@ -12,6 +12,9 @@ import { AboutPage } from './AboutPage';
 import { Footer } from './Footer';
 import { InstallRow } from './InstallRow';
 import { LazyIntro } from './LazyIntro';
+import { LazyGuide } from './guide/LazyGuide';
+import type { GuideControl } from '../app/guide';
+import type { Sport } from '../model/templates';
 import type { IntroControl } from '../app/intro';
 import type { InstallControl } from '../app/install';
 import type { LoadedSpotify } from './panelTypes';
@@ -70,12 +73,14 @@ export interface AppProps {
   version?: string;
   /** Leta efter en ny version från namnet (#228). */
   update?: { check: () => void; message: ReadonlySignal<UpdateMessage | null> };
-  /** Profilerna (#32). */
-  profiles?: ProfilesControl;
+  /** Profilerna (#32), och sporten från guiden (#241). */
+  profiles?: ProfilesControl & { useSport(sport: Sport, name: string): void };
   /** Erbjudandet att installera som app (#224). */
   install?: InstallControl;
   /** Introt vid första besöket (#239). */
   intro?: IntroControl;
+  /** Guiden steg för steg (#241). */
+  guide?: GuideControl;
   /** Kortet Kom igång (#173). */
   gettingStarted?: GettingStartedControl;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
@@ -205,6 +210,24 @@ function FirstVisit({ intro, install }: Pick<AppProps, 'intro' | 'install'>) {
   return <LazyIntro control={intro} install={install} />;
 }
 
+/** Guiden över appen när den är öppen (#241). Sista steget startar matchläget. */
+function GuideLayer({ props, go }: { props: AppProps; go: Go }) {
+  const { guide, settings, profiles } = props;
+  if (!guide?.isOpen.value || !settings || !profiles) return null;
+  return (
+    <LazyGuide
+      {...props}
+      guide={guide}
+      settings={settings}
+      profiles={profiles}
+      onStartMatch={() => {
+        props.match?.mode?.start();
+        go('match');
+      }}
+    />
+  );
+}
+
 /** STOPP och det som spelas, när något spelar (#218). */
 function StopArea({ onStop, showStopKeys = true, enginePlaying, match }: AppProps) {
   return (
@@ -249,6 +272,7 @@ export function App(props: AppProps) {
       </div>
       <StopArea {...props} />
       <FirstVisit intro={props.intro} install={props.install} />
+      <GuideLayer props={props} go={go} />
     </>
   );
 }

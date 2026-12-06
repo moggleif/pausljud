@@ -1017,3 +1017,82 @@ button.link {
 .intro-body h2:focus {
   outline: none;
 }
+
+/* Guiden steg för steg, som i Libell (#241). Räknaren, ✕, rubriken och knapparna syns
+   alltid. Bara innehållet rullar. */
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.guide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.guide-count {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.guide h2 {
+  margin: 8px 0 12px;
+}
+
+.guide h2:focus {
+  outline: none;
+}
+
+.guide-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.guide-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.guide-choice label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-choice input {
+  width: auto;
+  flex: none;
+}
+
+.guide-list {
+  padding-left: 1.2rem;
+}
+
+.guide-list li + li {
+  margin-top: 8px;
+}
+
+.guide-note {
+  margin: 8px 0 0;
+}
+
+.guide-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+}
