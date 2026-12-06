@@ -4,6 +4,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { activeProfile } from '../../app/match';
+import { createProfilesControl } from '../../app/profiles';
 import { createSettingsControl } from '../../app/settings';
 import { en } from '../../i18n/en';
 import { sv } from '../../i18n/sv';
@@ -34,6 +35,7 @@ async function renderSettings() {
       onStop={vi.fn()}
       initialView="settings"
       settings={settings}
+      profiles={createProfilesControl(store, () => 'ny')}
       match={{
         profile: settings.profile,
         playing: signal(null),
@@ -102,5 +104,32 @@ describe('#81 inställningsvyn', () => {
     expect(screen.getByLabelText(en['settings.fade'])).toBeTruthy();
     expect(tab(en['nav.match'])).toBeTruthy();
     expect(screen.getByRole('button', { name: en['spotify.connect'] })).toBeTruthy();
+  });
+});
+
+describe('#175 inställningar i den ordning man behöver dem', () => {
+  const cardOf = (el: Element) => el.closest('section')?.querySelector('h2')?.textContent;
+
+  it('#175 korten kommer i ordningen Spotify, Matchen, Ljud, Profiler, Språk', async () => {
+    await renderSettings();
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    const order = [
+      sv['spotify.title'],
+      sv['settings.match'],
+      sv['settings.sound'],
+      sv['profile.title'],
+      sv['settings.language'],
+    ];
+    expect(headings.filter((h) => order.includes(h ?? ''))).toEqual(order);
+  });
+
+  it('#175 matchkortet har profilval och lagnamn, profilhanteringen har ett eget kort', async () => {
+    await renderSettings();
+    expect(cardOf(screen.getByLabelText(sv['settings.homeTeam']))).toBe(sv['settings.match']);
+    expect(cardOf(screen.getByLabelText(sv['profile.name']))).toBe(sv['profile.title']);
+    expect(cardOf(screen.getByRole('button', { name: sv['profile.add'] }))).toBe(
+      sv['profile.title'],
+    );
+    expect(screen.getAllByLabelText(sv['profile.select'])).toHaveLength(1);
   });
 });
