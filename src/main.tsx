@@ -453,6 +453,7 @@ function startApp(win: Window, root: HTMLElement) {
         pendingSession={pending}
         clientId={() => savedClientId(store)}
         redirectUri={redirectUriFor(win.location.href)}
+        version={__APP_VERSION__}
         copyText={(text) => win.navigator.clipboard.writeText(text)}
         storage={appStore}
         match={match}

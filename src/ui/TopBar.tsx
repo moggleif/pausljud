@@ -4,8 +4,15 @@ export type View = 'match' | 'buttons' | 'settings';
 
 const VIEWS: readonly View[] = ['match', 'buttons', 'settings'];
 
-/** Rubriken, vyerna och knappen som byter till det andra språket. */
-export function TopBar({ view, onNavigate }: { view: View; onNavigate: (view: View) => void }) {
+interface TopBarProps {
+  view: View;
+  onNavigate: (view: View) => void;
+  /** Byggets version under namnet, eller tom (#226). */
+  version: string;
+}
+
+/** Rubriken med versionen, vyerna och knappen som byter till det andra språket. */
+export function TopBar({ view, onNavigate, version }: TopBarProps) {
   const i18n = useI18n();
   const { t } = i18n;
   // Under matchen behövs bara vyvalet, så att knapparna får plats (#183).
@@ -15,6 +22,7 @@ export function TopBar({ view, onNavigate }: { view: View; onNavigate: (view: Vi
     <header class={compact ? 'topbar compact' : 'topbar'}>
       <div>
         <h1>{t('app.title')}</h1>
+        {version && <p class="version">{version}</p>}
         {!compact && <p class="tagline">{t('app.tagline')}</p>}
       </div>
       <nav class="views" aria-label={t('nav.label')}>

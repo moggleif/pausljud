@@ -58,6 +58,8 @@ export interface AppProps {
   data?: DataControl;
   /** Sant när det är dags att påminna om en säkerhetskopia (#37). */
   backupDue?: ReadonlySignal<boolean>;
+  /** Byggets version, eller tom (#226). */
+  version?: string;
   /** Profilerna (#32). */
   profiles?: ProfilesControl;
   /** Kortet Kom igång (#173). */
@@ -180,7 +182,7 @@ export function App(props: AppProps) {
   return (
     <>
       <div class="page">
-        <TopBar view={view} onNavigate={(next) => go(next)} />
+        <TopBar view={view} onNavigate={(next) => go(next)} version={props.version ?? ''} />
         <main>
           <StorageState storage={storage} />
           <ViewContent view={view} props={props} target={target} go={go} />

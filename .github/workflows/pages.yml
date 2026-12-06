@@ -18,8 +18,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Versionen (#226), samma modell som Libell: VERSION innehåller major.minor, eller
+  # major.minor.patch. Första publiceringen av en version är releasen, senare
+  # sammanslagningar är kandidater "X.Y.Z – CR<PR>". Reglerna finns i
+  # scripts/version/version.ts och är enhetstestade.
+  version:
+    name: Räkna ut versionen
+    runs-on: ubuntu-latest
+    outputs:
+      version_string: ${{ steps.version.outputs.version_string }}
+      tag_name: ${{ steps.version.outputs.tag_name }}
+      is_release: ${{ steps.version.outputs.is_release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: version
+        run: node scripts/version/cli.ts
+
   build:
     name: Ren kod och tester
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -69,6 +91,9 @@ jobs:
           name: mutation-report
           path: reports/mutation
       - run: npm run build
+        env:
+          # Bara det som publiceras får en version. En PR byggs utan.
+          BUILD_VERSION: ${{ github.event_name != 'pull_request' && needs.version.outputs.version_string || '' }}
       - run: npm run size
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
@@ -94,3 +119,38 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  tag:
+    name: Tagga versionen
+    if: github.event_name != 'pull_request'
+    needs: [version, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Skapa taggen
+        env:
+          TAG: ${{ needs.version.outputs.tag_name }}
+        run: |
+          if git ls-remote --tags origin | grep -q "refs/tags/${TAG}$"; then
+            echo "Taggen ${TAG} finns redan."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Publicerad $TAG"
+            git push origin "$TAG"
+          fi
+      - name: Skapa en GitHub Release för själva releasen, inte för kandidater
+        if: needs.version.outputs.is_release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag_name }}
+        run: |
+          if [ -f "docs/releases/${TAG}.md" ]; then
+            gh release create "$TAG" --title "$TAG" --notes-file "docs/releases/${TAG}.md"
+          else
+            gh release create "$TAG" --title "$TAG" --generate-notes
+          fi
