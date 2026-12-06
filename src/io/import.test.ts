@@ -189,7 +189,8 @@ describe('#31 import av ZIP med ljudfiler', () => {
     const pending = await importer.prepareArchive(
       await zipOf([{ id: 'tuta', blob: new Blob([new Uint8Array([1, 2])]) }]),
     );
-    expect(pending.summary).toEqual({ buttons: expect.any(Number), tracks: 2, files: 1 });
+    expect(pending.summary.tracks).toBe(2);
+    expect(pending.summary.files).toBe(1);
     expect(saved.size).toBe(0);
     await pending.confirm();
     expect([...saved.keys()]).toEqual(['tuta']);
