@@ -5,6 +5,7 @@ export const en: Record<MessageKey, string> = {
   'app.title': 'Pausljud',
   'app.tagline': 'Music from the scorer’s table, at the press of a button.',
   'lang.switchTo': 'Svenska',
+  'app.loading': 'Loading …',
   'spotify.loggedInAs': 'Connected as {name}',
   'browser.advice.firefox':
     'Firefox: open Settings, search for "DRM" and tick "Play DRM-controlled content". Then reload the page.',
