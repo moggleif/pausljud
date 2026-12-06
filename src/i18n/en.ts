@@ -173,6 +173,8 @@ export const en: Record<MessageKey, string> = {
   'editor.pick.sequence': 'In turn',
   'editor.pick.random': 'Random',
   'editor.autoContinue': 'Play the next song when one ends',
+  'editor.maxSeconds': 'Play at most (seconds)',
+  'editor.maxSeconds.hint': 'Empty means no limit. The sound fades out when the time is up.',
   'editor.done': 'Done',
   'matchMode.openSettings': 'Set up Spotify',
   'matchMode.start': 'Start match mode',

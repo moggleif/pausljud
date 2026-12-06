@@ -171,6 +171,8 @@ export const sv = {
   'editor.pick.sequence': 'I tur och ordning',
   'editor.pick.random': 'Slump',
   'editor.autoContinue': 'Spela nästa låt när en tar slut',
+  'editor.maxSeconds': 'Spela högst (sekunder)',
+  'editor.maxSeconds.hint': 'Tomt betyder ingen gräns. Ljudet tonas ut när tiden är slut.',
   'editor.done': 'Klar',
   'matchMode.start': 'Starta matchläge',
   'matchMode.fullscreen': 'Helskärm',

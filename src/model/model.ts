@@ -73,6 +73,12 @@ function parseClip(value: unknown, trackUris: ReadonlySet<string>): Clip | null 
 
 const hotkey = (value: unknown): string | null => text(value, MAX_HOTKEY) || null;
 
+/** En giltig längsta speltid, annars ingen gräns (#216). */
+const maxPlayTime = (value: unknown): { maxMs?: number } => {
+  const ms = integer(value, [1, MAX_TIME_MS], 0);
+  return ms > 0 ? { maxMs: ms } : {};
+};
+
 function parseSound(value: unknown, trackUris: ReadonlySet<string>): Sound {
   const s = asObject(value);
   return {
@@ -83,6 +89,7 @@ function parseSound(value: unknown, trackUris: ReadonlySet<string>): Sound {
       .filter((c) => c !== null),
     pick: oneOf(s.pick, PICK_MODES, 'first'),
     autoContinue: s.autoContinue === true,
+    ...maxPlayTime(s.maxMs),
   };
 }
 

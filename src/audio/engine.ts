@@ -18,7 +18,12 @@ export interface EnginePlayRequest {
   queue: PlayableClip[];
   /** Nästa klipp när kön är slut, för auto-fortsättning (#17). */
   more?: () => PlayableClip | null;
+  /** Längsta speltid från knapptrycket. Saknas: ingen gräns (#216). */
+  maxMs?: number;
 }
+
+/** En begäran som spelar, med tidpunkten då gränsen nås (#216). */
+type Running = EnginePlayRequest & { limitAt: number };
 
 type EnginePhase = 'idle' | 'starting' | 'playing' | 'fading';
 
@@ -87,7 +92,8 @@ class AudioEngine {
   play(request: EnginePlayRequest): Promise<void> {
     const id = ++this.generation;
     clearTimeout(this.endTimer);
-    const copy = { ...request, queue: [...request.queue] };
+    const limitAt = request.maxMs === undefined ? Infinity : this.deps.now() + request.maxMs;
+    const copy: Running = { ...request, queue: [...request.queue], limitAt };
     this.transitions = this.transitions.then(() => this.begin(id, copy));
     return this.transitions;
   }
@@ -130,7 +136,7 @@ class AudioEngine {
     await target.setVolume(next);
   }
 
-  private async begin(id: number, request: EnginePlayRequest) {
+  private async begin(id: number, request: Running) {
     if (id !== this.generation) return;
     await this.silence(Math.min(this.deps.fadeMs(), SWITCH_FADE_MAX_MS));
     if (id !== this.generation) return;
@@ -174,7 +180,7 @@ class AudioEngine {
     }
   }
 
-  private async startClip(id: number, clip: PlayableClip, request: EnginePlayRequest) {
+  private async startClip(id: number, clip: PlayableClip, request: Running) {
     const target = this.deps.backend();
     this.state.value = { ...IDLE, phase: 'starting', key: request.key, uri: clip.uri };
     try {
@@ -190,14 +196,27 @@ class AudioEngine {
     }
     this.active = target;
     const startedAt = this.deps.now();
-    const endsAt = startedAt + clipLength(clip);
-    this.state.value = { ...this.state.value, phase: 'playing', startedAt, endsAt };
+    const { length } = this.playLength(clip, request, startedAt);
+    this.state.value = {
+      ...this.state.value,
+      phase: 'playing',
+      startedAt,
+      endsAt: startedAt + length,
+    };
     this.scheduleEnd(id, clip, request);
   }
 
-  private scheduleEnd(id: number, clip: PlayableClip, request: EnginePlayRequest) {
-    const length = clipLength(clip);
-    const fade = clip.fadeOut && clip.endMs !== null ? Math.min(this.deps.fadeMs(), length) : 0;
+  /** Hur länge klippet spelar, och om gränsen för knappen tar slut före klippet (#216). */
+  private playLength(clip: PlayableClip, request: Running, now: number) {
+    const untilLimit = Math.max(request.limitAt - now, 0);
+    const limited = untilLimit < clipLength(clip);
+    return { length: limited ? untilLimit : clipLength(clip), limited };
+  }
+
+  private scheduleEnd(id: number, clip: PlayableClip, request: Running) {
+    const { length, limited } = this.playLength(clip, request, this.deps.now());
+    const fades = limited || (clip.fadeOut && clip.endMs !== null);
+    const fade = fades ? Math.min(this.deps.fadeMs(), length) : 0;
     clearTimeout(this.endTimer);
     this.endTimer = setTimeout(() => {
       if (id !== this.generation) return;
@@ -205,10 +224,11 @@ class AudioEngine {
     }, length - fade);
   }
 
-  private async finishClip(id: number, fade: number, request: EnginePlayRequest) {
+  private async finishClip(id: number, fade: number, request: Running) {
     await this.silence(fade);
     if (id !== this.generation) return;
-    const next = request.queue.shift() ?? request.more?.() ?? null;
+    const timeLeft = request.limitAt > this.deps.now();
+    const next = timeLeft ? (request.queue.shift() ?? request.more?.() ?? null) : null;
     if (next) await this.startClip(id, next, request);
     else this.state.value = IDLE;
   }

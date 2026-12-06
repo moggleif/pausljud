@@ -40,5 +40,6 @@ export function buttonRequest(
     key: button.id,
     queue,
     more: button.autoContinue ? () => choose(continueMode) : undefined,
+    maxMs: button.maxMs,
   };
 }

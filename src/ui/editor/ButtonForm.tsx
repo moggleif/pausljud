@@ -163,7 +163,41 @@ function PlayFields(props: SideProps) {
         />
         <label for={autoId}>{t('editor.autoContinue')}</label>
       </div>
+      <MaxPlayTime {...props} />
     </>
+  );
+}
+
+/** Sekunder till millisekunder, eller ingen gräns för tomt och ogiltigt (#216). */
+const maxFromSeconds = (text: string): number | undefined => {
+  const seconds = Number(text);
+  return text.trim() !== '' && Number.isFinite(seconds) && seconds > 0
+    ? Math.round(seconds * 1000)
+    : undefined;
+};
+
+/** Längsta speltid för sidan (#216). */
+function MaxPlayTime(props: SideProps) {
+  const { t } = useI18n();
+  const { sound, change } = useSound(props);
+  const id = `button-max-${props.side}`;
+  const hintId = `${id}-hint`;
+  return (
+    <div class="field">
+      <label for={id}>{t('editor.maxSeconds')}</label>
+      <input
+        id={id}
+        type="number"
+        min={1}
+        inputMode="numeric"
+        aria-describedby={hintId}
+        value={sound.maxMs === undefined ? '' : sound.maxMs / 1000}
+        onInput={(e) => change({ maxMs: maxFromSeconds(e.currentTarget.value) })}
+      />
+      <p class="hint" id={hintId}>
+        {t('editor.maxSeconds.hint')}
+      </p>
+    </div>
   );
 }
 
