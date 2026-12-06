@@ -113,3 +113,18 @@ describe('#218 menyn ersätter flikraden', () => {
     }
   });
 });
+
+describe('#222 Om Pausljud i menyn', () => {
+  it('#222 menyn öppnar Om Pausljud, och ✕ stänger den', () => {
+    const onNavigate = vi.fn();
+    renderWithI18n(<TopBar view="match" onNavigate={onNavigate} version="" />);
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.menu'] }));
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.about'] }));
+    expect(onNavigate).toHaveBeenCalledWith('about');
+    cleanup();
+    const onClose = vi.fn();
+    renderWithI18n(<TopBar view="about" onNavigate={onClose} version="" />);
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.close'] }));
+    expect(onClose).toHaveBeenCalledWith('match');
+  });
+});
