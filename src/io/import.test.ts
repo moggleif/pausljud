@@ -6,6 +6,7 @@ import { ModelError, parseAppData, SCHEMA_VERSION } from '../model/model';
 import type { AppData } from '../model/types';
 import { STORAGE_KEYS } from '../spotify/loginHint';
 import { memoryStore } from '../test/memoryStore';
+import { createArchive } from './archive';
 import { createBackup } from './backup';
 import { createImporter } from './import';
 import { createShare } from './share';
@@ -154,5 +155,66 @@ describe('#26 import med validering', () => {
     expect(store.get(STORAGE_KEYS.clientId)).toBeNull();
     expect(store.get(STORAGE_KEYS.tokens)).toBeNull();
     expect(setLang).not.toHaveBeenCalled();
+  });
+});
+
+describe('#31 import av ZIP med ljudfiler', () => {
+  function localSource(): AppData {
+    const data = sourceData();
+    const local = { uri: 'local:tuta', name: 'Tuta', artists: '', durationMs: 3_000, image: '' };
+    return { ...data, profiles: [{ ...data.profiles[0]!, tracks: [TRACK, local] }] };
+  }
+
+  async function zipOf(files: { id: string; blob: Blob }[]) {
+    const text = JSON.stringify(createShare({ data: localSource(), now: NOW }));
+    return new Uint8Array(await (await createArchive({ text, files })).arrayBuffer());
+  }
+
+  function withAudio() {
+    const t = target();
+    const saved = new Map<string, Blob>();
+    const importer = createImporter({
+      app: t.app,
+      store: t.store,
+      setLang: t.setLang,
+      saveAudio: async (id, blob) => {
+        saved.set(id, blob);
+      },
+    });
+    return { ...t, importer, saved };
+  }
+
+  it('#31 ljudfilerna sparas först när användaren bekräftat', async () => {
+    const { importer, saved, app } = withAudio();
+    const pending = await importer.prepareArchive(
+      await zipOf([{ id: 'tuta', blob: new Blob([new Uint8Array([1, 2])]) }]),
+    );
+    expect(pending.summary).toEqual({ buttons: expect.any(Number), tracks: 2, files: 1 });
+    expect(saved.size).toBe(0);
+    await pending.confirm();
+    expect([...saved.keys()]).toEqual(['tuta']);
+    expect(app.data.value.profiles.some((p) => p.tracks.some((t) => t.uri === 'local:tuta'))).toBe(
+      true,
+    );
+  });
+
+  it('#31 filer som ingen låt använder sparas inte', async () => {
+    const { importer, saved } = withAudio();
+    const pending = await importer.prepareArchive(
+      await zipOf([{ id: 'okand', blob: new Blob([new Uint8Array([1])]) }]),
+    );
+    await pending.confirm();
+    expect(saved.size).toBe(0);
+  });
+
+  it('#31 trasig ZIP ger tydligt fel och inget sparas', async () => {
+    const { importer, saved, app } = withAudio();
+    const zip = await zipOf([{ id: 'tuta', blob: new Blob([new Uint8Array([1, 2])]) }]);
+    const error = await importer
+      .prepareArchive(zip.slice(0, zip.length - 30))
+      .catch((e: unknown) => e);
+    expect((error as ModelError).code).toBe('notPausljud');
+    expect(saved.size).toBe(0);
+    expect(app.update).not.toHaveBeenCalled();
   });
 });
