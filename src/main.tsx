@@ -4,6 +4,7 @@ import { createButtonsControl, withDefaultButtons } from './app/buttons';
 import { activeProfile, createMatchControl } from './app/match';
 import { createMatchMode } from './app/matchMode';
 import { connectVolume, createSettingsControl } from './app/settings';
+import { createProfilesControl } from './app/profiles';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { previewRequest } from './audio/buttonPlay';
 import { createAudioEngine } from './audio/engine';
@@ -264,6 +265,7 @@ function startApp(win: Window, root: HTMLElement) {
         storage={appStore}
         match={match}
         settings={createSettingsControl(appStore)}
+        profiles={createProfilesControl(appStore, () => win.crypto.randomUUID())}
         data={createData(win, appStore, { store, i18n, status: backupStatus })}
         backupDue={computed(() => backupStatus.due())}
         buttons={{

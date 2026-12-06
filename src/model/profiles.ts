@@ -1,0 +1,56 @@
+import { parseProfile, SCHEMA_VERSION } from './model';
+import type { AppData, Button, Profile } from './types';
+
+const MAX_NAME = 60;
+
+const cleanName = (name: string) => name.trim().slice(0, MAX_NAME);
+
+const withProfile = (data: AppData, profile: Profile): AppData => ({
+  ...data,
+  profiles: [...data.profiles, profile],
+  activeProfileId: profile.id,
+});
+
+/** Skapar en tom profil med de givna knapparna och väljer den (#32). */
+export function addProfile(
+  data: AppData,
+  { id, name }: { id: string; name: string },
+  buttons: readonly Button[],
+): AppData {
+  const empty = parseProfile({ schemaVersion: SCHEMA_VERSION, id, name: cleanName(name) });
+  return withProfile(data, { ...empty, buttons: buttons.map((b) => ({ ...b })) });
+}
+
+export function renameProfile(data: AppData, id: string, name: string): AppData {
+  return {
+    ...data,
+    profiles: data.profiles.map((p) => (p.id === id ? { ...p, name: cleanName(name) } : p)),
+  };
+}
+
+/** Kopierar en profil med knappar, låtar och lag, och väljer kopian. */
+export function copyProfile(
+  data: AppData,
+  id: string,
+  copy: { id: string; name: string },
+): AppData {
+  const source = data.profiles.find((p) => p.id === id);
+  if (!source) return data;
+  const cloned = structuredClone(source);
+  return withProfile(data, { ...cloned, id: copy.id, name: cleanName(copy.name) });
+}
+
+/** Tar bort en profil. Den sista finns alltid kvar. */
+export function removeProfile(data: AppData, id: string): AppData {
+  const profiles = data.profiles.filter((p) => p.id !== id);
+  const [first] = profiles;
+  if (!first) return data;
+  const active = profiles.some((p) => p.id === data.activeProfileId)
+    ? data.activeProfileId
+    : first.id;
+  return { ...data, profiles, activeProfileId: active };
+}
+
+export function selectProfile(data: AppData, id: string): AppData {
+  return data.profiles.some((p) => p.id === id) ? { ...data, activeProfileId: id } : data;
+}

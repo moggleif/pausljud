@@ -14,6 +14,7 @@ import type { PanelSession, PanelWeb } from './panelTypes';
 import { PlaybackCard } from './PlaybackCard';
 import { DataCard, type DataControl } from './data/DataCard';
 import { BackupReminder } from './settings/BackupReminder';
+import { ProfileSelect, type ProfilesControl } from './settings/ProfileField';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
@@ -60,6 +61,8 @@ export interface AppProps {
   data?: DataControl;
   /** Sant när det är dags att påminna om en säkerhetskopia (#37). */
   backupDue?: ReadonlySignal<boolean>;
+  /** Profilerna (#32). */
+  profiles?: ProfilesControl;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
   showStopKeys?: boolean;
 }
@@ -80,10 +83,13 @@ interface AppMatch {
   onPress: (buttonId: string) => void;
 }
 
-function MatchSection({ match }: { match?: AppMatch }) {
+function MatchSection({ match, profiles }: { match?: AppMatch; profiles?: ProfilesControl }) {
   if (!match) return null;
   return (
     <>
+      {profiles && profiles.profiles.value.length > 1 && (
+        <ProfileSelect control={profiles} id="match-profile" />
+      )}
       {match.mode && (
         <MatchModeBar
           active={match.mode.active.value}
@@ -139,7 +145,7 @@ function SettingsSection({ props }: { props: AppProps }) {
   return (
     <>
       <BackupReminder due={props.backupDue?.value === true} />
-      <SettingsView control={props.settings}>
+      <SettingsView control={props.settings} profiles={props.profiles}>
         {parts}
         {props.data && <DataCard control={props.data} />}
       </SettingsView>
@@ -148,7 +154,7 @@ function SettingsSection({ props }: { props: AppProps }) {
 }
 
 function ViewContent({ view, props }: { view: View; props: AppProps }) {
-  if (view === 'match') return <MatchSection match={props.match} />;
+  if (view === 'match') return <MatchSection match={props.match} profiles={props.profiles} />;
   if (view === 'buttons' && props.buttons) return <ButtonEditor {...props.buttons} />;
   return <SettingsSection props={props} />;
 }
