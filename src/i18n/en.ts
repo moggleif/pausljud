@@ -230,6 +230,7 @@ export const en: Record<MessageKey, string> = {
   'editor.done': 'Done',
   'matchMode.openSettings': 'Set up Spotify',
   'matchMode.start': 'Start match mode',
+  'matchMode.stop': 'End match mode',
   'matchMode.active': 'Match mode on: sound is enabled and the screen stays awake.',
   'matchMode.notReady':
     'Spotify is not ready. Connect to Spotify and choose where to play under Settings.',

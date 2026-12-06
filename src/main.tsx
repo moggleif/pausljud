@@ -126,6 +126,9 @@ function createMode(win: Window, loader: Loader, buttons: () => readonly Button[
     wakeLock: nav.wakeLock,
     doc,
     enterFullscreen: () => doc.documentElement.requestFullscreen(),
+    exitFullscreen: async () => {
+      if (doc.fullscreenElement) await doc.exitFullscreen();
+    },
   });
   const spotifyReady = computed(() => {
     const parts = loader.parts.value;
@@ -230,6 +233,7 @@ function createPressing(
       active: mode.active,
       ready,
       start: () => void start(),
+      stop: () => void mode.stop(),
     },
   };
 }
