@@ -46,6 +46,10 @@ describe('#28 Content-Security-Policy', () => {
     expect(policy.get('img-src')).toContain('https://i.scdn.co');
   });
 
+  it('#30 egna ljudfiler får spelas från webbläsarens minne', () => {
+    expect(policy.get('media-src')).toEqual(["'self'", 'blob:']);
+  });
+
   it('#28 byggets index.html får policyn först i head', () => {
     const html =
       '<!doctype html><html><head>\n<meta charset="utf-8" />\n</head><body></body></html>';
