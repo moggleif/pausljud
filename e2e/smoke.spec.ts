@@ -301,6 +301,30 @@ test.describe('#185 hemma och borta bredvid varandra på mobilen', () => {
   });
 });
 
+test.describe('#257 Hemma och Borta i jämnhöjd', () => {
+  test('#257 med ett långt hemmalag ligger Hemmas och Bortas knappar på samma höjd', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await openSettings(page);
+    await page.getByLabel(sv['settings.homeTeam']).fill('Frillesås-Sunvära IF Ungdom');
+    await page.getByRole('button', { name: sv['nav.close'] }).click();
+    await expect(page.getByRole('heading', { name: /Frillesås/ })).toBeVisible();
+    const tops = (group: string) =>
+      page
+        .getByRole('region', { name: new RegExp(`^${group}`) })
+        .locator('.match-button')
+        .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    const home = await tops(sv['match.group.home']);
+    expect(home.length).toBeGreaterThan(0);
+    expect(await tops(sv['match.group.away'])).toEqual(home);
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
 /** Inställningsvyns egen fil i bygget (#171). */
 const isSettingsChunk = (url: string) => /\/assets\/SettingsPage-[^/]+\.js$/.test(url);
 

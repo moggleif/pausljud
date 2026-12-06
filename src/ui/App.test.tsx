@@ -377,6 +377,28 @@ describe('#189 välj Spotify-enhet från matchvyn', () => {
     expect(refreshDevices).toHaveBeenCalledOnce();
   });
 
+  it('#257 med bara webbläsaren som val visas inget enhetsval i matchvyn', () => {
+    const spotify = loadedSpotify();
+    spotify.session.devices.value = [];
+    renderLoggedInMatch(spotify);
+    expect(screen.queryByLabelText(sv['panel.device'])).toBeNull();
+  });
+
+  it('#257 med fler val ligger Spela på efter knapparna', () => {
+    const spotify = loadedSpotify();
+    spotify.session.devices.value = [
+      { id: 'tel', name: 'Annas telefon', type: 'Smartphone', active: false, restricted: false },
+    ];
+    renderLoggedInMatch(spotify);
+    const select = screen.getByLabelText(sv['panel.device']);
+    const general = screen.getByRole('region', {
+      name: new RegExp(`^${sv['match.group.general']}`),
+    });
+    expect(!!(general.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(
+      true,
+    );
+  });
+
   it('#189 utan inloggning visas inget enhetsval i matchvyn', () => {
     renderLoggedInMatch(null);
     expect(screen.queryByLabelText(sv['panel.device'])).toBeNull();
