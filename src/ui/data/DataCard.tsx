@@ -1,7 +1,9 @@
 import type { ReadonlySignal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import type { ModelErrorCode } from '../../model/errors';
+import type { Persistence } from '../../storage/persist';
 import { useI18n } from '../i18nContext';
+import { PersistenceHint } from '../StorageNotice';
 
 /** Det som datakortet kan göra med appens data. */
 export interface DataControl {
@@ -216,11 +218,19 @@ function BackupField({ control }: { control: DataControl }) {
 }
 
 /** Säkerhetskopia och andra sätt att flytta appens data. */
-export function DataCard({ control }: { control: DataControl }) {
+export function DataCard({
+  control,
+  persistence = null,
+}: {
+  control: DataControl;
+  /** Om webbläsaren lovat att behålla data (#177). */
+  persistence?: Persistence | null;
+}) {
   const { t } = useI18n();
   return (
     <section class="card">
       <h2>{t('data.title')}</h2>
+      <PersistenceHint persistence={persistence} />
       <AudioUsage bytes={control.audioBytes?.value} />
       <h3>{t('data.backup.title')}</h3>
       <LastBackup date={control.lastBackup.value} />

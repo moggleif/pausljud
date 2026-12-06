@@ -37,7 +37,7 @@ import { openAudioFiles, type AudioFiles } from './audio/local/fileStore';
 import { createLocalBackend } from './audio/local/localBackend';
 import { checkAudioFile, isLocalUri, localId, localUri } from './audio/local/formats';
 import { createRoutedBackend } from './audio/router';
-import { createBackupStatus, type BackupStatus } from './io/backupReminder';
+import { createBackupStatus, hasSomethingToSave, type BackupStatus } from './io/backupReminder';
 import { createImporter, type PendingImport } from './io/import';
 import type { ArchiveFile } from './io/archive';
 import { ModelError } from './model/model';
@@ -422,7 +422,7 @@ function startApp(win: Window, root: HTMLElement) {
         settings={createSettingsControl(appStore)}
         profiles={createProfilesControl(appStore, () => win.crypto.randomUUID())}
         data={createData(win, appStore, { store, i18n, status: backupStatus, local })}
-        backupDue={computed(() => backupStatus.due())}
+        backupDue={computed(() => hasSomethingToSave(appStore.data.value) && backupStatus.due())}
         buttons={{
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
           loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),

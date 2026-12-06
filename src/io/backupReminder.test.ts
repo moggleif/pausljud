@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { memoryStore } from '../test/memoryStore';
-import { BACKUP_REMINDER_DAYS, createBackupStatus } from './backupReminder';
+import { parseAppData, SCHEMA_VERSION } from '../model/model';
+import { defaultButtons } from '../model/templates';
+import type { AppData, Clip } from '../model/types';
+import { BACKUP_REMINDER_DAYS, createBackupStatus, hasSomethingToSave } from './backupReminder';
 
 const DAY_MS = 86_400_000;
 const START = new Date(2026, 11, 5, 12).getTime();
@@ -46,5 +49,26 @@ describe('#37 påminnelse om säkerhetskopia', () => {
     const { backup } = status({ 'pausljud.backup.last': 'inte ett datum' });
     expect(backup.last.value).toBeNull();
     expect(backup.due()).toBe(true);
+  });
+});
+
+describe('#177 ingen påminnelse innan det finns något att spara', () => {
+  const data = (clips: Clip[], awayClips: Clip[] = []): AppData => {
+    const base = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    const profile = base.profiles[0]!;
+    const buttons = defaultButtons().map((b, i) =>
+      i === 0 ? { ...b, clips, away: { ...b.away, clips: awayClips } } : b,
+    );
+    return { ...base, profiles: [profile, { ...profile, id: 'andra', buttons }] };
+  };
+  const clip: Clip = { trackUri: 'local:tuta', startMs: 0, endMs: null };
+
+  it('#177 utan låtar på någon knapp finns inget att spara', () => {
+    expect(hasSomethingToSave(data([]))).toBe(false);
+  });
+
+  it('#177 en låt på någon sida i någon profil räcker', () => {
+    expect(hasSomethingToSave(data([clip]))).toBe(true);
+    expect(hasSomethingToSave(data([], [clip]))).toBe(true);
   });
 });
