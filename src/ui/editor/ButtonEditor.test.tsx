@@ -202,3 +202,66 @@ describe('#169 lagknappar och allmänna knappar i inställningarna', () => {
     expect(screen.getAllByLabelText(sv['editor.hotkey'])).toHaveLength(1);
   });
 });
+
+describe('#193 knapplistan visar vilka knappar som har ljud', () => {
+  const row = (name: string) =>
+    screen
+      .getAllByRole('listitem')
+      .find((li) => li.querySelector('.editor-name')?.textContent === name)!;
+  const summary = (name: string) => row(name).querySelector('.editor-summary')?.textContent;
+  const team = (home: string, away: string) =>
+    sv['editor.summary.team'].replace('{home}', home).replace('{away}', away);
+
+  it('#193 en lagknapp visar ljudet för hemma och borta', async () => {
+    const s = await show();
+    const none = sv['editor.summary.none'];
+    expect(summary(sv['button.builtIn.goal'])).toBe(team(none, none));
+    const clip = { trackUri: SONG.uri, startMs: 0, endMs: null };
+    s.control.changeSound('goal', 'home', { clips: [clip, clip] });
+    s.control.changeSound('goal', 'away', { clips: [clip] });
+    await waitFor(() =>
+      expect(summary(sv['button.builtIn.goal'])).toBe(
+        team(sv['editor.summary.many'].replace('{count}', '2'), sv['editor.summary.one']),
+      ),
+    );
+  });
+
+  it('#193 en allmän knapp visar sitt ljud', async () => {
+    const s = await show();
+    expect(summary(sv['button.builtIn.timeout'])).toBe(sv['editor.summary.none']);
+    s.control.changeSound('timeout', 'home', {
+      clips: [{ trackUri: SONG.uri, startMs: 0, endMs: null }],
+    });
+    await waitFor(() =>
+      expect(summary(sv['button.builtIn.timeout'])).toBe(sv['editor.summary.one']),
+    );
+  });
+
+  it('#193 efter Ändra ligger fokus i formuläret', async () => {
+    await show();
+    fireEvent.click(
+      within(row(sv['button.builtIn.corner'])).getByRole('button', { name: sv['editor.edit'] }),
+    );
+    const heading = screen.getByRole('heading', { level: 3, name: sv['button.builtIn.corner'] });
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('#193 ljuden kommer före utseendet, som är fällt för en befintlig knapp', async () => {
+    await show();
+    fireEvent.click(
+      within(row(sv['button.builtIn.goal'])).getByRole('button', { name: sv['editor.edit'] }),
+    );
+    const name = screen.getByLabelText(sv['editor.name']);
+    const sound = side('home').getByLabelText(sv['editor.hotkey']);
+    expect(sound.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const looks = name.closest('details');
+    expect(looks?.querySelector('summary')?.textContent).toBe(sv['editor.looks']);
+    expect(looks?.open).toBe(false);
+  });
+
+  it('#193 för en ny knapp är utseendet öppet', async () => {
+    await show({ defaults: false });
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    expect(screen.getByLabelText(sv['editor.name']).closest('details')?.open).toBe(true);
+  });
+});
