@@ -5,13 +5,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createButtonsControl } from '../../app/buttons';
 import { sv } from '../../i18n/sv';
 import { parseAppData, SCHEMA_VERSION } from '../../model/model';
+import { defaultButtons } from '../../model/templates';
 import type { AppData } from '../../model/types';
 import { renderWithI18n } from '../../test/renderWithI18n';
 import { App } from '../App';
 
 /** Matchvyn med riktiga knappar och knappredigerarens styrning. */
 function renderMatch(playing = false) {
-  const data = signal<AppData>(parseAppData({ schemaVersion: SCHEMA_VERSION }));
+  const base = parseAppData({ schemaVersion: SCHEMA_VERSION });
+  const data = signal<AppData>({
+    ...base,
+    profiles: base.profiles.map((p) => ({ ...p, buttons: defaultButtons() })),
+  });
   const store = {
     data,
     update: (change: (d: AppData) => AppData) => {
