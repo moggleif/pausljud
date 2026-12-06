@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderWithI18n } from '../test/renderWithI18n';
 import { signal } from '@preact/signals';
-import { cleanup, fireEvent, screen, within } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
 import type { Device } from '../spotify/devices';
@@ -167,11 +167,11 @@ describe('#252 tips när Spotify inte godtar adressen', () => {
     expect(screen.queryByText(sv['spotify.redirectTip'])).toBeNull();
   });
 
-  it('#252 tipset försvinner när en ny inloggning startar', () => {
+  it('#252 tipset försvinner när en ny inloggning startar', async () => {
     const session = spotifySession(false);
     session.authError.value = 'notReturned';
     wrap(<SpotifyCard session={session} clientId="" redirectUri={REDIRECT} copyText={vi.fn()} />);
     session.authError.value = null;
-    expect(screen.queryByText(sv['spotify.redirectTip'])).toBeNull();
+    await waitFor(() => expect(screen.queryByText(sv['spotify.redirectTip'])).toBeNull());
   });
 });
