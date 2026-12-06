@@ -19,8 +19,27 @@ interface MatchViewProps {
   now: number;
   /** Får sidans nyckel, så att hemma och borta spelar var sitt ljud (#169). */
   onPress: (key: string) => void;
+  /** Öppnar Knappar, när ingen knapp har ljud än (#179). */
+  onAddSounds?: () => void;
   /** Matchlägesraden, som delar rad med det som spelas (#183). */
   children?: ComponentChildren;
+}
+
+const NO_SOUND_ID = 'match-no-sound';
+
+/** Förklaringen när ingen knapp har ljud, med en väg till Knappar (#179). */
+function NoSounds({ onAddSounds }: { onAddSounds?: () => void }) {
+  const { t } = useI18n();
+  return (
+    <p class="message warn match-empty">
+      <span>{t('match.noSounds')}</span>
+      {onAddSounds && (
+        <button type="button" class="secondary" onClick={onAddSounds}>
+          {t('match.addSounds')}
+        </button>
+      )}
+    </p>
+  );
 }
 
 function GroupHeading({ group, profile }: { group: Column; profile: Profile }) {
@@ -41,12 +60,15 @@ function MatchButton({
 }) {
   const { t } = useI18n();
   const { button, sound } = placed;
+  const silent = !hasSound(sound);
   return (
     <button
       type="button"
       class={playing ? 'match-button playing' : 'match-button'}
       style={{ '--button-color': button.color }}
-      disabled={!hasSound(sound)}
+      disabled={silent}
+      title={silent ? t('match.noSound') : undefined}
+      aria-describedby={silent ? NO_SOUND_ID : undefined}
       onClick={() => onPress(placed.key)}
     >
       {button.icon && (
@@ -60,7 +82,11 @@ function MatchButton({
   );
 }
 
-function NowPlaying({ profile, playing, now }: Omit<MatchViewProps, 'onPress' | 'children'>) {
+function NowPlaying({
+  profile,
+  playing,
+  now,
+}: Pick<MatchViewProps, 'profile' | 'playing' | 'now'>) {
   const { t } = useI18n();
   const track = profile.tracks.find((tr) => tr.uri === playing?.uri);
   return (
@@ -76,14 +102,21 @@ function NowPlaying({ profile, playing, now }: Omit<MatchViewProps, 'onPress' | 
 }
 
 /** Vyn under matchen: stora knappar i tre grupper och vad som spelar (#18). */
-export function MatchView({ profile, playing, now, onPress, children }: MatchViewProps) {
+export function MatchView(props: MatchViewProps) {
+  const { t } = useI18n();
+  const { profile, onPress } = props;
   const placed = placedButtons(profile.buttons);
+  const anySound = placed.some((p) => hasSound(p.sound));
   return (
     <div class="match">
       <div class="match-head">
-        {children}
-        <NowPlaying profile={profile} playing={playing} now={now} />
+        {props.children}
+        <NowPlaying profile={profile} playing={props.playing} now={props.now} />
       </div>
+      {!anySound && <NoSounds onAddSounds={props.onAddSounds} />}
+      <span id={NO_SOUND_ID} hidden>
+        {t('match.noSound')}
+      </span>
       <div class="match-groups">
         {COLUMNS.map((group) => (
           <section
@@ -99,7 +132,7 @@ export function MatchView({ profile, playing, now, onPress, children }: MatchVie
                   <MatchButton
                     key={p.key}
                     placed={p}
-                    playing={playing?.key === p.key}
+                    playing={props.playing?.key === p.key}
                     onPress={onPress}
                   />
                 ))}

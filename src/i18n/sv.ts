@@ -160,6 +160,7 @@ export const sv = {
   'matchMode.active': 'Matchläge på: ljudet är aktiverat och skärmen hålls vaken.',
   'matchMode.notReady':
     'Spotify är inte redo. Anslut till Spotify och välj var musiken ska spelas under Inställningar.',
+  'matchMode.openSettings': 'Ställ in Spotify',
   'clip.start': 'Start',
   'clip.end': 'Slut',
   'clip.slider': 'Position',
@@ -183,6 +184,9 @@ export const sv = {
   'match.group.away': 'Borta',
   'match.nowPlaying': '{track} · {remaining} kvar',
   'match.nothingPlaying': 'Inget spelas',
+  'match.noSounds': 'Knapparna har inga låtar än.',
+  'match.addSounds': 'Lägg till låtar',
+  'match.noSound': 'Inget ljud. Lägg till under Knappar.',
   'button.builtIn.goal': 'Mål',
   'button.builtIn.corner': 'Hörna',
   'button.builtIn.penalty': 'Utvisning',
