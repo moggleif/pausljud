@@ -61,3 +61,20 @@ describe('#32 profiler i inställningarna', () => {
     expect(remove.disabled).toBe(true);
   });
 });
+
+describe('#33 ny profil från en mall', () => {
+  it('#33 en ny profil kan utgå från en sport', () => {
+    const control = show();
+    fireEvent.change(screen.getByLabelText(sv['profile.template']), {
+      target: { value: 'basketball' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: sv['profile.add'] }));
+    expect(control.add).toHaveBeenCalledWith(sv['template.basketball'], 'basketball');
+  });
+
+  it('#33 utan vald mall får den nya profilen standardknapparna', () => {
+    const control = show();
+    fireEvent.click(screen.getByRole('button', { name: sv['profile.add'] }));
+    expect(control.add).toHaveBeenCalledWith(sv['profile.new'], null);
+  });
+});
