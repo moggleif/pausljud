@@ -399,6 +399,42 @@ footer {
   color: var(--muted);
 }
 
+/* Rubriken med knappen som ändrar lagnamnet (#187). */
+.group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+}
+
+.group-head h2 {
+  margin: 0;
+}
+
+.edit-team {
+  padding: 2px 8px;
+  font-size: 0.9rem;
+}
+
+.team-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-basis: 100%;
+}
+
+.team-field label {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.team-field input {
+  flex: 1 1 120px;
+  width: auto;
+}
+
 .match-buttons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));

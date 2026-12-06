@@ -85,9 +85,11 @@ interface MatchSectionProps {
   profiles?: ProfilesControl;
   /** Byter vy från matchvyn (#179). */
   go: Go;
+  /** Lagnamnen ändras direkt i matchvyn (#187). */
+  settings?: SettingsControl;
 }
 
-function MatchSection({ match, profiles, go }: MatchSectionProps) {
+function MatchSection({ match, profiles, go, settings }: MatchSectionProps) {
   if (!match) return null;
   return (
     <>
@@ -100,6 +102,7 @@ function MatchSection({ match, profiles, go }: MatchSectionProps) {
         now={match.now.value}
         onPress={match.onPress}
         onAddSounds={() => go('buttons')}
+        onTeamChange={settings && ((side, name) => settings.setTeam(side, name))}
       >
         {match.mode && (
           <MatchModeBar
@@ -138,7 +141,14 @@ interface ViewContentProps {
 
 function ViewContent({ view, props, target, go }: ViewContentProps) {
   if (view === 'match')
-    return <MatchSection match={props.match} profiles={props.profiles} go={go} />;
+    return (
+      <MatchSection
+        match={props.match}
+        profiles={props.profiles}
+        go={go}
+        settings={props.settings}
+      />
+    );
   if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
   return <LazySettingsPage {...props} target={target} />;
 }

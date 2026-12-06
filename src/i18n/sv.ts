@@ -186,6 +186,8 @@ export const sv = {
   'match.group.away': 'Borta',
   'match.nowPlaying': '{track} · {remaining} kvar',
   'match.nothingPlaying': 'Inget spelas',
+  'match.editTeam': 'Ändra lagnamn för {team}',
+  'match.teamDone': 'Klar',
   'match.noSounds': 'Knapparna har inga låtar än.',
   'match.addSounds': 'Lägg till låtar',
   'match.noSound': 'Inget ljud. Lägg till under Knappar.',
