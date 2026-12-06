@@ -3,12 +3,16 @@ import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../../i18n/sv';
 import { renderWithI18n } from '../../test/renderWithI18n';
-import { DataCard } from './DataCard';
+import { DataCard, type ImportResult } from './DataCard';
 
 afterEach(cleanup);
 
 function show() {
-  const control = { backup: vi.fn(async () => {}), share: vi.fn(async () => {}) };
+  const control = {
+    backup: vi.fn(async () => {}),
+    share: vi.fn(async () => {}),
+    prepareImport: vi.fn(() => 'notPausljud' as const),
+  };
   renderWithI18n(<DataCard control={control} />);
   return control;
 }
@@ -37,5 +41,52 @@ describe('#25 dela knappar och låtar', () => {
     const control = show();
     fireEvent.click(screen.getByRole('button', { name: sv['data.share'] }));
     expect(control.share).toHaveBeenCalledOnce();
+  });
+});
+
+describe('#26 import', () => {
+  type Prepared = Exclude<ImportResult, string>;
+
+  function showImport(result: Exclude<ImportResult, Prepared> | Omit<Prepared, 'confirm'>) {
+    const confirm = vi.fn();
+    const prepared = typeof result === 'string' ? result : { ...result, confirm };
+    const control = {
+      backup: vi.fn(async () => {}),
+      share: vi.fn(async () => {}),
+      prepareImport: vi.fn(() => prepared),
+    };
+    renderWithI18n(<DataCard control={control} />);
+    const file = new File(['{}'], 'pausljud.json', { type: 'application/json' });
+    fireEvent.change(screen.getByLabelText(sv['data.import']), { target: { files: [file] } });
+    return { control, confirm };
+  }
+
+  it('#26 sammanfattningen visas och inget importeras förrän man bekräftar', async () => {
+    const { control, confirm } = showImport({ kind: 'share', summary: { buttons: 7, tracks: 3 } });
+    const text = sv['data.import.summary'].replace('{buttons}', '7').replace('{tracks}', '3');
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(control.prepareImport).toHaveBeenCalledWith('{}');
+    expect(confirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: sv['data.import.confirm'] }));
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(await screen.findByText(sv['data.import.done'])).toBeTruthy();
+  });
+
+  it('#26 avbryt importerar inget', async () => {
+    const { confirm } = showImport({ kind: 'backup', summary: { buttons: 1, tracks: 1 } });
+    fireEvent.click(await screen.findByRole('button', { name: sv['data.import.cancel'] }));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: sv['data.import.confirm'] })).toBeNull();
+  });
+
+  it('#26 en säkerhetskopia varnar att allt ersätts', async () => {
+    showImport({ kind: 'backup', summary: { buttons: 1, tracks: 1 } });
+    expect(await screen.findByText(sv['data.import.replacesAll'])).toBeTruthy();
+  });
+
+  it('#26 en fil som inte är från Pausljud ger tydligt fel', async () => {
+    showImport('notPausljud');
+    expect(await screen.findByText(sv['data.import.notPausljud'])).toBeTruthy();
+    expect(screen.queryByRole('button', { name: sv['data.import.confirm'] })).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import type { ModelErrorCode } from '../../model/errors';
 import { useI18n } from '../i18nContext';
 
 /** Det som datakortet kan göra med appens data. */
@@ -7,6 +8,92 @@ export interface DataControl {
   backup(includeLogin: boolean): Promise<void>;
   /** Sparar knappar och låtar utan Spotify-uppgifter (#25). */
   share(): Promise<void>;
+  /** Läser en fil utan att spara något, eller ger varför den inte går att läsa (#26). */
+  prepareImport(text: string): ImportResult;
+}
+
+/** En fil som väntar på bekräftelse, eller felet om den inte går att läsa. */
+export type ImportResult =
+  | ModelErrorCode
+  | {
+      kind: 'backup' | 'share';
+      summary: { buttons: number; tracks: number };
+      confirm(): void;
+    };
+
+type ImportState = ImportResult | 'done' | null;
+
+function ImportQuestion({
+  pending,
+  onDone,
+}: {
+  pending: Exclude<ImportResult, ModelErrorCode>;
+  onDone: (state: ImportState) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div class="import-question">
+      <p>{t('data.import.summary', pending.summary)}</p>
+      <p class="hint warn">
+        {t(pending.kind === 'backup' ? 'data.import.replacesAll' : 'data.import.replacesButtons')}
+      </p>
+      <div class="row">
+        <button
+          type="button"
+          class="primary"
+          onClick={() => {
+            pending.confirm();
+            onDone('done');
+          }}
+        >
+          {t('data.import.confirm')}
+        </button>
+        <button type="button" class="secondary" onClick={() => onDone(null)}>
+          {t('data.import.cancel')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ImportStatus({
+  state,
+  onDone,
+}: {
+  state: ImportState;
+  onDone: (state: ImportState) => void;
+}) {
+  const { t } = useI18n();
+  if (state === null) return null;
+  if (state === 'done') return <p role="status">{t('data.import.done')}</p>;
+  if (typeof state === 'string')
+    return (
+      <p class="hint warn" role="alert">
+        {t(`data.import.${state}`)}
+      </p>
+    );
+  return <ImportQuestion pending={state} onDone={onDone} />;
+}
+
+function ImportField({ control }: { control: DataControl }) {
+  const { t } = useI18n();
+  const [state, setState] = useState<ImportState>(null);
+  return (
+    <div class="field">
+      <label for="import-file">{t('data.import')}</label>
+      <input
+        id="import-file"
+        type="file"
+        accept="application/json,.json"
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = '';
+          if (file) void file.text().then((text) => setState(control.prepareImport(text)));
+        }}
+      />
+      <ImportStatus state={state} onDone={setState} />
+    </div>
+  );
 }
 
 function ShareField({ control }: { control: DataControl }) {
@@ -56,6 +143,7 @@ export function DataCard({ control }: { control: DataControl }) {
       <h2>{t('data.title')}</h2>
       <BackupField control={control} />
       <ShareField control={control} />
+      <ImportField control={control} />
     </section>
   );
 }

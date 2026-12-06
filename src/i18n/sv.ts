@@ -206,6 +206,18 @@ export const sv = {
   'data.share.hint':
     'Ge någon annan samma knappar och låtar. Filen innehåller inga Spotify-uppgifter.',
   'data.share': 'Dela knappar och låtar',
+  'data.import': 'Importera en fil från Pausljud',
+  'data.import.summary': 'Filen innehåller {buttons} knappar och {tracks} låtar.',
+  'data.import.replacesAll':
+    'En säkerhetskopia ersätter allt: profiler, knappar, låtar, inställningar och Spotify-uppgifter.',
+  'data.import.replacesButtons':
+    'Knapparna och låtarna i den valda profilen ersätts. Dina Spotify-uppgifter och ditt språk behålls.',
+  'data.import.confirm': 'Importera',
+  'data.import.cancel': 'Avbryt',
+  'data.import.done': 'Filen är importerad.',
+  'data.import.notPausljud': 'Filen går inte att läsa. Välj en fil som har sparats från Pausljud.',
+  'data.import.tooNew':
+    'Filen kommer från en nyare version av Pausljud. Ladda om sidan och försök igen.',
 };
 
 export type MessageKey = keyof typeof sv;

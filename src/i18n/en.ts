@@ -208,4 +208,16 @@ export const en: Record<MessageKey, string> = {
   'data.share.hint':
     'Give someone else the same buttons and songs. The file holds no Spotify details.',
   'data.share': 'Share buttons and songs',
+  'data.import': 'Import a file from Pausljud',
+  'data.import.summary': 'The file holds {buttons} buttons and {tracks} songs.',
+  'data.import.replacesAll':
+    'A backup replaces everything: profiles, buttons, songs, settings and Spotify details.',
+  'data.import.replacesButtons':
+    'The buttons and songs in the chosen profile are replaced. Your Spotify details and language are kept.',
+  'data.import.confirm': 'Import',
+  'data.import.cancel': 'Cancel',
+  'data.import.done': 'The file has been imported.',
+  'data.import.notPausljud': 'The file cannot be read. Choose a file saved from Pausljud.',
+  'data.import.tooNew':
+    'The file comes from a newer version of Pausljud. Reload the page and try again.',
 };
