@@ -188,6 +188,8 @@ export const en: Record<MessageKey, string> = {
   'match.group.away': 'Away',
   'match.nowPlaying': '{track} · {remaining} left',
   'match.nothingPlaying': 'Nothing playing',
+  'match.editTeam': 'Change team name for {team}',
+  'match.teamDone': 'Done',
   'match.noSounds': 'The buttons have no songs yet.',
   'match.addSounds': 'Add songs',
   'match.noSound': 'No sound. Add one under Buttons.',

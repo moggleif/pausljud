@@ -236,3 +236,56 @@ describe('#179 matchvyn förklarar gråa knappar', () => {
     expect(screen.getByRole('button', { name: /Paus/ }).getAttribute('title')).toBeNull();
   });
 });
+
+describe('#187 byt lagnamn direkt i matchvyn', () => {
+  function showTeams() {
+    const onTeamChange = vi.fn();
+    renderWithI18n(
+      <MatchView
+        profile={profile(buttons)}
+        playing={null}
+        now={0}
+        onPress={vi.fn()}
+        onTeamChange={onTeamChange}
+      />,
+    );
+    return { onTeamChange };
+  }
+
+  it('#187 hemmalagets namn ändras från matchvyn', () => {
+    const { onTeamChange } = showTeams();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: sv['match.editTeam'].replace('{team}', sv['match.group.home']),
+      }),
+    );
+    const input = screen.getByLabelText<HTMLInputElement>(sv['settings.homeTeam']);
+    expect(input.value).toBe('Vikingarna');
+    fireEvent.input(input, { target: { value: 'IFK' } });
+    expect(onTeamChange).toHaveBeenLastCalledWith('home', 'IFK');
+  });
+
+  it('#187 bortalagets namn ändras och fältet stängs med Klar', () => {
+    const { onTeamChange } = showTeams();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: sv['match.editTeam'].replace('{team}', sv['match.group.away']),
+      }),
+    );
+    fireEvent.input(screen.getByLabelText(sv['settings.awayTeam']), {
+      target: { value: 'Örnarna B' },
+    });
+    expect(onTeamChange).toHaveBeenLastCalledWith('away', 'Örnarna B');
+    fireEvent.click(screen.getByRole('button', { name: sv['match.teamDone'] }));
+    expect(screen.queryByLabelText(sv['settings.awayTeam'])).toBeNull();
+  });
+
+  it('#187 utan möjlighet att ändra visas ingen ändraknapp', () => {
+    show();
+    expect(
+      screen.queryByRole('button', {
+        name: sv['match.editTeam'].replace('{team}', sv['match.group.home']),
+      }),
+    ).toBeNull();
+  });
+});

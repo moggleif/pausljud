@@ -11,6 +11,7 @@ import { renderWithI18n } from '../test/renderWithI18n';
 import { createButtonsControl } from '../app/buttons';
 import { createSettingsControl } from '../app/settings';
 import { parseAppData, SCHEMA_VERSION } from '../model/model';
+import { defaultButtons } from '../model/templates';
 import type { StorageStatus } from '../storage/appStore';
 import type { Persistence } from '../storage/persist';
 import { App, type LoadedSpotify } from './App';
@@ -295,5 +296,74 @@ describe('#195 påminnelsen sparar utan inloggningen', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: sv['data.reminder.save'] }));
     expect(backup).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('#187 lagnamn i matchvyn', () => {
+  function renderTeams() {
+    const base = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    const clip = { trackUri: 'local:tuta', startMs: 0, endMs: null };
+    const withSound = defaultButtons().map((b, i) => (i === 0 ? { ...b, clips: [clip] } : b));
+    const data = signal({
+      ...base,
+      profiles: base.profiles.map((p) => ({ ...p, buttons: withSound })),
+    });
+    const store = {
+      data,
+      update: (change: (d: typeof data.value) => typeof data.value) => {
+        data.value = change(data.value);
+      },
+    };
+    const settings = createSettingsControl(store);
+    const onPress = vi.fn();
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        settings={settings}
+        match={{ profile: settings.profile, playing: signal(null), now: signal(0), onPress }}
+        initialView="match"
+      />,
+    );
+    return { settings, onPress };
+  }
+
+  it('#187 ändringen syns i rubriken och i inställningarna', async () => {
+    const { settings } = renderTeams();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: sv['match.editTeam'].replace('{team}', sv['match.group.away']),
+      }),
+    );
+    fireEvent.input(screen.getByLabelText(sv['settings.awayTeam']), {
+      target: { value: 'Örnarna' },
+    });
+    expect(settings.profile.value.awayTeam).toBe('Örnarna');
+    fireEvent.click(screen.getByRole('button', { name: sv['match.teamDone'] }));
+    expect(
+      screen.getByRole('heading', { name: `${sv['match.group.away']} · Örnarna` }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    const field = await screen.findByLabelText<HTMLInputElement>(sv['settings.awayTeam']);
+    expect(field.value).toBe('Örnarna');
+  });
+
+  it('#187 snabbtangenterna startar inget medan man skriver ett lagnamn', () => {
+    const { onPress } = renderTeams();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: sv['match.editTeam'].replace('{team}', sv['match.group.home']),
+      }),
+    );
+    const input = screen.getByLabelText(sv['settings.homeTeam']);
+    fireEvent.keyDown(input, { key: 'm' });
+    expect(onPress).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'm' });
+    expect(onPress).toHaveBeenCalledOnce();
   });
 });

@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import { COLUMNS, hasSound, placedButtons, type Column, type Placed } from '../../model/sides';
-import type { Profile } from '../../model/types';
+import type { Profile, Side } from '../../model/types';
 import { formatDuration } from '../../util/time';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
@@ -19,6 +20,8 @@ interface MatchViewProps {
   now: number;
   /** Får sidans nyckel, så att hemma och borta spelar var sitt ljud (#169). */
   onPress: (key: string) => void;
+  /** Ändrar ett lagnamn direkt i matchvyn (#187). */
+  onTeamChange?: (side: Side, name: string) => void;
   /** Öppnar Knappar, när ingen knapp har ljud än (#179). */
   onAddSounds?: () => void;
   /** Matchlägesraden, som delar rad med det som spelas (#183). */
@@ -42,11 +45,76 @@ function NoSounds({ onAddSounds }: { onAddSounds?: () => void }) {
   );
 }
 
-function GroupHeading({ group, profile }: { group: Column; profile: Profile }) {
+const TEAM_MAX_LENGTH = 60;
+
+interface TeamProps {
+  side: Side;
+  team: string;
+  onTeamChange: (side: Side, name: string) => void;
+}
+
+/** Fältet för ett lagnamn, som sparas medan man skriver (#187). */
+function TeamField({ side, team, onTeamChange, onDone }: TeamProps & { onDone: () => void }) {
+  const { t } = useI18n();
+  const id = `match-team-${side}`;
+  return (
+    <form
+      class="team-field"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onDone();
+      }}
+    >
+      <label for={id}>{t(side === 'home' ? 'settings.homeTeam' : 'settings.awayTeam')}</label>
+      <input
+        id={id}
+        value={team}
+        maxLength={TEAM_MAX_LENGTH}
+        autoFocus
+        onInput={(e) => onTeamChange(side, e.currentTarget.value)}
+      />
+      <button type="submit" class="secondary">
+        {t('match.teamDone')}
+      </button>
+    </form>
+  );
+}
+
+/** Knappen som öppnar fältet för lagnamnet (#187). */
+function TeamEditor(props: TeamProps) {
+  const { t } = useI18n();
+  const [editing, setEditing] = useState(false);
+  if (editing) return <TeamField {...props} onDone={() => setEditing(false)} />;
+  return (
+    <button
+      type="button"
+      class="secondary edit-team"
+      aria-label={t('match.editTeam', { team: t(`match.group.${props.side}`) })}
+      onClick={() => setEditing(true)}
+    >
+      <span aria-hidden="true">✏️</span>
+    </button>
+  );
+}
+
+interface GroupHeadingProps {
+  group: Column;
+  profile: Profile;
+  onTeamChange?: (side: Side, name: string) => void;
+}
+
+function GroupHeading({ group, profile, onTeamChange }: GroupHeadingProps) {
   const { t } = useI18n();
   const team = { home: profile.homeTeam, general: '', away: profile.awayTeam }[group];
   const label = t(`match.group.${group}`);
-  return <h2 id={`group-${group}`}>{team ? `${label} · ${team}` : label}</h2>;
+  const heading = <h2 id={`group-${group}`}>{team ? `${label} · ${team}` : label}</h2>;
+  if (group === 'general' || !onTeamChange) return heading;
+  return (
+    <div class="group-head">
+      {heading}
+      <TeamEditor side={group} team={team} onTeamChange={onTeamChange} />
+    </div>
+  );
 }
 
 function MatchButton({
@@ -124,7 +192,7 @@ export function MatchView(props: MatchViewProps) {
             class={`match-group match-group-${group}`}
             aria-labelledby={`group-${group}`}
           >
-            <GroupHeading group={group} profile={profile} />
+            <GroupHeading group={group} profile={profile} onTeamChange={props.onTeamChange} />
             <div class="match-buttons">
               {placed
                 .filter((p) => p.column === group)
