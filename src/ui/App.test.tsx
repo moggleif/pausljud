@@ -485,3 +485,57 @@ describe('#243 Visa introduktionen och inget Kom igång-kort', () => {
     expect(screen.queryByRole('heading', { name: 'Kom igång' })).toBeNull();
   });
 });
+
+describe('#260 avsluta matchläge', () => {
+  function renderWithMode(active: boolean) {
+    const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    const mode = {
+      active: signal(active),
+      ready: signal(true),
+      start: vi.fn(),
+      stop: vi.fn(),
+    };
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://pausljud.se/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        match={{
+          mode,
+          profile: signal(data.profiles[0]!),
+          playing: signal(null),
+          now: signal(0),
+          onPress: vi.fn(),
+        }}
+        initialView="match"
+      />,
+    );
+    return mode;
+  }
+
+  it('#260 med matchläget på finns Avsluta matchläge efter knapparna', () => {
+    const mode = renderWithMode(true);
+    const stop = screen.getByRole('button', { name: sv['matchMode.stop'] });
+    const general = screen.getByRole('region', {
+      name: new RegExp(`^${sv['match.group.general']}`),
+    });
+    expect(!!(general.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    fireEvent.click(stop);
+    expect(mode.stop).toHaveBeenCalledOnce();
+  });
+
+  it('#260 utan matchläge finns ingen Avsluta-knapp', () => {
+    renderWithMode(false);
+    expect(screen.queryByRole('button', { name: sv['matchMode.stop'] })).toBeNull();
+  });
+
+  it('#260 texten finns på svenska och engelska', async () => {
+    const { en } = await import('../i18n/en');
+    expect(sv['matchMode.stop']).toBeTruthy();
+    expect(en['matchMode.stop']).toBeTruthy();
+  });
+});

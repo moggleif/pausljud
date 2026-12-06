@@ -325,6 +325,21 @@ test.describe('#257 Hemma och Borta i jämnhöjd', () => {
   });
 });
 
+test.describe('#260 avsluta matchläge', () => {
+  test('#260 matchläget startas och avslutas i matchvyn', async ({ page }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    const start = page.getByRole('button', { name: sv['matchMode.start'], exact: true });
+    await start.click();
+    await expect(page.getByText(sv['matchMode.active'])).toBeVisible();
+    const stop = page.getByRole('button', { name: sv['matchMode.stop'], exact: true });
+    await stop.click();
+    await expect(start).toBeVisible();
+    await expect(stop).toHaveCount(0);
+  });
+});
+
 /** Inställningsvyns egen fil i bygget (#171). */
 const isSettingsChunk = (url: string) => /\/assets\/SettingsPage-[^/]+\.js$/.test(url);
 
