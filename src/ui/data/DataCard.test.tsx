@@ -196,3 +196,23 @@ describe('#31 ZIP med ljudfiler', () => {
     expect(control.prepareImport).not.toHaveBeenCalled();
   });
 });
+
+describe('#177 lagringsraden i Data-kortet', () => {
+  const control = () => ({
+    backup: vi.fn(async () => {}),
+    share: vi.fn(async () => {}),
+    prepareImport: vi.fn(() => 'notPausljud' as const),
+    eraseAll: vi.fn(async () => {}),
+    lastBackup: signal<Date | null>(null),
+  });
+
+  it('#177 kortet säger om webbläsaren kan rensa', () => {
+    renderWithI18n(<DataCard control={control()} persistence="denied" />);
+    expect(screen.getByText(sv['storage.notPersisted'])).toBeTruthy();
+  });
+
+  it('#177 kortet säger om webbläsaren behåller data', () => {
+    renderWithI18n(<DataCard control={control()} persistence="granted" />);
+    expect(screen.getByText(sv['storage.persisted'])).toBeTruthy();
+  });
+});

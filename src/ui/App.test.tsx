@@ -161,12 +161,25 @@ describe('#183 kompakt matchvy', () => {
     expect(screen.queryByText(sv['storage.notPersisted'])).toBeNull();
   });
 
-  it('#183 inställningarna har kvar slogan, språkknapp och lagringsraden', () => {
+  // Lagringsraden flyttades till Data-kortet i #177.
+  it('#183 inställningarna har kvar slogan och språkknapp', () => {
     renderMatch();
     fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
     expect(screen.getByText(sv['app.tagline'])).toBeTruthy();
     expect(screen.getByRole('button', { name: sv['lang.switchTo'] })).toBeTruthy();
-    expect(screen.getByText(sv['storage.notPersisted'])).toBeTruthy();
+  });
+
+  it('#177 lagringsraden visas inte överst i inställningarna', async () => {
+    renderMatch();
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    await screen.findByRole('heading', { name: sv['spotify.title'] });
+    expect(screen.queryByText(sv['storage.notPersisted'])).toBeNull();
+  });
+
+  it('#177 att lagring saknas visas fortfarande överst i inställningarna', () => {
+    renderMatch('unavailable');
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    expect(screen.getByRole('alert').textContent).toBe(sv['storage.unavailable']);
   });
 
   it('#183 att lagring saknas visas även i matchvyn', () => {
