@@ -1,5 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { SettingsControl } from '../app/settings';
 import type { ButtonsControl } from '../app/buttons';
 import { LazyButtonEditor } from './editor/LazyButtonEditor';
@@ -21,7 +21,7 @@ import type { LoadedSpotify } from './panelTypes';
 import type { DataControl } from './data/DataCard';
 import { ProfileSelect, type ProfilesControl } from './settings/ProfileSelect';
 import { LazySettingsPage } from './settings/LazySettingsPage';
-import type { GettingStartedControl, SettingsTarget } from './settings/SettingsPage';
+import type { SettingsTarget } from './settings/SettingsPage';
 import type { SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
@@ -49,8 +49,6 @@ export interface AppProps {
   onStop: () => void;
   /** Vyn som visas först: matchen med sparad inloggning, annars inställningarna (#81). */
   initialView?: View;
-  /** Vyn att byta till när sparad data har lästs in, om användaren inte redan bytt (#181). */
-  startView?: ReadonlySignal<View | null>;
   /** Inställningsvyns ändringar (#81). */
   settings?: SettingsControl;
   /** Knappredigeraren och hur en låt hämtas från Spotify (#22). */
@@ -81,8 +79,6 @@ export interface AppProps {
   intro?: IntroControl;
   /** Guiden steg för steg (#241). */
   guide?: GuideControl;
-  /** Kortet Kom igång (#173). */
-  gettingStarted?: GettingStartedControl;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
   showStopKeys?: boolean;
 }
@@ -201,7 +197,7 @@ function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
     );
   if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
   if (view === 'about') return <AboutPage version={props.version ?? ''} />;
-  return <LazySettingsPage {...props} target={target} go={go} />;
+  return <LazySettingsPage {...props} target={target} />;
 }
 
 /** Introt hämtas bara när det ska visas (#239). */
@@ -240,16 +236,10 @@ function StopArea({ onStop, showStopKeys = true, enginePlaying, match }: AppProp
 export function App(props: AppProps) {
   const [view, setView] = useState<View>(props.initialView ?? 'settings');
   const [target, setTarget] = useState<Target | null>(null);
-  const [navigated, setNavigated] = useState(false);
   const go: Go = (next, nextTarget) => {
-    setNavigated(true);
     setView(next);
     setTarget(nextTarget ?? null);
   };
-  const start = props.startView?.value ?? null;
-  useEffect(() => {
-    if (start && !navigated) setView(start);
-  }, [start, navigated]);
   const { storage } = props;
   const editing = useMatchEdit(props.buttons);
 
@@ -261,6 +251,7 @@ export function App(props: AppProps) {
           onNavigate={(next) => go(next)}
           version={props.version ?? ''}
           update={props.update}
+          intro={props.guide && { show: props.guide.open, done: props.guide.done.value }}
         />
         {props.install && <InstallRow control={props.install} />}
         <main>

@@ -10,8 +10,7 @@ import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { previewRequest } from './audio/buttonPlay';
 import { createAudioEngine } from './audio/engine';
 import type { Button, Clip, Profile, Settings, Track } from './model/types';
-import { needsSpotifyWarning, startView } from './app/sources';
-import { createGettingStarted, gettingStartedSteps } from './app/gettingStarted';
+import { needsSpotifyWarning } from './app/sources';
 import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, isIos, type BrowserReport } from './browser/check';
@@ -442,38 +441,12 @@ async function spotifyParts(loader: Loader) {
   return parts;
 }
 
-/** Kortet Kom igång: stegen följer inloggning, knapparnas ljud och matchläget (#173). */
-function createStart(
-  store: KeyValueStore,
-  loader: Loader,
-  match: { profile: ReadonlySignal<Profile>; mode: { active: ReadonlySignal<boolean> } },
-) {
-  const start = createGettingStarted(store);
-  const steps = computed(() =>
-    gettingStartedSteps({
-      spotifyConnected: loader.parts.value?.session.loggedIn.value === true,
-      buttons: match.profile.value.buttons,
-      matchStarted: match.mode.active.value,
-    }),
-  );
-  return { steps, dismissed: start.dismissed, dismiss: () => start.dismiss() };
-}
-
-/** Vyn att öppna när sparad data har lästs in (#181). */
-const startViewWhenLoaded = (appStore: AppStore, loggedIn: boolean, profile: { value: Profile }) =>
-  computed(() =>
-    appStore.status.value === 'loading'
-      ? null
-      : startView({ loggedIn, buttons: profile.value.buttons }),
-  );
-
 /** Kopplar ihop hela appen och visar den i `root`. */
 function startApp(win: Window, root: HTMLElement) {
   const store = createLocalStore(browserStorage(win));
   const i18n = createI18n({ store, root: win.document.documentElement });
   const { loader, pending } = createSpotify(win, store);
   const appStore = createStorage(win);
-  const loggedIn = hasSpotifyLogin(store, win.location.href);
   const backupStatus = createBackupStatus({ store, now: () => Date.now() });
   const local = createLocalAudio(win);
   const { engine, match, enginePlaying, preview, previewTrack } = createMatch(win, appStore, {
@@ -496,7 +469,6 @@ function startApp(win: Window, root: HTMLElement) {
         profiles={createProfilesControl(appStore, () => win.crypto.randomUUID())}
         data={createData(win, appStore, { store, i18n, status: backupStatus, local })}
         backupDue={computed(() => hasSomethingToSave(appStore.data.value) && backupStatus.due())}
-        gettingStarted={createStart(store, loader, match)}
         buttons={{
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
           loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),
@@ -506,8 +478,7 @@ function startApp(win: Window, root: HTMLElement) {
           previewTrack,
           addFiles: (files) => local.addFiles(files),
         }}
-        initialView={loggedIn ? 'match' : 'settings'}
-        startView={startViewWhenLoaded(appStore, loggedIn, match.profile)}
+        initialView="match"
         enginePlaying={enginePlaying}
         showStopKeys={hasKeyboardHint((query) => win.matchMedia(query).matches)}
         onStop={() => {
