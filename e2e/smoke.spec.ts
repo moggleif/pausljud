@@ -165,3 +165,20 @@ test.describe('#81 vyerna', () => {
     await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
   });
 });
+
+/** Knappredigerarens egen fil i bygget (#146). */
+const isEditorChunk = (url: string) => /\/assets\/ButtonEditor-[^/]+\.js$/.test(url);
+
+test.describe('#146 knappredigeraren laddas först när den behövs', () => {
+  test('#146 redigeraren hämtas först när vyn Knappar öppnas', async ({ page }) => {
+    await fakeSpotify(page);
+    const scripts = localScripts(page);
+    await page.goto('./');
+    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(scripts.filter(isEditorChunk)).toEqual([]);
+    await page.getByRole('button', { name: sv['nav.buttons'] }).click();
+    await expect(page.getByRole('heading', { name: sv['editor.title'] })).toBeVisible();
+    expect(scripts.filter(isEditorChunk)).toHaveLength(1);
+  });
+});

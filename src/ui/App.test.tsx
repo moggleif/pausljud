@@ -8,6 +8,8 @@ import type { SpotifyErrorCode } from '../spotify/errors';
 import type { PlaybackTarget } from '../spotify/playback';
 import type { WebPlayerStatus } from '../spotify/webPlayer';
 import { renderWithI18n } from '../test/renderWithI18n';
+import { createButtonsControl } from '../app/buttons';
+import { parseAppData, SCHEMA_VERSION } from '../model/model';
 import { App, type LoadedSpotify } from './App';
 
 function cardSession(loggedIn: boolean, name: string | null) {
@@ -106,5 +108,28 @@ describe('#19 STOPP i alla vyer', () => {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(sv['stop.label']) }));
     }
     expect(onStop).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('#146 knappvyn laddas när den öppnas', () => {
+  it('#146 knappredigeraren visas när vyn Knappar öppnas', async () => {
+    const control = createButtonsControl(
+      { data: signal(parseAppData({ schemaVersion: SCHEMA_VERSION })), update: vi.fn() },
+      () => 'id',
+    );
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        buttons={{ control, loadTrack: vi.fn() }}
+        initialView="buttons"
+      />,
+    );
+    expect(await screen.findByRole('heading', { name: sv['editor.title'] })).toBeTruthy();
   });
 });
