@@ -177,7 +177,7 @@ test.describe('#146 knappredigeraren laddas först när den behövs', () => {
     await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(scripts.filter(isEditorChunk)).toEqual([]);
-    await page.getByRole('button', { name: sv['nav.buttons'] }).click();
+    await page.getByRole('button', { name: sv['nav.buttons'], exact: true }).click();
     await expect(page.getByRole('heading', { name: sv['editor.title'] })).toBeVisible();
     expect(scripts.filter(isEditorChunk)).toHaveLength(1);
   });
