@@ -3,6 +3,7 @@ export const sv = {
   'app.title': 'Pausljud',
   'app.tagline': 'Musik från sekretariatet, med ett knapptryck.',
   'lang.switchTo': 'English',
+  'app.loading': 'Laddar …',
   'spotify.loggedInAs': 'Ansluten som {name}',
   'browser.advice.firefox':
     'Firefox: öppna Inställningar, sök på "DRM" och kryssa i "Spela DRM-kontrollerat innehåll". Ladda sedan om sidan.',

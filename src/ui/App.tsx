@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import type { SettingsControl } from '../app/settings';
 import { SettingsView } from './settings/SettingsView';
 import type { ButtonsControl } from '../app/buttons';
-import { ButtonEditor } from './editor/ButtonEditor';
+import { LazyButtonEditor } from './editor/LazyButtonEditor';
 import type { LoadModelTrack, TrackSearch } from './editor/TrackAdder';
 import type { ClipPreview } from './clip/ClipEditor';
 import { TopBar, type View } from './TopBar';
@@ -155,7 +155,7 @@ function SettingsSection({ props }: { props: AppProps }) {
 
 function ViewContent({ view, props }: { view: View; props: AppProps }) {
   if (view === 'match') return <MatchSection match={props.match} profiles={props.profiles} />;
-  if (view === 'buttons' && props.buttons) return <ButtonEditor {...props.buttons} />;
+  if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
   return <SettingsSection props={props} />;
 }
 

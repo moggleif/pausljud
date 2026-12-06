@@ -2,13 +2,19 @@
   {
     "name": "JavaScript vid start",
     "path": "dist/assets/index-*.js",
-    "limit": "34 kB",
+    "limit": "32 kB",
     "gzip": true
   },
   {
     "name": "Spotify-delen, laddas när den behövs (#105)",
     "path": "dist/assets/spotifyParts-*.js",
     "limit": "5 kB",
+    "gzip": true
+  },
+  {
+    "name": "Knappredigeraren, laddas när vyn öppnas (#146)",
+    "path": ["dist/assets/ButtonEditor-*.js", "dist/assets/search-*.js"],
+    "limit": "6 kB",
     "gzip": true
   },
   {
