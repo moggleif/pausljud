@@ -490,7 +490,10 @@ test.describe('#241 guiden steg för steg', () => {
     const errors = collectErrors(page);
     await fakeSpotify(page, { firstVisit: true });
     await page.goto('./');
-    await page.getByRole('button', { name: sv['intro.start'] }).click();
+    await page
+      .getByRole('dialog', { name: sv['intro.title'] })
+      .getByRole('button', { name: sv['intro.start'] })
+      .click();
     const guide = page.getByRole('dialog', { name: sv['guide.title'] });
     await expect(guide).toBeVisible();
     expect(await accessibilityViolations(page)).toEqual([]);
@@ -517,7 +520,10 @@ test.describe('#241 guiden steg för steg', () => {
   }) => {
     await fakeSpotify(page, { firstVisit: true });
     await page.goto('./');
-    await page.getByRole('button', { name: sv['intro.start'] }).click();
+    await page
+      .getByRole('dialog', { name: sv['intro.title'] })
+      .getByRole('button', { name: sv['intro.start'] })
+      .click();
     const guide = page.getByRole('dialog', { name: sv['guide.title'] });
     await guide.getByRole('button', { name: sv['guide.next'], exact: true }).click();
     await guide.getByRole('button', { name: sv['guide.next'], exact: true }).click();
