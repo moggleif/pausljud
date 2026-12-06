@@ -27,14 +27,14 @@ function Identity({ version, update }: Pick<TopBarProps, 'version' | 'update'>) 
       </h1>
     );
   }
-  const label = [t('app.title'), version, t('update.check')].filter(Boolean).join('. ');
   const message = update.message.value;
+  // Det synliga namnet och versionen ingår i knappens namn, så att röststyrning hittar den.
   return (
     <>
       <h1 class="identity">
-        <button type="button" class="identity-button" aria-label={label} onClick={update.check}>
-          <span class="name">{t('app.title')}</span>
-          {versionLine}
+        <button type="button" class="identity-button" onClick={update.check}>
+          <span class="name">{t('app.title')}</span> {versionLine}
+          <span class="visually-hidden"> {t('update.check')}</span>
         </button>
       </h1>
       <p role="status" class="update-message">
