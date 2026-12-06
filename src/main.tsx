@@ -287,5 +287,14 @@ function startApp(win: Window, root: HTMLElement) {
   );
 }
 
+/** Service workern gör att appen startar utan internet (#34). Bara i bygget. */
+function registerServiceWorker(win: Window) {
+  if (!import.meta.env.PROD || !('serviceWorker' in win.navigator)) return;
+  win.navigator.serviceWorker.register('./sw.js').catch(() => {
+    // Utan service worker fungerar appen ändå, bara inte offline.
+  });
+}
+
 const root = document.getElementById('app');
 if (root) startApp(window, root);
+registerServiceWorker(window);

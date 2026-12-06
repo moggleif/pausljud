@@ -182,3 +182,28 @@ test.describe('#146 knappredigeraren laddas först när den behövs', () => {
     expect(scripts.filter(isEditorChunk)).toHaveLength(1);
   });
 });
+
+test.describe('#34 installera och använd offline', () => {
+  test('#34 sidan har ett manifest', async ({ page }) => {
+    await fakeSpotify(page);
+    await page.goto('./');
+    const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+    expect(href).toBe('./manifest.webmanifest');
+    const manifest = (await (await page.request.get(href!)).json()) as { display: string };
+    expect(manifest.display).toBe('standalone');
+  });
+
+  test('#34 appen startar utan internet efter första besöket', async ({ page, context }) => {
+    await fakeSpotify(page);
+    await page.goto('./');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await context.setOffline(false);
+  });
+});
