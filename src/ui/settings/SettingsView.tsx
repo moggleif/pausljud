@@ -3,7 +3,8 @@ import { useState } from 'preact/hooks';
 import type { SettingsControl } from '../../app/settings';
 import type { Lang } from '../../i18n';
 import { useI18n } from '../i18nContext';
-import { ProfileField, type ProfilesControl } from './ProfileField';
+import { ProfileField } from './ProfileField';
+import type { ProfilesControl } from './ProfileSelect';
 
 const MS_PER_S = 1_000;
 

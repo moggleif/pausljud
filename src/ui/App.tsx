@@ -1,21 +1,19 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
 import type { SettingsControl } from '../app/settings';
-import { SettingsView } from './settings/SettingsView';
 import type { ButtonsControl } from '../app/buttons';
 import { LazyButtonEditor } from './editor/LazyButtonEditor';
 import type { LoadModelTrack, TrackSearch } from './editor/TrackAdder';
 import type { ClipPreview } from './clip/ClipEditor';
 import { TopBar, type View } from './TopBar';
 import type { BrowserReport } from '../browser/check';
-import { BrowserCheckCard } from './BrowserCheckCard';
 import { Footer } from './Footer';
-import type { PanelSession, PanelWeb } from './panelTypes';
-import { PlaybackCard } from './PlaybackCard';
-import { DataCard, type DataControl } from './data/DataCard';
-import { BackupReminder } from './settings/BackupReminder';
-import { ProfileSelect, type ProfilesControl } from './settings/ProfileField';
-import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
+import type { LoadedSpotify } from './panelTypes';
+import type { DataControl } from './data/DataCard';
+import { ProfileSelect, type ProfilesControl } from './settings/ProfileSelect';
+import { LazySettingsPage } from './settings/LazySettingsPage';
+import type { SettingsTarget } from './settings/SettingsPage';
+import type { SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
 import type { Profile } from '../model/types';
@@ -25,11 +23,7 @@ import { StorageNotice } from './StorageNotice';
 import type { StorageStatus } from '../storage/appStore';
 import type { Persistence } from '../storage/persist';
 
-/** Spotify-delen som sidan visar när den har laddats (#105). */
-export interface LoadedSpotify {
-  session: SpotifyCardSession & PanelSession;
-  web: PanelWeb;
-}
+export type { LoadedSpotify } from './panelTypes';
 
 export interface AppProps {
   report: Signal<BrowserReport | null>;
@@ -133,46 +127,8 @@ function StorageState({ storage, view }: Pick<AppProps, 'storage'> & { view: Vie
   return <StorageNotice status={storage.status.value} persistence={persistence} />;
 }
 
-/** Ett kort som vyn ska rulla till när den öppnas (#179). */
-type Target = 'spotify';
+type Target = SettingsTarget;
 type Go = (view: View, target?: Target) => void;
-
-interface SpotifyPartsProps {
-  loaded: LoadedSpotify | null;
-  props: AppProps;
-  target: Target | null;
-}
-
-/** Webbläsarkontrollen, Spotify-kortet och valet av enhet, som hör till inställningarna. */
-function SpotifyParts({ loaded, props, target }: SpotifyPartsProps) {
-  return (
-    <>
-      <BrowserCheckCard report={props.report.value} />
-      <SpotifyCard
-        session={loaded?.session ?? props.pendingSession}
-        clientId={props.clientId()}
-        redirectUri={props.redirectUri}
-        copyText={props.copyText}
-        scrollIntoView={target === 'spotify'}
-      />
-      {loaded?.session.loggedIn.value && <PlaybackCard session={loaded.session} web={loaded.web} />}
-    </>
-  );
-}
-
-function SettingsSection({ props, target }: { props: AppProps; target: Target | null }) {
-  const parts = <SpotifyParts loaded={props.spotify.value} props={props} target={target} />;
-  if (!props.settings) return parts;
-  return (
-    <>
-      <BackupReminder due={props.backupDue?.value === true} />
-      <SettingsView control={props.settings} profiles={props.profiles}>
-        {parts}
-        {props.data && <DataCard control={props.data} />}
-      </SettingsView>
-    </>
-  );
-}
 
 interface ViewContentProps {
   view: View;
@@ -185,7 +141,7 @@ function ViewContent({ view, props, target, go }: ViewContentProps) {
   if (view === 'match')
     return <MatchSection match={props.match} profiles={props.profiles} go={go} />;
   if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
-  return <SettingsSection props={props} target={target} />;
+  return <LazySettingsPage {...props} target={target} />;
 }
 
 export function App(props: AppProps) {
