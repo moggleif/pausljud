@@ -1,7 +1,7 @@
 import { computed, type ReadonlySignal } from '@preact/signals';
 import type { AppData, Button, Profile, Side, Sound, Track } from '../model/types';
 import { EMPTY_SOUND, soundOf } from '../model/sides';
-import { defaultButtons } from '../model/templates';
+import { defaultButtons, presetTracks } from '../model/templates';
 import { activeProfile } from './match';
 
 interface AppStoreLike {
@@ -38,10 +38,17 @@ const updateActive = (data: AppData, change: (profile: Profile) => Profile): App
   return { ...data, profiles: data.profiles.map((p) => (p.id === id ? change(p) : p)) };
 };
 
+/** De förvalda låtarna i biblioteket, utan dubbletter (#211). */
+function withPresetTracks(profile: Profile): Profile {
+  const known = new Set(profile.tracks.map((t) => t.uri));
+  const fresh = presetTracks(profile.buttons).filter((t) => !known.has(t.uri));
+  return { ...profile, tracks: [...profile.tracks, ...fresh] };
+}
+
 /** Lägger in standardknapparna i en profil utan knappar (#22). Namnen följer språket (#5). */
 export function withDefaultButtons(data: AppData): AppData {
   return updateActive(data, (p) =>
-    p.buttons.length > 0 ? p : { ...p, buttons: defaultButtons() },
+    p.buttons.length > 0 ? p : withPresetTracks({ ...p, buttons: defaultButtons() }),
   );
 }
 

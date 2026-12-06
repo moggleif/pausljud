@@ -1,5 +1,6 @@
 import { parseProfile, SCHEMA_VERSION } from './model';
 import type { AppData, Button, Profile } from './types';
+import { presetTracks } from './templates';
 
 const MAX_NAME = 60;
 
@@ -18,7 +19,11 @@ export function addProfile(
   buttons: readonly Button[],
 ): AppData {
   const empty = parseProfile({ schemaVersion: SCHEMA_VERSION, id, name: cleanName(name) });
-  return withProfile(data, { ...empty, buttons: buttons.map((b) => ({ ...b })) });
+  return withProfile(data, {
+    ...empty,
+    buttons: buttons.map((b) => ({ ...b })),
+    tracks: presetTracks(buttons),
+  });
 }
 
 export function renameProfile(data: AppData, id: string, name: string): AppData {

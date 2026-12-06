@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
 import { sv } from '../i18n/sv';
 import { parseProfile, SCHEMA_VERSION } from './model';
-import { SPORTS, templateButtons } from './templates';
+import { presetTracks, SPORTS, templateButtons } from './templates';
 
 describe('#33 mallar per sport', () => {
   it('#33 det finns mallar för bandy, innebandy, basket och ishockey', () => {
@@ -11,17 +11,16 @@ describe('#33 mallar per sport', () => {
 
   it.each(SPORTS)('#33 mallen %s går igenom valideringen', (sport) => {
     const buttons = templateButtons(sport);
-    const parsed = parseProfile({ schemaVersion: SCHEMA_VERSION, id: 'p', buttons });
+    const tracks = presetTracks(buttons);
+    const parsed = parseProfile({ schemaVersion: SCHEMA_VERSION, id: 'p', buttons, tracks });
     expect(parsed.buttons).toEqual(buttons);
   });
 
-  it.each(SPORTS)('#33 mallen %s har knappar men inga låtar', (sport) => {
+  // Mallarna har förvalda låtar sedan #211, men inget intro.
+  it.each(SPORTS)('#33 mallen %s har knappar utan intro', (sport) => {
     const buttons = templateButtons(sport);
     expect(buttons.length).toBeGreaterThanOrEqual(4);
-    for (const b of buttons) {
-      expect(b.clips).toEqual([]);
-      expect(b.intro).toBeNull();
-    }
+    for (const b of buttons) expect(b.intro).toBeNull();
   });
 
   it.each(SPORTS)('#33 mallen %s har olika snabbtangenter och id', (sport) => {

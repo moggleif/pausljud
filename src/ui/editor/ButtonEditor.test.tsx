@@ -9,6 +9,7 @@ import { createAppStore } from '../../storage/appStore';
 import { openIndexedDb } from '../../storage/documents';
 import { renderWithI18n } from '../../test/renderWithI18n';
 import { ButtonEditor } from './ButtonEditor';
+import { withoutPresetSongs } from '../../test/withoutPresetSongs';
 
 const SONG: Track = {
   uri: 'spotify:track:4cOdK2wGLETKBW3PvgPWqT',
@@ -21,7 +22,8 @@ const SONG: Track = {
 async function show({ defaults = true } = {}) {
   const store = createAppStore({ open: () => openIndexedDb(new IDBFactory()) });
   await store.load();
-  if (defaults) store.update(withDefaultButtons);
+  // Utan de förvalda låtarna (#211), så att testerna börjar från knappar utan ljud.
+  if (defaults) store.update((d) => withoutPresetSongs(withDefaultButtons(d)));
   let next = 0;
   const control = createButtonsControl(store, () => `ny${++next}`);
   const loadTrack = vi.fn(async (id: string) => ({ ...SONG, uri: `spotify:track:${id}` }));
