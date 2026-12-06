@@ -896,3 +896,55 @@ label.inline {
   background: var(--text);
   pointer-events: none;
 }
+
+/* Pennan och ändra-läget i matchvyn (#220). */
+.edit-mode.on {
+  background: var(--warn);
+  color: #1a1200;
+  border-color: var(--warn);
+}
+
+.edit-hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--warn);
+}
+
+.match.editing .match-button {
+  outline: 2px dashed var(--warn);
+  outline-offset: 2px;
+}
+
+.match-edit {
+  font-size: 1rem;
+}
+
+.match-add {
+  min-height: 56px;
+  border-style: dashed;
+}
+
+/* Knappens formulär som ett blad över matchvyn (#220). */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sheet-body {
+  position: relative;
+  max-width: 760px;
+  margin: 24px auto calc(var(--stopbar-height) + 24px);
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+}
+
+.sheet-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}

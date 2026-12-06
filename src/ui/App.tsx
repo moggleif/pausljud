@@ -17,6 +17,7 @@ import type { GettingStartedControl, SettingsTarget } from './settings/SettingsP
 import type { SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
+import { useMatchEdit } from './match/useMatchEdit';
 import type { Profile } from '../model/types';
 import { DeviceSelect } from './DeviceSelect';
 import { StopBar } from './StopBar';
@@ -99,9 +100,13 @@ interface MatchSectionProps {
   settings?: SettingsControl;
   /** Enheten väljs också i matchvyn (#189). */
   spotify: LoadedSpotify | null;
+  /** Pennans ändra-läge och bladet med knappens formulär (#220). */
+  editing: MatchEditing;
 }
 
-function MatchSection({ match, profiles, go, settings, spotify }: MatchSectionProps) {
+type MatchEditing = ReturnType<typeof useMatchEdit>;
+
+function MatchSection({ match, profiles, go, settings, spotify, editing }: MatchSectionProps) {
   if (!match) return null;
   return (
     <>
@@ -114,6 +119,7 @@ function MatchSection({ match, profiles, go, settings, spotify }: MatchSectionPr
         onPress={match.onPress}
         onAddSounds={() => go('buttons')}
         onTeamChange={settings && ((side, name) => settings.setTeam(side, name))}
+        edit={editing.edit}
       >
         {match.mode && (
           <MatchModeBar
@@ -127,6 +133,7 @@ function MatchSection({ match, profiles, go, settings, spotify }: MatchSectionPr
           <DeviceSelect session={spotify.session} web={spotify.web} id="match-device" compact />
         )}
       </MatchView>
+      {editing.sheet}
     </>
   );
 }
@@ -143,8 +150,9 @@ function MatchNowPlaying({ match }: { match: AppMatch }) {
 }
 
 /** Snabbtangenterna gäller i alla vyer, utom när man skriver i ett fält (#20). */
-function MatchHotkeys({ match }: { match: AppMatch }) {
-  useHotkeys(match.profile.value.buttons, match.onPress);
+function MatchHotkeys({ match, editing }: { match: AppMatch; editing: boolean }) {
+  // I ändra-läget spelar inget (#220).
+  useHotkeys(editing ? [] : match.profile.value.buttons, match.onPress);
   return null;
 }
 
@@ -162,9 +170,10 @@ interface ViewContentProps {
   props: AppProps;
   target: Target | null;
   go: Go;
+  editing: MatchEditing;
 }
 
-function ViewContent({ view, props, target, go }: ViewContentProps) {
+function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
   if (view === 'match')
     return (
       <MatchSection
@@ -173,6 +182,7 @@ function ViewContent({ view, props, target, go }: ViewContentProps) {
         go={go}
         settings={props.settings}
         spotify={props.spotify.value}
+        editing={editing}
       />
     );
   if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
@@ -202,6 +212,7 @@ export function App(props: AppProps) {
     if (start && !navigated) setView(start);
   }, [start, navigated]);
   const { storage } = props;
+  const editing = useMatchEdit(props.buttons);
 
   return (
     <>
@@ -214,8 +225,8 @@ export function App(props: AppProps) {
         />
         <main>
           <StorageState storage={storage} />
-          <ViewContent view={view} props={props} target={target} go={go} />
-          {props.match && <MatchHotkeys match={props.match} />}
+          <ViewContent view={view} props={props} target={target} go={go} editing={editing} />
+          {props.match && <MatchHotkeys match={props.match} editing={editing.active} />}
         </main>
         <Footer />
       </div>

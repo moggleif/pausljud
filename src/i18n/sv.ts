@@ -213,6 +213,9 @@ export const sv = {
   'match.nothingPlaying': 'Inget spelas',
   'match.editTeam': 'Ändra lagnamn för {team}',
   'match.teamDone': 'Klar',
+  'match.editMode': 'Ändra-läge',
+  'match.editMode.hint':
+    'Ändra-läge: tryck på en knapp för att ändra den. Inget spelas förrän du stänger av pennan.',
   'match.noSounds': 'Knapparna har inga låtar än.',
   'match.addSounds': 'Lägg till låtar',
   'match.noSound': 'Inget ljud. Lägg till under Knappar.',

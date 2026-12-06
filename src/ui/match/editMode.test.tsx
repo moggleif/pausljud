@@ -1,0 +1,152 @@
+// @vitest-environment jsdom
+import { computed, signal } from '@preact/signals';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createButtonsControl } from '../../app/buttons';
+import { sv } from '../../i18n/sv';
+import { parseAppData, SCHEMA_VERSION } from '../../model/model';
+import { defaultButtons } from '../../model/templates';
+import type { AppData } from '../../model/types';
+import { renderWithI18n } from '../../test/renderWithI18n';
+import { App } from '../App';
+
+/** Matchvyn med riktiga knappar och knappredigerarens styrning. */
+function renderMatch(playing = false) {
+  const base = parseAppData({ schemaVersion: SCHEMA_VERSION });
+  const data = signal<AppData>({
+    ...base,
+    profiles: base.profiles.map((p) => ({ ...p, buttons: defaultButtons() })),
+  });
+  const store = {
+    data,
+    update: (change: (d: AppData) => AppData) => {
+      data.value = change(data.value);
+    },
+  };
+  let next = 0;
+  const control = createButtonsControl(store, () => `ny${++next}`);
+  const onPress = vi.fn();
+  const onStop = vi.fn();
+  renderWithI18n(
+    <App
+      report={signal(null)}
+      spotify={signal(null)}
+      pendingSession={{
+        loggedIn: signal(false),
+        userName: signal(null),
+        authError: signal(null),
+        connect: vi.fn(async () => {}),
+        disconnect: vi.fn(),
+      }}
+      clientId={() => ''}
+      redirectUri="https://pausljud.se/"
+      copyText={vi.fn(async () => {})}
+      onStop={onStop}
+      enginePlaying={signal(playing)}
+      buttons={{ control, loadTrack: vi.fn() }}
+      match={{
+        profile: computed(() => data.value.profiles[0]!),
+        playing: signal(null),
+        now: signal(0),
+        onPress,
+      }}
+      initialView="match"
+    />,
+  );
+  return { control, onPress, onStop };
+}
+
+const pencil = () => screen.getByRole('button', { name: new RegExp(sv['match.editMode']) });
+const region = (group: 'home' | 'general' | 'away') =>
+  screen.getByRole('region', { name: new RegExp(`^${sv[`match.group.${group}`]}`) });
+const goal = () =>
+  within(region('home')).getByRole('button', { name: new RegExp(sv['button.builtIn.goal']) });
+
+afterEach(cleanup);
+
+describe('#220 pennan för att ändra i matchvyn', () => {
+  it('#220 pennan slår på och av ändra-läget, och det syns tydligt', () => {
+    renderMatch();
+    expect(pencil().getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByText(sv['match.editMode.hint'])).toBeNull();
+    fireEvent.click(pencil());
+    expect(pencil().getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText(sv['match.editMode.hint'])).toBeTruthy();
+    fireEvent.click(pencil());
+    expect(pencil().getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByText(sv['match.editMode.hint'])).toBeNull();
+  });
+
+  it('#220 i ändra-läget öppnar en knapp sitt formulär och inget spelas', async () => {
+    const { onPress } = renderMatch();
+    fireEvent.click(pencil());
+    fireEvent.click(goal());
+    expect(onPress).not.toHaveBeenCalled();
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByRole('heading', { name: sv['button.builtIn.goal'] })).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole('button', { name: sv['editor.done'] }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(pencil().getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('#220 ✕ stänger formuläret och man är kvar i ändra-läget', async () => {
+    renderMatch();
+    fireEvent.click(pencil());
+    fireEvent.click(goal());
+    const sheet = await screen.findByRole('dialog');
+    fireEvent.click(within(sheet).getByRole('button', { name: sv['nav.close'] }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(pencil().getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('#220 snabbtangenterna spelar inget i ändra-läget', () => {
+    const { onPress } = renderMatch();
+    fireEvent.keyDown(document.body, { key: 'm' });
+    expect(onPress).toHaveBeenCalledOnce();
+    fireEvent.click(pencil());
+    fireEvent.keyDown(document.body, { key: 'm' });
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+
+  it('#220 utanför ändra-läget finns ingen Ny knapp i matchvyn', () => {
+    renderMatch();
+    expect(screen.queryByRole('button', { name: new RegExp(sv['editor.add']) })).toBeNull();
+  });
+
+  it('#220 Ny knapp skapar en knapp i rätt kolumn', async () => {
+    const { control } = renderMatch();
+    fireEvent.click(pencil());
+    const before = control.buttons.value.length;
+    fireEvent.click(
+      within(region('general')).getByRole('button', { name: new RegExp(sv['editor.add']) }),
+    );
+    expect(control.buttons.value).toHaveLength(before + 1);
+    expect(control.buttons.value.at(-1)?.group).toBe('general');
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.close'] }));
+    fireEvent.click(
+      within(region('away')).getByRole('button', { name: new RegExp(sv['editor.add']) }),
+    );
+    expect(control.buttons.value).toHaveLength(before + 2);
+    expect(control.buttons.value.at(-1)?.group).toBe('team');
+  });
+
+  it('#220 STOPP fungerar i ändra-läget', async () => {
+    const { onStop } = renderMatch(true);
+    fireEvent.click(pencil());
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(sv['stop.label']) }));
+    expect(onStop).toHaveBeenCalledOnce();
+    fireEvent.click(goal());
+    await screen.findByRole('dialog');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    await waitFor(() => expect(onStop).toHaveBeenCalledTimes(2));
+  });
+
+  it('#220 pennans texter finns på båda språken', async () => {
+    const { en } = await import('../../i18n/en');
+    for (const key of ['match.editMode', 'match.editMode.hint'] as const) {
+      expect(sv[key]).toBeTruthy();
+      expect(en[key]).toBeTruthy();
+    }
+  });
+});

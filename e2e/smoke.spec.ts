@@ -367,3 +367,25 @@ test.describe('#218 knapparna först', () => {
     expect(await accessibilityViolations(page)).toEqual([]);
   });
 });
+
+test.describe('#220 pennan i matchvyn', () => {
+  test('#220 i ändra-läget öppnar en knapp sitt formulär över matchvyn', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    const errors = collectErrors(page);
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    const pencil = page.getByRole('button', { name: sv['match.editMode'] });
+    await pencil.click();
+    await expect(pencil).toHaveAttribute('aria-pressed', 'true');
+    await homeGoal(page).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.getByRole('heading', { name: sv['button.builtIn.goal'] })).toBeVisible();
+    await expect(page.getByRole('button', { name: new RegExp(sv['stop.label']) })).toHaveCount(0);
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await sheet.getByRole('button', { name: sv['editor.done'], exact: true }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(pencil).toHaveAttribute('aria-pressed', 'true');
+    expect(errors).toEqual([]);
+  });
+});

@@ -26,7 +26,7 @@
   {
     "name": "CSS",
     "path": "dist/assets/*.css",
-    "limit": "3 kB",
+    "limit": "3.5 kB",
     "gzip": true
   }
 ]

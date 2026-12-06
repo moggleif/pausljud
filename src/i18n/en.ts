@@ -215,6 +215,9 @@ export const en: Record<MessageKey, string> = {
   'match.nothingPlaying': 'Nothing playing',
   'match.editTeam': 'Change team name for {team}',
   'match.teamDone': 'Done',
+  'match.editMode': 'Edit mode',
+  'match.editMode.hint':
+    'Edit mode: tap a button to change it. Nothing plays until you turn the pencil off.',
   'match.noSounds': 'The buttons have no songs yet.',
   'match.addSounds': 'Add songs',
   'match.noSound': 'No sound. Add one under Buttons.',
