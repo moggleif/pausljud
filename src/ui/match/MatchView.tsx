@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { COLUMNS, hasSound, placedButtons, type Column, type Placed } from '../../model/sides';
 import type { Profile } from '../../model/types';
 import { formatDuration } from '../../util/time';
@@ -18,6 +19,8 @@ interface MatchViewProps {
   now: number;
   /** Får sidans nyckel, så att hemma och borta spelar var sitt ljud (#169). */
   onPress: (key: string) => void;
+  /** Matchlägesraden, som delar rad med det som spelas (#183). */
+  children?: ComponentChildren;
 }
 
 function GroupHeading({ group, profile }: { group: Column; profile: Profile }) {
@@ -57,7 +60,7 @@ function MatchButton({
   );
 }
 
-function NowPlaying({ profile, playing, now }: Omit<MatchViewProps, 'onPress'>) {
+function NowPlaying({ profile, playing, now }: Omit<MatchViewProps, 'onPress' | 'children'>) {
   const { t } = useI18n();
   const track = profile.tracks.find((tr) => tr.uri === playing?.uri);
   return (
@@ -73,11 +76,14 @@ function NowPlaying({ profile, playing, now }: Omit<MatchViewProps, 'onPress'>) 
 }
 
 /** Vyn under matchen: stora knappar i tre grupper och vad som spelar (#18). */
-export function MatchView({ profile, playing, now, onPress }: MatchViewProps) {
+export function MatchView({ profile, playing, now, onPress, children }: MatchViewProps) {
   const placed = placedButtons(profile.buttons);
   return (
     <div class="match">
-      <NowPlaying profile={profile} playing={playing} now={now} />
+      <div class="match-head">
+        {children}
+        <NowPlaying profile={profile} playing={playing} now={now} />
+      </div>
       <div class="match-groups">
         {COLUMNS.map((group) => (
           <section key={group} class="match-group" aria-labelledby={`group-${group}`}>

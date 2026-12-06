@@ -8,12 +8,12 @@ interface Props {
   onStart: (options: { fullscreen: boolean }) => void;
 }
 
-/** "Starta matchläge" med valfri helskärm, och en varning om Spotify inte är redo (#21). */
-export function MatchModeBar({ active, ready, onStart }: Props) {
+/** Startknappen och valet av helskärm, före matchläget. */
+function StartControls({ onStart }: Pick<Props, 'onStart'>) {
   const { t } = useI18n();
   const [fullscreen, setFullscreen] = useState(false);
   return (
-    <div class="match-mode">
+    <>
       <button type="button" class="primary" onClick={() => onStart({ fullscreen })}>
         {t('matchMode.start')}
       </button>
@@ -25,7 +25,23 @@ export function MatchModeBar({ active, ready, onStart }: Props) {
         />
         {t('matchMode.fullscreen')}
       </label>
-      {active && <span class="hint ok">{t('matchMode.active')}</span>}
+    </>
+  );
+}
+
+/**
+ * "Starta matchläge" med valfri helskärm, och en varning om Spotify inte är redo (#21).
+ * När matchläget är igång krymper raden till en markering (#183).
+ */
+export function MatchModeBar({ active, ready, onStart }: Props) {
+  const { t } = useI18n();
+  return (
+    <div class="match-mode">
+      {active ? (
+        <span class="hint ok">{t('matchMode.active')}</span>
+      ) : (
+        <StartControls onStart={onStart} />
+      )}
       {!ready && (
         <p class="message warn" role="alert">
           {t('matchMode.notReady')}
