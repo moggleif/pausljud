@@ -5,7 +5,7 @@ import { describeAudioBackendContract } from '../test/audioContract';
 import { FakeAudioBackend } from '../test/fakeAudio';
 import { fakeFetch } from '../test/fakeFetch';
 import { fakeSdk } from '../test/fakeSdk';
-import { createSpotifyBackend } from './spotifyBackend';
+import { CONNECT_FADE_STEPS, createSpotifyBackend } from './spotifyBackend';
 
 const PLAY = `${API_URL}/me/player/play`;
 const PAUSE = `${API_URL}/me/player/pause`;
@@ -108,11 +108,15 @@ describe('#14 Spotify Connect som ljudkälla', () => {
     expect(net.calls[0]?.url).toBe(`${VOLUME}?volume_percent=42&device_id=DATOR`);
   });
 
-  it('#14 Spotify Connect tonar inte ut, eftersom varje volymsteg är ett anrop', () => {
-    expect(spotifyConnect().backend.canFade).toBe(false);
+  it('#86 Spotify Connect tonar ut i några få steg, eftersom varje volymsteg är ett anrop', () => {
+    const { backend } = spotifyConnect();
+    expect(backend.canFade).toBe(true);
+    expect(backend.maxFadeSteps).toBe(CONNECT_FADE_STEPS);
   });
 
   it('#14 i webbläsaren kan Spotify tona ut', async () => {
-    expect((await spotifyInBrowser()).backend.canFade).toBe(true);
+    const { backend } = await spotifyInBrowser();
+    expect(backend.canFade).toBe(true);
+    expect(backend.maxFadeSteps).toBeUndefined();
   });
 });

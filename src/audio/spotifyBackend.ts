@@ -10,6 +10,9 @@ interface PlayerState {
 
 const PERCENT = 100;
 
+/** Spotify begränsar antalet anrop, så via Connect tonas ljudet ut i några få steg (#86). */
+export const CONNECT_FADE_STEPS = 4;
+
 const volumePath = (volume: number, deviceId: string) =>
   `/me/player/volume?volume_percent=${Math.round(volume * PERCENT)}&device_id=${encodeURIComponent(deviceId)}`;
 
@@ -37,9 +40,10 @@ export function createSpotifyBackend({ api, web, target }: SpotifyBackendDeps): 
   const playback = createSpotifyPlayback({ api, web, volume: () => volume });
 
   return {
-    // Via Spotify Connect är varje volymsteg ett anrop, så där stoppas ljudet direkt.
-    get canFade() {
-      return target().kind === 'web';
+    canFade: true,
+    // Via Spotify Connect är varje volymsteg ett anrop.
+    get maxFadeSteps() {
+      return target().kind === 'web' ? undefined : CONNECT_FADE_STEPS;
     },
     prepare: async () => {
       // Spotify hämtar låten själv när den spelas.

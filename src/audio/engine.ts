@@ -104,6 +104,14 @@ class AudioEngine {
     const target = this.active ?? this.deps.backend();
     this.active = null;
     await target.stop();
+    await this.restoreVolume(target);
+  }
+
+  /** Efter en uttoning eller ett avbrott får enheten tillbaka sin volym (#86). */
+  private async restoreVolume(target: AudioBackend) {
+    if (this.applied === this.level) return;
+    // Ett fel här ska inte hindra nästa ljud. Volymen sätts igen före nästa start.
+    await this.applyVolume(target, this.level).catch(() => undefined);
   }
 
   /** Var i låten det som spelar är, eller null. Används av "Markera här" (#23). */
@@ -141,21 +149,29 @@ class AudioEngine {
     await this.fading;
   }
 
-  /** Sänker volymen i steg och stoppar sedan. Avbryts bara av STOPP. */
+  /** Sänker volymen i steg och stoppar sedan. Avbryts av STOPP, och av ett fel som 429. */
   private async fadeOut(target: AudioBackend, ms: number) {
     const stopsAtStart = this.stops;
-    if (ms > 0 && target.canFade) {
-      this.state.value = { ...this.state.value, phase: 'fading' };
-      const steps = Math.ceil(ms / FADE_STEP_MS);
-      for (let step = 1; step <= steps; step++) {
-        await sleep(ms / steps);
-        if (this.stops !== stopsAtStart) return;
-        await this.applyVolume(target, this.level * (1 - step / steps));
-      }
-    }
+    if (ms > 0 && target.canFade) await this.lowerVolume(target, ms, stopsAtStart);
     if (this.stops !== stopsAtStart) return;
     if (this.active === target) this.active = null;
     await target.stop();
+    await this.restoreVolume(target);
+  }
+
+  /** Volymen ner mot noll i steg. Via Spotify Connect högst några få steg (#86). */
+  private async lowerVolume(target: AudioBackend, ms: number, stopsAtStart: number) {
+    this.state.value = { ...this.state.value, phase: 'fading' };
+    const steps = Math.min(Math.ceil(ms / FADE_STEP_MS), target.maxFadeSteps ?? Infinity);
+    for (let step = 1; step <= steps; step++) {
+      await sleep(ms / steps);
+      if (this.stops !== stopsAtStart) return;
+      const lowered = await this.applyVolume(target, this.level * (1 - step / steps)).then(
+        () => true,
+        () => false,
+      );
+      if (!lowered) return;
+    }
   }
 
   private async startClip(id: number, clip: PlayableClip, request: EnginePlayRequest) {
