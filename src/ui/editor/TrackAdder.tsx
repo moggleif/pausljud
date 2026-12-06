@@ -6,6 +6,7 @@ import { createSearch, type Search, type SearchFn } from '../../spotify/search';
 import { parseTrackId } from '../../spotify/tracks';
 import { errorMessageKey } from '../errorText';
 import { useI18n } from '../i18nContext';
+import { TrackCard } from '../TrackCard';
 
 /** Hämtar en låt från Spotify med dess spår-ID. */
 export type LoadModelTrack = (id: string) => Promise<Track>;
@@ -57,9 +58,7 @@ function SearchHits({
       <ul class="search-hits">
         {search.results.value.map((hit) => (
           <li key={hit.uri}>
-            <span>
-              {hit.name} <small>{hit.artists}</small>
-            </span>
+            <TrackCard track={hit} />
             {previewTrack && (
               <button
                 type="button"

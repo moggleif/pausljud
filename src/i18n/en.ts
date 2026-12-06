@@ -4,7 +4,6 @@ import type { MessageKey } from './sv';
 export const en: Record<MessageKey, string> = {
   'app.title': 'Pausljud',
   'app.tagline': 'Music from the scorer’s table, at the press of a button.',
-  'app.testNotice': 'This is a test version for trying out the Spotify connection.',
   'lang.switchTo': 'Svenska',
   'spotify.loggedInAs': 'Connected as {name}',
   'browser.advice.firefox':
@@ -187,9 +186,7 @@ export const en: Record<MessageKey, string> = {
   'browser.drm.unknown': 'Could not tell whether this browser can play Spotify.',
   'stop.label': 'STOP',
   'stop.keys': 'Space / Esc',
-  'panel.title': 'Test playback',
-  'panel.intro':
-    'Paste a track link from Spotify, choose where the track should start and how long it should play.',
+  'playback.title': 'Playback',
   'panel.device': 'Play on',
   'panel.device.web': 'This browser',
   'panel.device.webStarting': 'starting …',
@@ -199,18 +196,6 @@ export const en: Record<MessageKey, string> = {
   'panel.device.refresh': 'Refresh the list',
   'panel.device.hint':
     'Is your device missing? Open Spotify on it, play something briefly and press Refresh the list.',
-  'panel.link': 'Track link from Spotify',
-  'panel.start': 'Start (m:ss)',
-  'panel.length': 'Length in seconds (0 = until STOP)',
-  'panel.play': '▶ Play',
-  'panel.status.idle': 'Nothing is playing.',
-  'panel.status.starting': 'Starting …',
-  'panel.status.playing': 'Playing. {left} s left.',
-  'panel.status.playingOpen': 'Playing until you press STOP.',
-  'panel.latency': 'Time from press to start: {ms} ms',
-  'panel.error.link': 'Paste a link to a track, for example https://open.spotify.com/track/…',
-  'panel.error.start': 'Write the start time as m:ss or seconds, for example 1:05 or 65.',
-  'panel.error.length': 'The length must be between 0 and 600 seconds.',
   'panel.webNotUsable':
     'This browser cannot play Spotify here. Pick another Spotify device in the list.',
 };
