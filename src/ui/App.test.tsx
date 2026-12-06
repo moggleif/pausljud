@@ -393,6 +393,10 @@ describe('#189 välj Spotify-enhet från matchvyn', () => {
 
   it('#189 inloggad visar matchvyn vald enhet, och byte och uppdatering går till sessionen', () => {
     const spotify = loadedSpotify();
+    const selectTarget = vi.fn();
+    const refreshDevices = vi.fn(async () => {});
+    spotify.session.selectTarget = selectTarget;
+    spotify.session.refreshDevices = refreshDevices;
     spotify.session.devices.value = [
       { id: 'tel', name: 'Annas telefon', type: 'Smartphone', active: false, restricted: false },
     ];
@@ -400,9 +404,9 @@ describe('#189 välj Spotify-enhet från matchvyn', () => {
     const select = screen.getByLabelText<HTMLSelectElement>(sv['panel.device']);
     expect(select.selectedOptions[0]?.textContent).toContain(sv['panel.device.web']);
     fireEvent.change(select, { target: { value: 'tel' } });
-    expect(spotify.session.selectTarget).toHaveBeenCalledWith({ kind: 'connect', deviceId: 'tel' });
+    expect(selectTarget).toHaveBeenCalledWith({ kind: 'connect', deviceId: 'tel' });
     fireEvent.click(screen.getByRole('button', { name: sv['panel.device.refresh'] }));
-    expect(spotify.session.refreshDevices).toHaveBeenCalledOnce();
+    expect(refreshDevices).toHaveBeenCalledOnce();
   });
 
   it('#189 utan inloggning visas inget enhetsval i matchvyn', () => {
