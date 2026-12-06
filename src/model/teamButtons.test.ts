@@ -74,7 +74,10 @@ describe('#169 lagknappar och allmänna knappar', () => {
       tracks: TRACKS,
       buttons: [
         teamButton({
-          away: { ...AWAY_SOUND, clips: [...AWAY_SOUND.clips, { trackUri: 'okänd', startMs: 0 }] },
+          away: {
+            ...AWAY_SOUND,
+            clips: [...AWAY_SOUND.clips, { trackUri: 'okänd', startMs: 0, endMs: null }],
+          },
         }),
       ],
     });
