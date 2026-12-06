@@ -32,6 +32,44 @@ export interface TrackSearch {
   previewTrack?: (track: Track) => void;
   /** Hämtar låtarna i en spellista (#35). */
   loadPlaylist?: (id: string) => Promise<Track[]>;
+  /** Sparar egna ljudfiler och ger dem som låtar, och namnen på filer som inte godtogs (#30). */
+  addFiles?: (files: File[]) => Promise<{ tracks: Track[]; rejected: string[] }>;
+}
+
+/** Välj egna ljudfiler, mp3, ogg eller wav (#30). */
+function LocalFilesField({
+  addFiles,
+  onAdd,
+}: {
+  addFiles: NonNullable<TrackSearch['addFiles']>;
+  onAdd: (track: Track) => void;
+}) {
+  const { t } = useI18n();
+  const [rejected, setRejected] = useState<string[]>([]);
+  return (
+    <div class="field">
+      <label for="local-files">{t('local.add')}</label>
+      <input
+        id="local-files"
+        type="file"
+        multiple
+        accept="audio/mpeg,audio/ogg,audio/wav,.mp3,.ogg,.oga,.wav"
+        onChange={(e) => {
+          const files = [...(e.currentTarget.files ?? [])];
+          e.currentTarget.value = '';
+          void addFiles(files).then((result) => {
+            for (const track of result.tracks) onAdd(track);
+            setRejected(result.rejected);
+          });
+        }}
+      />
+      {rejected.length > 0 && (
+        <p class="hint warn" role="alert">
+          {t('local.rejected', { names: rejected.join(', ') })}
+        </p>
+      )}
+    </div>
+  );
 }
 
 interface Props extends TrackSearch {
@@ -156,6 +194,7 @@ export function TrackAdder(props: Props) {
         </p>
       )}
       <SearchHits search={finder} onAdd={added} previewTrack={props.previewTrack} />
+      {props.addFiles && <LocalFilesField addFiles={props.addFiles} onAdd={props.onAdd} />}
     </div>
   );
 }

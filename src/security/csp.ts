@@ -8,6 +8,8 @@ const DIRECTIVES: readonly (readonly string[])[] = [
   ['script-src', "'self'", 'https://sdk.scdn.co'],
   ['style-src', "'self'"],
   ['img-src', "'self'", 'data:', 'https://i.scdn.co'],
+  // Egna ljudfiler spelas från webbläsarens minne (#30).
+  ['media-src', "'self'", 'blob:'],
   ['connect-src', "'self'", 'https://accounts.spotify.com', 'https://api.spotify.com'],
   ['frame-src', 'https://sdk.scdn.co'],
   ['object-src', "'none'"],

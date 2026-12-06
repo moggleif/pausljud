@@ -41,7 +41,8 @@ const MAX_VOLUME = 100;
 const MAX_TIME_MS = 86_400_000;
 const TIME_RANGE = [0, MAX_TIME_MS] as const;
 
-const TRACK_URI = /^spotify:track:[A-Za-z0-9]{22}$/;
+/** En Spotify-låt, eller en egen ljudfil (#30). */
+const TRACK_URI = /^(?:spotify:track:[A-Za-z0-9]{22}|local:[\w-]{1,64})$/;
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 const ID = /^[\w-]+$/;
 

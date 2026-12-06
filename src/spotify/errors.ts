@@ -23,6 +23,8 @@ export const ERROR_CODES = [
   'playback',
   'notReady',
   'playlistDenied',
+  // Ljudfilen finns inte längre i webbläsaren (#30).
+  'fileMissing',
   'unknown',
 ] as const;
 

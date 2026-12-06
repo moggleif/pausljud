@@ -80,6 +80,11 @@ export const sv = {
   'error.unknown': 'Något gick fel. Försök igen.',
   'error.playlistDenied':
     'Spotify visar bara låtarna i spellistor som du själv äger eller samarbetar på. Kopiera låtarna till en egen spellista och försök igen.',
+  'error.fileMissing': 'Ljudfilen finns inte längre i webbläsaren. Lägg till den igen.',
+  'local.add': 'Lägg till egna ljudfiler (mp3, ogg eller wav)',
+  'local.rejected':
+    'De här filerna lades inte till, eftersom de inte är mp3, ogg eller wav eller är större än 50 MB: {names}',
+  'local.usage': 'Egna ljudfiler använder {size} i webbläsaren.',
   'playlist.added': '{count} låtar från spellistan är tillagda.',
   'error.notReady':
     'Webbläsarspelaren är inte redo än. Vänta några sekunder, eller välj en annan Spotify-enhet.',
