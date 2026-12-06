@@ -126,3 +126,20 @@ describe('#23 klippredigeraren', () => {
     });
   });
 });
+
+describe('#36 provlyssningens position', () => {
+  it('#36 uppspelningspositionen visas under provlyssning', async () => {
+    const preview = { play: vi.fn(), position: vi.fn(async () => 12_000) };
+    renderWithI18n(
+      <Harness
+        initial={{ trackUri: TRACK.uri, startMs: 10_000, endMs: 30_000 }}
+        onChange={vi.fn()}
+        preview={preview}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: sv['clip.preview'] }));
+    expect(
+      await screen.findByLabelText(sv['timeline.position'].replace('{time}', '0:12,0')),
+    ).toBeTruthy();
+  });
+});

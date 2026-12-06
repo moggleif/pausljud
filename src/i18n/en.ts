@@ -157,6 +157,8 @@ export const en: Record<MessageKey, string> = {
   'clip.fromStart': 'From the start',
   'clip.toEnd': 'To the end',
   'clip.preview': 'Preview',
+  'timeline.label': 'Timeline for the clip',
+  'timeline.position': 'Playing now: {time}',
   'clip.edit': 'Start and end',
   'clip.invalidTime': 'Enter the time as m:ss, m:ss.s or seconds, for example 1:23.5.',
   'clip.startAfterEnd': 'The start must come before the end.',

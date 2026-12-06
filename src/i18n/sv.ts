@@ -156,6 +156,8 @@ export const sv = {
   'clip.toEnd': 'Till slutet',
   'clip.preview': 'Provlyssna',
   'clip.edit': 'Start och slut',
+  'timeline.label': 'Tidslinje för klippet',
+  'timeline.position': 'Spelar nu: {time}',
   'clip.invalidTime': 'Skriv tiden som m:ss, m:ss,s eller sekunder, till exempel 1:23,5.',
   'clip.startAfterEnd': 'Starten måste ligga före slutet.',
   'clip.outsideTrack': 'Tiden ligger utanför låten.',

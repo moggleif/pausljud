@@ -1,9 +1,10 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { adjustClip, resetClip, setClipTime, type ClipEdge } from '../../app/clipEdit';
 import type { MessageKey } from '../../i18n';
 import type { Clip, Track } from '../../model/types';
 import { formatTime, parseTime } from '../../util/time';
 import { useI18n } from '../i18nContext';
+import { Timeline } from './Timeline';
 
 export interface ClipPreview {
   play: (clip: Clip) => void;
@@ -111,14 +112,49 @@ function EdgeControls({ edge, clip, track, onChange, preview }: Props & { edge: 
   );
 }
 
-/** Välj exakt var ett klipp börjar och slutar, och provlyssna det (#23). */
+const POSITION_POLL_MS = 250;
+
+/** Läser provlyssningens position medan den spelar, så att tidslinjen kan visa den (#36). */
+function usePreviewPosition(preview: ClipPreview) {
+  const [listening, setListening] = useState(false);
+  const [position, setPosition] = useState<number | null>(null);
+  useEffect(() => {
+    if (!listening) return;
+    let seen = false;
+    const id = setInterval(() => {
+      void preview.position().then((ms) => {
+        setPosition(ms);
+        if (ms !== null) seen = true;
+        else if (seen) setListening(false);
+      });
+    }, POSITION_POLL_MS);
+    return () => clearInterval(id);
+  }, [listening, preview]);
+  return { position, listen: () => setListening(true) };
+}
+
+/** Välj exakt var ett klipp börjar och slutar, och provlyssna det (#23, #36). */
 export function ClipEditor(props: Props) {
   const { t } = useI18n();
+  const { position, listen } = usePreviewPosition(props.preview);
   return (
     <div class="clip-editor">
+      <Timeline
+        clip={props.clip}
+        track={props.track}
+        position={position}
+        onChange={props.onChange}
+      />
       <EdgeControls {...props} edge="start" />
       <EdgeControls {...props} edge="end" />
-      <button type="button" class="primary" onClick={() => props.preview.play(props.clip)}>
+      <button
+        type="button"
+        class="primary"
+        onClick={() => {
+          props.preview.play(props.clip);
+          listen();
+        }}
+      >
         {t('clip.preview')}
       </button>
     </div>

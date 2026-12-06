@@ -547,3 +547,43 @@ label.inline {
 .clip-steps button {
   padding: 6px 10px;
 }
+
+/* Tidslinjen i klippredigeraren (#36). */
+.timeline {
+  position: relative;
+  height: 40px;
+  margin: 12px 10px;
+  border-radius: 6px;
+  background: var(--card-border);
+  touch-action: none;
+}
+.timeline-clip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--accent);
+  opacity: 0.45;
+}
+.timeline-handle {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 16px;
+  margin-left: -8px;
+  border-radius: 4px;
+  background: var(--accent);
+  cursor: ew-resize;
+}
+.timeline-handle:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+.timeline-position {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--text);
+  pointer-events: none;
+}
