@@ -113,10 +113,15 @@ export const sv = {
   'nav.settings': 'Inställningar',
   'nav.menu': 'Meny',
   'nav.close': 'Stäng',
-  'install.text': 'Installera Pausljud som app på hemskärmen',
+  'intro.title': 'Välkommen till Pausljud',
+  'intro.how':
+    'Koppla Spotify eller lägg in egna ljudfiler, välj knappar för din sport, och tryck på en knapp när något händer på planen.',
+  'intro.start': 'Kom igång',
+  'intro.later': 'Titta runt först',
+  'install.text': 'Installera Pausljud som app på hemskärmen.',
   'install.button': 'Installera',
   'install.hint': 'Tryck på Dela och sedan Lägg till på hemskärmen.',
-  'install.dismiss': 'Dölj raden om att installera',
+  'install.dismiss': 'Dölj',
   'nav.about': 'Om Pausljud',
   'about.text':
     'Pausljud spelar rätt ljud vid rätt tillfälle på barnens matcher: mål, utvisning, timeout och paus. Ett tryck på en stor knapp, och STOPP är alltid nära.',
