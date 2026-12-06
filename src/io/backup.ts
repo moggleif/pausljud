@@ -22,10 +22,7 @@ export interface BackupFile {
 export type ExportKind = 'backup' | 'share';
 
 /** En färdig fil att lämna över. */
-export interface ExportFile {
-  name: string;
-  text: string;
-}
+export type ExportFile = { name: string; text: string } | { name: string; blob: Blob };
 
 export function createBackup({
   data,
@@ -60,9 +57,9 @@ const FILE_NAMES: Record<ExportKind, string> = {
 const twoDigits = (n: number) => String(n).padStart(2, '0');
 
 /** Filnamn med dagens datum, till exempel pausljud-sakerhetskopia-2026-12-05.json. */
-export function exportFileName(kind: ExportKind, date: Date): string {
+export function exportFileName(kind: ExportKind, date: Date, extension = 'json'): string {
   const day = `${String(date.getFullYear())}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
-  return `${FILE_FORMAT}-${FILE_NAMES[kind]}-${day}.json`;
+  return `${FILE_FORMAT}-${FILE_NAMES[kind]}-${day}.${extension}`;
 }
 
 /** Hur webbläsaren kan lämna över en fil: delningsmenyn där den finns, annars nedladdning. */
@@ -81,8 +78,8 @@ export async function deliverFile(
   file: ExportFile,
   target: FileTarget,
 ): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const blob = new Blob([file.text], { type: JSON_TYPE });
-  const shareData = { files: [new File([blob], file.name, { type: JSON_TYPE })] };
+  const blob = 'blob' in file ? file.blob : new Blob([file.text], { type: JSON_TYPE });
+  const shareData = { files: [new File([blob], file.name, { type: blob.type })] };
   if (target.share && target.canShare?.(shareData)) {
     try {
       await target.share(shareData);

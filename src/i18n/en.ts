@@ -236,7 +236,7 @@ export const en: Record<MessageKey, string> = {
   'data.import.title': 'Import',
   'data.erase.title': 'Start over',
   'data.backup.hint':
-    'A backup holds every profile, button, song and setting. Open it on another device to move everything there.',
+    'A backup holds every profile, button, song, setting and your own audio files. Open it on another device to move everything there. With audio files it becomes a ZIP file.',
   'data.includeLogin': 'Include the Spotify login',
   'data.includeLogin.warning':
     'The file then gives access to your Spotify account. Treat it like a password and do not share it.',
@@ -248,6 +248,9 @@ export const en: Record<MessageKey, string> = {
   'data.share.hint':
     'Give someone else the same buttons and songs. The file holds no Spotify details.',
   'data.share': 'Share buttons and songs',
+  'data.share.includeAudio': 'Include your own audio files (makes a ZIP file)',
+  'data.import.summaryFiles':
+    'The file holds {buttons} buttons, {tracks} songs and {files} audio files.',
   'data.import': 'Import a file from Pausljud',
   'data.import.summary': 'The file holds {buttons} buttons and {tracks} songs.',
   'data.import.replacesAll':
