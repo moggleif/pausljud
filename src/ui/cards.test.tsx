@@ -1,18 +1,29 @@
 // @vitest-environment jsdom
 import { renderWithI18n } from '../test/renderWithI18n';
 import { signal } from '@preact/signals';
-import { cleanup, fireEvent, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
+import type { ClipState } from '../spotify/clipTest';
 import type { Device } from '../spotify/devices';
 import type { SpotifyErrorCode } from '../spotify/errors';
 import type { PlaybackTarget } from '../spotify/playback';
 import type { WebPlayerStatus } from '../spotify/webPlayer';
-import { PlaybackCard } from './PlaybackCard';
+import { PlaybackTestCard } from './PlaybackTestCard';
 import { SpotifyCard } from './SpotifyCard';
 
+const ID = '4cOdK2wGLETKBW3PvgPWqT';
+const LINK = `https://open.spotify.com/track/${ID}`;
 const REDIRECT = 'https://moggleif.github.io/pausljud/';
 const CLIENT_ID = '0123456789abcdef0123456789abcdef';
+const IDLE: ClipState = {
+  phase: 'idle',
+  startedAt: null,
+  endsAt: null,
+  latencyMs: null,
+  error: null,
+  target: null,
+};
 
 const wrap = (ui: preact.ComponentChild) => renderWithI18n(ui);
 
@@ -78,11 +89,62 @@ function panel(
     error: signal<SpotifyErrorCode | null>(null),
     activate: vi.fn(async () => {}),
   };
-  wrap(<PlaybackCard session={session} web={web} />);
-  return { session, web };
+  const clip = { state: signal<ClipState>(IDLE), run: vi.fn(async () => {}) };
+  const loadTrack = vi.fn(async () => ({
+    id: ID,
+    uri: `spotify:track:${ID}`,
+    name: 'Låt',
+    artists: 'A',
+    durationMs: 200_000,
+    image: '',
+  }));
+  wrap(<PlaybackTestCard session={session} web={web} clip={clip} loadTrack={loadTrack} />);
+  const fill = (link: string, start = '', length = '') => {
+    fireEvent.input(screen.getByLabelText(sv['panel.link']), { target: { value: link } });
+    fireEvent.input(screen.getByLabelText(sv['panel.start']), { target: { value: start } });
+    fireEvent.input(screen.getByLabelText(sv['panel.length']), { target: { value: length } });
+  };
+  const play = () => fireEvent.click(screen.getByRole('button', { name: sv['panel.play'] }));
+  return { session, web, clip, loadTrack, fill, play };
 }
 
-describe('#83 uppspelningen i inställningarna', () => {
+describe('#10 testpanelen', () => {
+  it('#10 ogiltig länk visar fel och spelar inget', () => {
+    const p = panel();
+    p.fill('hej', '0', '10');
+    p.play();
+    expect(screen.getByText(sv['panel.error.link'])).toBeTruthy();
+    expect(p.clip.run).not.toHaveBeenCalled();
+  });
+
+  it('#10 spela aktiverar ljudet och startar klippet på vald enhet', async () => {
+    const p = panel();
+    p.fill(LINK, '1:05', '10');
+    p.play();
+    expect(p.web.activate).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(p.clip.run).toHaveBeenCalledWith({
+        uri: `spotify:track:${ID}`,
+        startMs: 65_000,
+        lengthMs: 10_000,
+        target: { kind: 'web' },
+      }),
+    );
+  });
+
+  it('#10 låten visas med attribution när länken är giltig', async () => {
+    const p = panel();
+    p.fill(LINK);
+    await waitFor(() => expect(screen.getByText('Låt')).toBeTruthy());
+    expect(p.loadTrack).toHaveBeenCalledWith(ID);
+  });
+
+  it('#10 fel från uppspelningen visas', async () => {
+    const p = panel();
+    p.clip.state.value = { ...IDLE, error: 'premium' };
+    expect(await screen.findByText(sv['error.premium'])).toBeTruthy();
+  });
+
   it('#11 val av enhet skickas vidare', () => {
     const p = panel({
       devices: [{ id: 'D1', name: 'Dator', type: 'Computer', active: false, restricted: false }],
@@ -100,11 +162,5 @@ describe('#83 uppspelningen i inställningarna', () => {
   it('#40 när webbläsaren inte kan spela och den är vald visas råd om annan enhet', () => {
     panel({ status: 'error' });
     expect(screen.getByText(sv['panel.webNotUsable'])).toBeTruthy();
-  });
-
-  it('#83 fel när enheterna hämtas visas', () => {
-    const p = panel();
-    p.session.devicesError.value = 'network';
-    expect(screen.getByText(sv['error.network'])).toBeTruthy();
   });
 });
