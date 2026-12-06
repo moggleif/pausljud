@@ -67,7 +67,9 @@ describe('#86 uttoning via Spotify Connect', () => {
     const s = connect();
     await s.engine.play({ key: 'a', queue: [clip(A)] });
     const before = s.volumes().length;
-    await s.engine.play({ key: 'b', queue: [clip(B)] });
+    const switching = s.engine.play({ key: 'b', queue: [clip(B)] });
+    await settle(2_000);
+    await switching;
     const names = s.names();
     const fadeCalls = names.slice(0, names.indexOf('pause')).filter((n) => n === 'volume');
     expect(fadeCalls.length - before).toBeGreaterThan(0);
