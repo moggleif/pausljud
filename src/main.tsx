@@ -32,6 +32,10 @@ import {
 } from './io/backup';
 import { createShare } from './io/share';
 import { eraseAll } from './storage/erase';
+import { openAudioFiles, type AudioFiles } from './audio/local/fileStore';
+import { createLocalBackend } from './audio/local/localBackend';
+import { checkAudioFile, localUri } from './audio/local/formats';
+import { createRoutedBackend } from './audio/router';
 import { createBackupStatus, type BackupStatus } from './io/backupReminder';
 import { createImporter } from './io/import';
 import { ModelError } from './model/model';
@@ -118,11 +122,82 @@ function createMode(win: Window, loader: Loader) {
   return { active: mode.active, ready, start: (o: { fullscreen: boolean }) => void mode.start(o) };
 }
 
+const MAX_TRACK_NAME = 240;
+const MS_PER_S = 1_000;
+
+/** Låtens längd, läst av webbläsaren från filen. */
+function durationOf(win: Window, file: Blob): Promise<number> {
+  const audio = win.document.createElement('audio');
+  const url = URL.createObjectURL(file);
+  return new Promise<number>((resolve, reject) => {
+    audio.onloadedmetadata = () => resolve(Math.round(audio.duration * MS_PER_S));
+    audio.onerror = () => reject(new Error('Filen går inte att spela.'));
+    audio.preload = 'metadata';
+    audio.src = url;
+  }).finally(() => URL.revokeObjectURL(url));
+}
+
+/** Egna ljudfiler (#30): lagring i IndexedDB, en ljudkälla och uppladdning. */
+function createLocalAudio(win: Window) {
+  const opened = openAudioFiles(win.indexedDB);
+  const files = async (): Promise<AudioFiles> => opened;
+  const bytes = signal<number | null>(null);
+  const refresh = () =>
+    void files()
+      .then((f) => f.usage())
+      .then(
+        (n) => (bytes.value = n),
+        () => undefined,
+      );
+  refresh();
+  let element: HTMLAudioElement | null = null;
+  const backend = createLocalBackend({
+    files: { get: async (id) => (await files()).get(id) },
+    element: () => (element ??= win.document.createElement('audio')),
+    objectUrl: {
+      create: (blob) => URL.createObjectURL(blob),
+      revoke: (url) => URL.revokeObjectURL(url),
+    },
+  });
+  async function addFile(file: File): Promise<Track | null> {
+    if (checkAudioFile(file) !== 'ok') return null;
+    const durationMs = await durationOf(win, file).catch(() => null);
+    if (durationMs === null) return null;
+    const id = win.crypto.randomUUID();
+    await (await files()).put(id, file);
+    const name = file.name.replace(/\.[^.]+$/, '').slice(0, MAX_TRACK_NAME);
+    return { uri: localUri(id), name, artists: '', durationMs, image: '' };
+  }
+  async function addFiles(list: File[]) {
+    const tracks: Track[] = [];
+    const rejected: string[] = [];
+    for (const file of list) {
+      const track = await addFile(file).catch(() => null);
+      if (track) tracks.push(track);
+      else rejected.push(file.name);
+    }
+    refresh();
+    return { tracks, rejected };
+  }
+  const clear = async () => (await files()).clear().catch(() => undefined);
+  return { backend, bytes, addFiles, clear };
+}
+
+type LocalAudio = ReturnType<typeof createLocalAudio>;
+
 /** Ljudmotorn och matchvyn (#15, #18). Spotify blir ljudkälla när den delen laddats. */
-function createMatch(win: Window, appStore: AppStore, loader: Loader) {
+function createMatch(
+  win: Window,
+  appStore: AppStore,
+  { loader, local }: { loader: Loader; local: LocalAudio },
+) {
   const settings = () => appStore.data.value.settings;
+  const backend = createRoutedBackend({
+    spotify: () => loader.parts.value?.backend ?? notReadyBackend,
+    local: local.backend,
+  });
   const engine = createAudioEngine({
-    backend: () => loader.parts.value?.backend ?? notReadyBackend,
+    backend: () => backend,
     fadeMs: () => settings().fadeMs,
     volume: settings().volume / PERCENT,
   });
@@ -208,7 +283,12 @@ function createImport(
 function createData(
   win: Window,
   appStore: AppStore,
-  { store, i18n, status }: { store: KeyValueStore; i18n: I18n; status: BackupStatus },
+  {
+    store,
+    i18n,
+    status,
+    local,
+  }: { store: KeyValueStore; i18n: I18n; status: BackupStatus; local: LocalAudio },
 ): DataControl {
   const deliver = async (kind: ExportKind, file: object, now: Date) => {
     const text = JSON.stringify(file, null, 2);
@@ -226,9 +306,13 @@ function createData(
       await deliver('share', createShare({ data: appStore.data.value, now }), now);
     },
     lastBackup: status.last,
+    audioBytes: local.bytes,
     prepareImport: createImport(win, appStore, { store, i18n }),
     async eraseAll() {
-      await eraseAll({ clearDocuments: () => appStore.clear(), local: browserStorage(win) });
+      const clearDocuments = async () => {
+        await Promise.all([appStore.clear(), local.clear()]);
+      };
+      await eraseAll({ clearDocuments, local: browserStorage(win) });
       win.location.reload();
     },
   };
@@ -248,11 +332,11 @@ function startApp(win: Window, root: HTMLElement) {
   const { loader, pending } = createSpotify(win, store);
   const appStore = createStorage(win);
   const backupStatus = createBackupStatus({ store, now: () => Date.now() });
-  const { engine, match, enginePlaying, preview, previewTrack } = createMatch(
-    win,
-    appStore,
+  const local = createLocalAudio(win);
+  const { engine, match, enginePlaying, preview, previewTrack } = createMatch(win, appStore, {
     loader,
-  );
+    local,
+  });
   render(
     <I18nContext.Provider value={i18n}>
       <App
@@ -266,7 +350,7 @@ function startApp(win: Window, root: HTMLElement) {
         match={match}
         settings={createSettingsControl(appStore)}
         profiles={createProfilesControl(appStore, () => win.crypto.randomUUID())}
-        data={createData(win, appStore, { store, i18n, status: backupStatus })}
+        data={createData(win, appStore, { store, i18n, status: backupStatus, local })}
         backupDue={computed(() => backupStatus.due())}
         buttons={{
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
@@ -275,6 +359,7 @@ function startApp(win: Window, root: HTMLElement) {
           loadPlaylist: async (id) => (await spotifyParts(loader)).loadPlaylist(id),
           preview,
           previewTrack,
+          addFiles: (files) => local.addFiles(files),
         }}
         initialView={hasSpotifyLogin(store, win.location.href) ? 'match' : 'settings'}
         enginePlaying={enginePlaying}

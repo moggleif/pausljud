@@ -15,6 +15,19 @@ export interface DataControl {
   eraseAll(): Promise<void>;
   /** När senaste säkerhetskopian sparades (#37). */
   lastBackup: ReadonlySignal<Date | null>;
+  /** Hur många byte de egna ljudfilerna tar, eller null om det inte är känt (#30). */
+  audioBytes?: ReadonlySignal<number | null>;
+}
+
+const BYTES_PER_MB = 1_000_000;
+
+function AudioUsage({ bytes }: { bytes: number | null | undefined }) {
+  const { t, lang } = useI18n();
+  if (bytes === null || bytes === undefined) return null;
+  const size = new Intl.NumberFormat(lang.value, { maximumFractionDigits: 1 }).format(
+    bytes / BYTES_PER_MB,
+  );
+  return <p class="hint">{t('local.usage', { size: `${size} MB` })}</p>;
 }
 
 function LastBackup({ date }: { date: Date | null }) {
@@ -177,6 +190,7 @@ export function DataCard({ control }: { control: DataControl }) {
   return (
     <section class="card">
       <h2>{t('data.title')}</h2>
+      <AudioUsage bytes={control.audioBytes?.value} />
       <h3>{t('data.backup.title')}</h3>
       <LastBackup date={control.lastBackup.value} />
       <BackupField control={control} />

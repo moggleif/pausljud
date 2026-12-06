@@ -82,6 +82,11 @@ export const en: Record<MessageKey, string> = {
   'error.unknown': 'Something went wrong. Try again.',
   'error.playlistDenied':
     'Spotify only shows the songs in playlists you own or collaborate on. Copy the songs to a playlist of your own and try again.',
+  'error.fileMissing': 'The audio file is no longer in the browser. Add it again.',
+  'local.add': 'Add your own audio files (mp3, ogg or wav)',
+  'local.rejected':
+    'These files were not added because they are not mp3, ogg or wav, or are larger than 50 MB: {names}',
+  'local.usage': 'Your own audio files use {size} in the browser.',
   'playlist.added': '{count} songs from the playlist have been added.',
   'error.notReady':
     'The browser player is not ready yet. Wait a few seconds, or pick another Spotify device.',

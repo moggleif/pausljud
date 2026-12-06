@@ -16,19 +16,23 @@ const START_MS = 30_000;
 const POSITION_TOLERANCE_MS = 1_000;
 
 /** Kontraktet som varje ljudkälla måste klara (#14). */
-export function describeAudioBackendContract(name: string, setup: () => Promise<BackendHarness>) {
+export function describeAudioBackendContract(
+  name: string,
+  setup: () => Promise<BackendHarness>,
+  uri = URI,
+) {
   describe(`#14 kontraktet för ljudkällan ${name}`, () => {
     it(`#14 ${name}: prepare gör källan redo utan att spela`, async () => {
       const h = await setup();
-      await h.backend.prepare(URI);
+      await h.backend.prepare(uri);
       expect(h.playingUri()).toBeNull();
       expect(await h.backend.position()).toBeNull();
     });
 
     it(`#14 ${name}: play startar låten från positionen`, async () => {
       const h = await setup();
-      await h.backend.play({ uri: URI, positionMs: START_MS });
-      expect(h.playingUri()).toBe(URI);
+      await h.backend.play({ uri, positionMs: START_MS });
+      expect(h.playingUri()).toBe(uri);
       const position = await h.backend.position();
       expect(position).toBeGreaterThanOrEqual(START_MS);
       expect(position).toBeLessThan(START_MS + POSITION_TOLERANCE_MS);
@@ -36,7 +40,7 @@ export function describeAudioBackendContract(name: string, setup: () => Promise<
 
     it(`#14 ${name}: stop tystnar`, async () => {
       const h = await setup();
-      await h.backend.play({ uri: URI, positionMs: START_MS });
+      await h.backend.play({ uri, positionMs: START_MS });
       await h.backend.stop();
       expect(h.playingUri()).toBeNull();
       expect(await h.backend.position()).toBeNull();
@@ -49,7 +53,7 @@ export function describeAudioBackendContract(name: string, setup: () => Promise<
 
     it(`#14 ${name}: setVolume ändrar volymen under uppspelning`, async () => {
       const h = await setup();
-      await h.backend.play({ uri: URI, positionMs: 0 });
+      await h.backend.play({ uri, positionMs: 0 });
       await h.backend.setVolume(0.4);
       expect(h.volume()).toBeCloseTo(0.4);
     });
@@ -57,7 +61,7 @@ export function describeAudioBackendContract(name: string, setup: () => Promise<
     it(`#14 ${name}: volymen före play gäller när låten startar`, async () => {
       const h = await setup();
       await h.backend.setVolume(0.3);
-      await h.backend.play({ uri: URI, positionMs: 0 });
+      await h.backend.play({ uri, positionMs: 0 });
       expect(h.volume()).toBeCloseTo(0.3);
     });
   });

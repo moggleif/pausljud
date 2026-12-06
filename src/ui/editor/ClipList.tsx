@@ -39,9 +39,13 @@ function ClipTimes({
 
 const wholeTrack = (track: Track): Clip => ({ trackUri: track.uri, startMs: 0, endMs: null });
 
+/** Namn och artister, eller bara namnet för en egen ljudfil (#30). */
+const trackName = (track: Track) =>
+  track.artists ? `${track.name} – ${track.artists}` : track.name;
+
 const trackText = (tracks: readonly Track[], uri: string) => {
   const track = tracks.find((t) => t.uri === uri);
-  return track ? `${track.name} – ${track.artists}` : uri;
+  return track ? trackName(track) : uri;
 };
 
 function IntroField({
@@ -65,7 +69,7 @@ function IntroField({
         <option value="">{t('editor.noIntro')}</option>
         {tracks.map((tr) => (
           <option key={tr.uri} value={tr.uri}>
-            {tr.name} – {tr.artists}
+            {trackName(tr)}
           </option>
         ))}
       </select>
