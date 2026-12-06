@@ -24,6 +24,16 @@ export const en: Record<MessageKey, string> = {
     'The page must be opened via https:// or http://127.0.0.1 for Spotify to work.',
   'browser.advice.mobile':
     'On a phone, Spotify does not play in the browser. Pick a Spotify device instead, such as the Spotify app on your phone or a computer (Spotify Connect).',
+  'start.title': 'Getting started',
+  'start.source': 'Connect Spotify, or add your own sound files under Buttons.',
+  'start.sounds': 'Put sounds on the buttons. {count} of {total} buttons have sound.',
+  'start.match': 'Start the match.',
+  'start.done': 'Done',
+  'start.todo': 'Not done',
+  'start.go.source': 'Go to Spotify',
+  'start.go.sounds': 'Go to Buttons',
+  'start.go.match': 'Go to the match',
+  'start.dismiss': 'Hide Getting started',
   'spotify.title': 'Connect Spotify',
   'spotify.intro':
     'Pausljud controls Spotify with your own account. You need Spotify Premium and your own Client ID from Spotify for Developers. It takes about five minutes and you only do it once.',

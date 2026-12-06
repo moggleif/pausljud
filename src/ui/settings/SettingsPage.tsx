@@ -1,5 +1,8 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { showBrowserAdvice } from '../../app/browserAdvice';
+import type { GettingStartedStep } from '../../app/gettingStarted';
+import type { View } from '../TopBar';
+import { GettingStarted } from './GettingStarted';
 import type { SettingsControl } from '../../app/settings';
 import type { BrowserReport } from '../../browser/check';
 import { BrowserCheckCard } from '../BrowserCheckCard';
@@ -33,8 +36,40 @@ export interface SettingsPageProps {
   /** Profilerna (#32). */
   profiles?: ProfilesControl;
   target: SettingsTarget | null;
+  /** Kortet Kom igång (#173). */
+  gettingStarted?: GettingStartedControl;
+  /** Byter vy, från Kom igång (#173). */
+  go?: (view: View, target?: SettingsTarget) => void;
   /** Om webbläsaren lovat att behålla data, som visas i Data-kortet (#177). */
   storage?: { persistence: ReadonlySignal<Persistence | null> };
+}
+
+export interface GettingStartedControl {
+  steps: ReadonlySignal<GettingStartedStep[]>;
+  dismissed: ReadonlySignal<boolean>;
+  dismiss(): void;
+}
+
+const STEP_VIEWS: Record<GettingStartedStep['id'], [View, SettingsTarget?]> = {
+  source: ['settings', 'spotify'],
+  sounds: ['buttons'],
+  match: ['match'],
+};
+
+/** Kom igång överst, med stegen som leder till rätt vy (#173). */
+function Start({
+  control,
+  go,
+}: Pick<SettingsPageProps, 'go'> & { control?: GettingStartedControl }) {
+  if (!control || !go) return null;
+  return (
+    <GettingStarted
+      steps={control.steps.value}
+      dismissed={control.dismissed.value}
+      onGo={(step) => go(...STEP_VIEWS[step])}
+      onDismiss={() => control.dismiss()}
+    />
+  );
 }
 
 /** Webbläsarkontrollen, öppen bara när den behövs (#175). */
@@ -77,6 +112,7 @@ export function SettingsPage(props: SettingsPageProps) {
   if (!props.settings) return parts;
   return (
     <>
+      <Start control={props.gettingStarted} go={props.go} />
       <BackupReminder
         due={props.backupDue?.value === true}
         onBackup={props.data && (() => void props.data?.backup(false))}
