@@ -220,6 +220,8 @@ export const en: Record<MessageKey, string> = {
   'button.builtIn.threePointer': 'Three-pointer',
   'button.builtIn.freeThrow': 'Free throw',
   'button.builtIn.opponentBasket': 'Opponent basket',
+  'button.builtIn.warmup': 'Walk-on',
+  'button.builtIn.afterMatch': 'Walk-out',
   'template.bandy': 'Bandy',
   'template.floorball': 'Floorball',
   'template.basketball': 'Basketball',

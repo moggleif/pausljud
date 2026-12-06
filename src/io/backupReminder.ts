@@ -43,9 +43,9 @@ export function createBackupStatus({
   };
 }
 
-/** Ett intro eller en låt som inte är en orörd förvald låt (#211). */
+/** Ett intro eller en låt som inte är en orörd förvald låt (#211, #214). */
 const ownSound = (sound: Sound): boolean =>
-  sound.intro !== null || sound.clips.some((clip) => !isPresetClip(clip));
+  [sound.intro, ...sound.clips].some((clip) => clip !== null && !isPresetClip(clip));
 
 /**
  * Någon knapp i någon profil har en egen låt, så det finns något att spara (#177).

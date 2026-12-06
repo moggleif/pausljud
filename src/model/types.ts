@@ -27,6 +27,9 @@ export const BUILT_IN_BUTTONS = [
   'threePointer',
   'freeThrow',
   'opponentBasket',
+  // Tiden runt matchen (#214).
+  'warmup',
+  'afterMatch',
 ] as const;
 type BuiltInButton = (typeof BUILT_IN_BUTTONS)[number];
 
