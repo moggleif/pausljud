@@ -1,3 +1,5 @@
+import type { ReadonlySignal } from '@preact/signals';
+import type { UpdateMessage } from '../app/appUpdate';
 import { useI18n } from './i18nContext';
 
 export type View = 'match' | 'buttons' | 'settings';
@@ -9,10 +11,41 @@ interface TopBarProps {
   onNavigate: (view: View) => void;
   /** Byggets version under namnet, eller tom (#226). */
   version: string;
+  /** Ett tryck på namnet letar efter en ny version (#228). */
+  update?: { check: () => void; message: ReadonlySignal<UpdateMessage | null> };
+}
+
+/** Namnet och versionen. Med uppdatering är de en knapp som letar efter en ny version (#228). */
+function Identity({ version, update }: Pick<TopBarProps, 'version' | 'update'>) {
+  const { t } = useI18n();
+  const versionLine = version && <span class="version">{version}</span>;
+  if (!update) {
+    return (
+      <h1 class="identity">
+        <span class="name">{t('app.title')}</span>
+        {versionLine}
+      </h1>
+    );
+  }
+  const label = [t('app.title'), version, t('update.check')].filter(Boolean).join('. ');
+  const message = update.message.value;
+  return (
+    <>
+      <h1 class="identity">
+        <button type="button" class="identity-button" aria-label={label} onClick={update.check}>
+          <span class="name">{t('app.title')}</span>
+          {versionLine}
+        </button>
+      </h1>
+      <p role="status" class="update-message">
+        {message && t(`update.${message}`)}
+      </p>
+    </>
+  );
 }
 
 /** Rubriken med versionen, vyerna och knappen som byter till det andra språket. */
-export function TopBar({ view, onNavigate, version }: TopBarProps) {
+export function TopBar({ view, onNavigate, version, update }: TopBarProps) {
   const i18n = useI18n();
   const { t } = i18n;
   // Under matchen behövs bara vyvalet, så att knapparna får plats (#183).
@@ -21,8 +54,7 @@ export function TopBar({ view, onNavigate, version }: TopBarProps) {
   return (
     <header class={compact ? 'topbar compact' : 'topbar'}>
       <div>
-        <h1>{t('app.title')}</h1>
-        {version && <p class="version">{version}</p>}
+        <Identity version={version} update={update} />
         {!compact && <p class="tagline">{t('app.tagline')}</p>}
       </div>
       <nav class="views" aria-label={t('nav.label')}>

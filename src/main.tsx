@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { createButtonsControl, withDefaultButtons } from './app/buttons';
 import { activeProfile, createMatchControl } from './app/match';
 import { createMatchMode, pressInMatchMode } from './app/matchMode';
+import { createAppUpdate } from './app/appUpdate';
 import { connectVolume, createSettingsControl } from './app/settings';
 import { createProfilesControl } from './app/profiles';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
@@ -453,7 +454,7 @@ function startApp(win: Window, root: HTMLElement) {
         pendingSession={pending}
         clientId={() => savedClientId(store)}
         redirectUri={redirectUriFor(win.location.href)}
-        version={__APP_VERSION__}
+        {...identity(win, { engine, enginePlaying, mode: match.mode })}
         copyText={(text) => win.navigator.clipboard.writeText(text)}
         storage={appStore}
         match={match}
@@ -482,6 +483,45 @@ function startApp(win: Window, root: HTMLElement) {
     </I18nContext.Provider>,
     root,
   );
+}
+
+/** Versionen under namnet (#226), och namnet som letar efter en ny version (#228). */
+function identity(
+  win: Window,
+  {
+    engine,
+    enginePlaying,
+    mode,
+  }: {
+    engine: { stop(): Promise<void> };
+    enginePlaying: ReadonlySignal<boolean>;
+    mode: { active: ReadonlySignal<boolean> };
+  },
+) {
+  const update = createUpdate(win, {
+    busy: computed(() => enginePlaying.value || mode.active.value),
+    stop: () => void engine.stop(),
+  });
+  return { version: __APP_VERSION__, update };
+}
+
+/** Letar efter en ny version och laddar in den när det är tyst (#228). Bara i bygget. */
+function createUpdate(
+  win: Window,
+  { busy, stop }: { busy: ReadonlySignal<boolean>; stop: () => void },
+) {
+  const sw = 'serviceWorker' in win.navigator ? win.navigator.serviceWorker : null;
+  const update = createAppUpdate({
+    container: sw ?? { controller: null, addEventListener: () => undefined },
+    doc: win.document,
+    getRegistration: () => (sw ? sw.getRegistration() : Promise.resolve(undefined)),
+    isOnline: () => win.navigator.onLine,
+    busy,
+    reload: () => win.location.reload(),
+    stop,
+  });
+  if (import.meta.env.PROD && sw) update.start();
+  return update;
 }
 
 /** Service workern gör att appen startar utan internet (#34). Bara i bygget. */

@@ -6,6 +6,7 @@ import { LazyButtonEditor } from './editor/LazyButtonEditor';
 import type { LoadModelTrack, TrackSearch } from './editor/TrackAdder';
 import type { ClipPreview } from './clip/ClipEditor';
 import { TopBar, type View } from './TopBar';
+import type { UpdateMessage } from '../app/appUpdate';
 import type { BrowserReport } from '../browser/check';
 import { Footer } from './Footer';
 import type { LoadedSpotify } from './panelTypes';
@@ -60,6 +61,8 @@ export interface AppProps {
   backupDue?: ReadonlySignal<boolean>;
   /** Byggets version, eller tom (#226). */
   version?: string;
+  /** Leta efter en ny version från namnet (#228). */
+  update?: { check: () => void; message: ReadonlySignal<UpdateMessage | null> };
   /** Profilerna (#32). */
   profiles?: ProfilesControl;
   /** Kortet Kom igång (#173). */
@@ -182,7 +185,12 @@ export function App(props: AppProps) {
   return (
     <>
       <div class="page">
-        <TopBar view={view} onNavigate={(next) => go(next)} version={props.version ?? ''} />
+        <TopBar
+          view={view}
+          onNavigate={(next) => go(next)}
+          version={props.version ?? ''}
+          update={props.update}
+        />
         <main>
           <StorageState storage={storage} />
           <ViewContent view={view} props={props} target={target} go={go} />
