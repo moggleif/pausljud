@@ -8,33 +8,39 @@ import {
   type UpdatableRegistration,
 } from './appUpdate';
 
-const registration = (
-  after: Partial<UpdatableRegistration> = {},
-): UpdatableRegistration & { update: ReturnType<typeof vi.fn> } => {
-  const reg = {
-    installing: null as unknown,
-    waiting: null as unknown,
-    update: vi.fn(async () => {
-      Object.assign(reg, after);
-    }),
+/** En registrering vars update() visar `after` när den körts. `update` är spionen. */
+function registration(after: Partial<UpdatableRegistration> = {}) {
+  const state = { installing: null as unknown, waiting: null as unknown };
+  const update = vi.fn(() => {
+    Object.assign(state, after);
+    return Promise.resolve();
+  });
+  const reg: UpdatableRegistration = {
+    update,
+    get installing() {
+      return state.installing;
+    },
+    get waiting() {
+      return state.waiting;
+    },
   };
-  return reg;
-};
+  return { reg, update };
+}
 
 describe('#228 leta efter en ny version', () => {
   it('#228 en ny version på väg ger "uppdaterar"', async () => {
-    const reg = registration({ installing: {} });
+    const { reg, update } = registration({ installing: {} });
     const result = await checkForUpdate({
       getRegistration: async () => reg,
       isOnline: () => true,
     });
     expect(result).toBe('updating');
-    expect(reg.update).toHaveBeenCalled();
+    expect(update).toHaveBeenCalled();
   });
 
   it('#228 utan ny version ger "senaste"', async () => {
     const result = await checkForUpdate({
-      getRegistration: async () => registration(),
+      getRegistration: async () => registration().reg,
       isOnline: () => true,
     });
     expect(result).toBe('latest');
@@ -42,12 +48,15 @@ describe('#228 leta efter en ny version', () => {
 
   it('#228 utan nät ger "ingen anslutning", även när hämtningen misslyckas', async () => {
     expect(
-      await checkForUpdate({ getRegistration: async () => registration(), isOnline: () => false }),
+      await checkForUpdate({
+        getRegistration: async () => registration().reg,
+        isOnline: () => false,
+      }),
     ).toBe('offline');
     const failing = registration();
     failing.update.mockRejectedValue(new Error('nät'));
     expect(
-      await checkForUpdate({ getRegistration: async () => failing, isOnline: () => true }),
+      await checkForUpdate({ getRegistration: async () => failing.reg, isOnline: () => true }),
     ).toBe('offline');
   });
 
@@ -64,7 +73,10 @@ describe('#228 leta efter en ny version', () => {
   });
 });
 
-function setup({ hadController = true, update = {} as Partial<UpdatableRegistration> } = {}) {
+function setup({
+  hadController = true,
+  update = {},
+}: { hadController?: boolean; update?: Partial<UpdatableRegistration> } = {}) {
   const listeners: Record<string, () => void> = {};
   const doc = {
     visibilityState: 'visible' as DocumentVisibilityState,
@@ -78,7 +90,7 @@ function setup({ hadController = true, update = {} as Partial<UpdatableRegistrat
       listeners[type] = fn;
     },
   };
-  const reg = registration(update);
+  const { reg, update: updateSpy } = registration(update);
   const busy = signal(false);
   const reload = vi.fn();
   const stop = vi.fn();
@@ -92,7 +104,7 @@ function setup({ hadController = true, update = {} as Partial<UpdatableRegistrat
     stop,
   });
   const fire = (type: string) => listeners[type]?.();
-  return { updater, reg, busy, reload, stop, fire, doc };
+  return { updater, update: updateSpy, busy, reload, stop, fire, doc };
 }
 
 beforeEach(() => {
@@ -107,11 +119,11 @@ describe('#228 automatisk uppdatering', () => {
     const s = setup();
     s.updater.start();
     await vi.advanceTimersByTimeAsync(0);
-    expect(s.reg.update).toHaveBeenCalledTimes(1);
+    expect(s.update).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(RECHECK_AFTER_OPEN_MS);
-    expect(s.reg.update).toHaveBeenCalledTimes(2);
+    expect(s.update).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(UPDATE_CHECK_INTERVAL_MS);
-    expect(s.reg.update).toHaveBeenCalledTimes(3);
+    expect(s.update).toHaveBeenCalledTimes(3);
   });
 
   it('#228 en dold app letar inte, men letar när den syns igen', async () => {
@@ -120,11 +132,11 @@ describe('#228 automatisk uppdatering', () => {
     await vi.advanceTimersByTimeAsync(0);
     s.doc.visibilityState = 'hidden';
     await vi.advanceTimersByTimeAsync(UPDATE_CHECK_INTERVAL_MS + RECHECK_AFTER_OPEN_MS);
-    expect(s.reg.update).toHaveBeenCalledTimes(1);
+    expect(s.update).toHaveBeenCalledTimes(1);
     s.doc.visibilityState = 'visible';
     s.fire('visibilitychange');
     await vi.advanceTimersByTimeAsync(0);
-    expect(s.reg.update).toHaveBeenCalledTimes(2);
+    expect(s.update).toHaveBeenCalledTimes(2);
   });
 
   it('#228 en ny version laddas in när det är tyst', async () => {
