@@ -573,6 +573,20 @@ button.danger {
 }
 
 /* Namnet och ljudet i knapplistan (#193). */
+/* Webbläsarkontrollen går att fälla (#175). */
+.browser-check summary {
+  cursor: pointer;
+}
+
+.browser-check summary h2 {
+  display: inline;
+  margin: 0;
+}
+
+.browser-check details[open] summary {
+  margin-bottom: 12px;
+}
+
 .editor-text {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
+import { showBrowserAdvice } from '../../app/browserAdvice';
 import type { SettingsControl } from '../../app/settings';
 import type { BrowserReport } from '../../browser/check';
 import { BrowserCheckCard } from '../BrowserCheckCard';
@@ -36,12 +37,27 @@ export interface SettingsPageProps {
   storage?: { persistence: ReadonlySignal<Persistence | null> };
 }
 
+/** Webbläsarkontrollen, öppen bara när den behövs (#175). */
+function BrowserCheck({
+  report,
+  loaded,
+}: {
+  report: BrowserReport | null;
+  loaded: LoadedSpotify | null;
+}) {
+  const open = showBrowserAdvice({
+    loggedIn: loaded?.session.loggedIn.value === true,
+    target: loaded?.session.target.value ?? { kind: 'web' },
+    drm: report?.drm ?? null,
+  });
+  return <BrowserCheckCard report={report} open={open} />;
+}
+
 /** Webbläsarkontrollen, Spotify-kortet och valet av enhet, som hör till inställningarna. */
 function SpotifyParts(props: SettingsPageProps) {
   const loaded = props.spotify.value;
   return (
     <>
-      <BrowserCheckCard report={props.report.value} />
       <SpotifyCard
         session={loaded?.session ?? props.pendingSession}
         clientId={props.clientId()}
@@ -50,6 +66,7 @@ function SpotifyParts(props: SettingsPageProps) {
         scrollIntoView={props.target === 'spotify'}
       />
       {loaded?.session.loggedIn.value && <PlaybackCard session={loaded.session} web={loaded.web} />}
+      <BrowserCheck report={props.report.value} loaded={loaded} />
     </>
   );
 }
@@ -66,10 +83,10 @@ export function SettingsPage(props: SettingsPageProps) {
       />
       <SettingsView control={props.settings} profiles={props.profiles}>
         {parts}
-        {props.data && (
-          <DataCard control={props.data} persistence={props.storage?.persistence.value ?? null} />
-        )}
       </SettingsView>
+      {props.data && (
+        <DataCard control={props.data} persistence={props.storage?.persistence.value ?? null} />
+      )}
     </>
   );
 }

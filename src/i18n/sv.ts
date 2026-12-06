@@ -240,6 +240,7 @@ export const sv = {
     'Syns inte din enhet? Öppna Spotify på den, spela något kort och tryck på Uppdatera listan.',
   'panel.webNotUsable':
     'Webbläsaren kan inte spela Spotify här. Välj en annan Spotify-enhet i listan.',
+  'profile.title': 'Profiler',
   'profile.select': 'Profil',
   'profile.unnamed': 'Min profil',
   'profile.name': 'Profilens namn',

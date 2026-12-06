@@ -242,6 +242,7 @@ export const en: Record<MessageKey, string> = {
     'Is your device missing? Open Spotify on it, play something briefly and press Refresh the list.',
   'panel.webNotUsable':
     'This browser cannot play Spotify here. Pick another Spotify device in the list.',
+  'profile.title': 'Profiles',
   'profile.select': 'Profile',
   'profile.unnamed': 'My profile',
   'profile.name': 'Profile name',

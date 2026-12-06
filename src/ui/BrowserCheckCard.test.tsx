@@ -46,3 +46,19 @@ describe('#40 webbläsarkontrollen på sidan', () => {
     expect(screen.getByText(sv['browser.drm.unknown'])).toBeTruthy();
   });
 });
+
+describe('#175 webbläsarkontrollen fälld när allt fungerar', () => {
+  const missing: BrowserReport = { ...base, drm: 'missing', advice: ['browser.advice.useConnect'] };
+
+  it('#175 fälld syns läget men råden ligger i en stängd rad', () => {
+    renderWithI18n(<BrowserCheckCard report={missing} open={false} />);
+    const advice = screen.getByText(sv['browser.advice.useConnect']);
+    expect(advice.closest('details')?.open).toBe(false);
+  });
+
+  it('#175 öppen syns råden direkt', () => {
+    renderWithI18n(<BrowserCheckCard report={missing} open />);
+    const advice = screen.getByText(sv['browser.advice.useConnect']);
+    expect(advice.closest('details')?.open ?? true).toBe(true);
+  });
+});
