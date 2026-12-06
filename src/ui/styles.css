@@ -424,6 +424,40 @@ footer {
   line-height: 1;
 }
 
+/* På telefonen står Hemma och Borta bredvid varandra och Allmänt under (#185). */
+@media (max-width: 699px) {
+  .match-groups {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 10px;
+  }
+
+  .match-group-general {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  .match-buttons {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .match-group-general .match-buttons {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .match-button {
+    flex-direction: row;
+    min-height: 64px;
+    gap: 8px;
+    padding: 8px;
+    font-size: 1.05rem;
+  }
+
+  .match-icon {
+    font-size: 1.4rem;
+  }
+}
+
 .editor-list {
   list-style: none;
   padding: 0;

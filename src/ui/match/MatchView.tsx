@@ -86,7 +86,11 @@ export function MatchView({ profile, playing, now, onPress, children }: MatchVie
       </div>
       <div class="match-groups">
         {COLUMNS.map((group) => (
-          <section key={group} class="match-group" aria-labelledby={`group-${group}`}>
+          <section
+            key={group}
+            class={`match-group match-group-${group}`}
+            aria-labelledby={`group-${group}`}
+          >
             <GroupHeading group={group} profile={profile} />
             <div class="match-buttons">
               {placed
