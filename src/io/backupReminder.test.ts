@@ -56,8 +56,9 @@ describe('#177 ingen påminnelse innan det finns något att spara', () => {
   const data = (clips: Clip[], awayClips: Clip[] = []): AppData => {
     const base = parseAppData({ schemaVersion: SCHEMA_VERSION });
     const profile = base.profiles[0]!;
-    const buttons = defaultButtons().map((b, i) =>
-      i === 0 ? { ...b, clips, away: { ...b.away, clips: awayClips } } : b,
+    // Målet är en lagknapp, så båda sidorna finns (#214 lade en allmän knapp först).
+    const buttons = defaultButtons().map((b) =>
+      b.builtIn === 'goal' ? { ...b, clips, away: { ...b.away, clips: awayClips } } : b,
     );
     return { ...base, profiles: [profile, { ...profile, id: 'andra', buttons }] };
   };

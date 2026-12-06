@@ -25,7 +25,7 @@ const find = (buttons: readonly Button[], builtIn: string): Button => {
 describe('#214 knappar för inmarsch och efter match, och en längre paus', () => {
   it.each(SETS)('#214 %s har Inmarsch och Efter match som allmänna knappar', (_, make) => {
     const buttons = make();
-    for (const builtIn of ['warmup', 'afterMatch']) {
+    for (const builtIn of ['warmup', 'afterMatch'] as const) {
       expect(find(buttons, builtIn).group).toBe('general');
       expect(sv[`button.builtIn.${builtIn}`]).toBeTruthy();
       expect(en[`button.builtIn.${builtIn}`]).toBeTruthy();

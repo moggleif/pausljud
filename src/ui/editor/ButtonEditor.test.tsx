@@ -43,13 +43,16 @@ afterEach(cleanup);
 describe('#22 knappredigeraren', () => {
   it('#22 första gången visas standardknapparna på valt språk', async () => {
     await show();
+    // Inmarsch och utmarsch ramar in de allmänna knapparna sedan #214.
     expect(names()).toEqual([
       sv['button.builtIn.goal'],
       sv['button.builtIn.corner'],
       sv['button.builtIn.penalty'],
       sv['button.builtIn.win'],
+      sv['button.builtIn.warmup'],
       sv['button.builtIn.timeout'],
       sv['button.builtIn.break'],
+      sv['button.builtIn.afterMatch'],
     ]);
   });
 
@@ -78,12 +81,12 @@ describe('#22 knappredigeraren', () => {
     const s = await show();
     const goal = screen.getAllByRole('listitem')[0]!;
     fireEvent.click(within(goal).getByRole('button', { name: sv['editor.remove'] }));
-    expect(s.control.buttons.value).toHaveLength(6);
+    expect(s.control.buttons.value).toHaveLength(8);
     fireEvent.click(screen.getByRole('button', { name: sv['editor.cancel'] }));
-    expect(s.control.buttons.value).toHaveLength(6);
+    expect(s.control.buttons.value).toHaveLength(8);
     fireEvent.click(within(goal).getByRole('button', { name: sv['editor.remove'] }));
     fireEvent.click(screen.getByRole('button', { name: sv['editor.confirmRemove'] }));
-    expect(s.control.buttons.value).toHaveLength(5);
+    expect(s.control.buttons.value).toHaveLength(7);
     expect(names()[0]).toBe(sv['button.builtIn.corner']);
   });
 

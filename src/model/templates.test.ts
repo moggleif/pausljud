@@ -16,11 +16,11 @@ describe('#33 mallar per sport', () => {
     expect(parsed.buttons).toEqual(buttons);
   });
 
-  // Mallarna har förvalda låtar sedan #211, men inget intro.
-  it.each(SPORTS)('#33 mallen %s har knappar utan intro', (sport) => {
+  // Mallarna har förvalda låtar sedan #211. Bara inmarschen har ett intro (#214).
+  it.each(SPORTS)('#33 mallen %s har knappar utan intro utom inmarschen', (sport) => {
     const buttons = templateButtons(sport);
     expect(buttons.length).toBeGreaterThanOrEqual(4);
-    for (const b of buttons) expect(b.intro).toBeNull();
+    for (const b of buttons) if (b.builtIn !== 'warmup') expect(b.intro).toBeNull();
   });
 
   it.each(SPORTS)('#33 mallen %s har olika snabbtangenter och id', (sport) => {
@@ -51,7 +51,7 @@ describe('#33 mallar per sport', () => {
 
 describe('#169 mallarnas lagknappar', () => {
   const TEAM = ['goal', 'corner', 'powerPlay', 'basket', 'threePointer', 'penalty', 'win'];
-  const GENERAL = ['timeout', 'break', 'freeThrow'];
+  const GENERAL = ['timeout', 'break', 'freeThrow', 'warmup', 'afterMatch'];
 
   it.each(SPORTS)('#169 mallen %s har lagknappar och allmänna knappar enligt kraven', (sport) => {
     for (const b of templateButtons(sport)) {
