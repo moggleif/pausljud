@@ -282,3 +282,11 @@ test.describe('#171 inställningarna laddas först när de öppnas', () => {
     expect(scripts.filter(isSettingsChunk)).toHaveLength(1);
   });
 });
+
+test.describe('#173 kom igång', () => {
+  test('#173 första besöket visar kortet Kom igång', async ({ page }) => {
+    await fakeSpotify(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['start.title'] })).toBeVisible();
+  });
+});

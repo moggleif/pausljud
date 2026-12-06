@@ -10,6 +10,7 @@ import { previewRequest } from './audio/buttonPlay';
 import { createAudioEngine } from './audio/engine';
 import type { Button, Clip, Profile, Track } from './model/types';
 import { needsSpotifyWarning, startView } from './app/sources';
+import { createGettingStarted, gettingStartedSteps } from './app/gettingStarted';
 import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
@@ -406,6 +407,23 @@ async function spotifyParts(loader: Loader) {
   return parts;
 }
 
+/** Kortet Kom igång: stegen följer inloggning, knapparnas ljud och matchläget (#173). */
+function createStart(
+  store: KeyValueStore,
+  loader: Loader,
+  match: { profile: ReadonlySignal<Profile>; mode: { active: ReadonlySignal<boolean> } },
+) {
+  const start = createGettingStarted(store);
+  const steps = computed(() =>
+    gettingStartedSteps({
+      spotifyConnected: loader.parts.value?.session.loggedIn.value === true,
+      buttons: match.profile.value.buttons,
+      matchStarted: match.mode.active.value,
+    }),
+  );
+  return { steps, dismissed: start.dismissed, dismiss: () => start.dismiss() };
+}
+
 /** Vyn att öppna när sparad data har lästs in (#181). */
 const startViewWhenLoaded = (appStore: AppStore, loggedIn: boolean, profile: { value: Profile }) =>
   computed(() =>
@@ -442,6 +460,7 @@ function startApp(win: Window, root: HTMLElement) {
         profiles={createProfilesControl(appStore, () => win.crypto.randomUUID())}
         data={createData(win, appStore, { store, i18n, status: backupStatus, local })}
         backupDue={computed(() => hasSomethingToSave(appStore.data.value) && backupStatus.due())}
+        gettingStarted={createStart(store, loader, match)}
         buttons={{
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
           loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),

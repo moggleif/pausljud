@@ -587,6 +587,39 @@ button.danger {
   margin-bottom: 12px;
 }
 
+/* Text bara för skärmläsare. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Kom igång (#173). */
+.start-steps {
+  margin: 0 0 12px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.start-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.start-step.done .start-text {
+  color: var(--muted);
+}
+
+.start-text {
+  flex: 1 1 200px;
+}
+
 .editor-text {
   display: flex;
   flex-direction: column;

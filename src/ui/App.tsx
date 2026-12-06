@@ -12,7 +12,7 @@ import type { LoadedSpotify } from './panelTypes';
 import type { DataControl } from './data/DataCard';
 import { ProfileSelect, type ProfilesControl } from './settings/ProfileSelect';
 import { LazySettingsPage } from './settings/LazySettingsPage';
-import type { SettingsTarget } from './settings/SettingsPage';
+import type { GettingStartedControl, SettingsTarget } from './settings/SettingsPage';
 import type { SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
@@ -60,6 +60,8 @@ export interface AppProps {
   backupDue?: ReadonlySignal<boolean>;
   /** Profilerna (#32). */
   profiles?: ProfilesControl;
+  /** Kortet Kom igång (#173). */
+  gettingStarted?: GettingStartedControl;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
   showStopKeys?: boolean;
 }
@@ -157,7 +159,7 @@ function ViewContent({ view, props, target, go }: ViewContentProps) {
       />
     );
   if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
-  return <LazySettingsPage {...props} target={target} />;
+  return <LazySettingsPage {...props} target={target} go={go} />;
 }
 
 export function App(props: AppProps) {
