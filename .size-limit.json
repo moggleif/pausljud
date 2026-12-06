@@ -2,7 +2,7 @@
   {
     "name": "JavaScript vid start",
     "path": "dist/assets/index-*.js",
-    "limit": "34 kB",
+    "limit": "35 kB",
     "gzip": true
   },
   {

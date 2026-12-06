@@ -234,7 +234,7 @@ export const sv = {
   'data.import.title': 'Importera',
   'data.erase.title': 'Börja om',
   'data.backup.hint':
-    'En säkerhetskopia innehåller alla profiler, knappar, låtar och inställningar. Öppna den på en annan enhet för att flytta allt dit.',
+    'En säkerhetskopia innehåller alla profiler, knappar, låtar, inställningar och egna ljudfiler. Öppna den på en annan enhet för att flytta allt dit. Med ljudfiler blir den en ZIP-fil.',
   'data.includeLogin': 'Ta med Spotify-inloggningen',
   'data.includeLogin.warning':
     'Filen ger då tillgång till ditt Spotify-konto. Hantera den som ett lösenord och dela den inte.',
@@ -246,6 +246,9 @@ export const sv = {
   'data.share.hint':
     'Ge någon annan samma knappar och låtar. Filen innehåller inga Spotify-uppgifter.',
   'data.share': 'Dela knappar och låtar',
+  'data.share.includeAudio': 'Ta med egna ljudfiler (blir en ZIP-fil)',
+  'data.import.summaryFiles':
+    'Filen innehåller {buttons} knappar, {tracks} låtar och {files} ljudfiler.',
   'data.import': 'Importera en fil från Pausljud',
   'data.import.summary': 'Filen innehåller {buttons} knappar och {tracks} låtar.',
   'data.import.replacesAll':

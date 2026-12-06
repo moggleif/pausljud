@@ -148,3 +148,51 @@ describe('#30 lagring för ljudfiler', () => {
     expect(await screen.findByText(sv['local.usage'].replace('{size}', '2,5 MB'))).toBeTruthy();
   });
 });
+
+describe('#31 ZIP med ljudfiler', () => {
+  function showWithAudio() {
+    const control = {
+      backup: vi.fn(async () => {}),
+      share: vi.fn(async () => {}),
+      prepareImport: vi.fn(() => 'notPausljud' as const),
+      prepareArchive: vi.fn(async () => ({
+        kind: 'share' as const,
+        summary: { buttons: 2, tracks: 3, files: 1 },
+        confirm: vi.fn(),
+      })),
+      eraseAll: vi.fn(async () => {}),
+      lastBackup: signal<Date | null>(null),
+      audioBytes: signal<number | null>(1_000),
+    };
+    renderWithI18n(<DataCard control={control} />);
+    return control;
+  }
+
+  it('#31 delningen tar med ljudfilerna som standard', () => {
+    const control = showWithAudio();
+    fireEvent.click(screen.getByRole('button', { name: sv['data.share'] }));
+    expect(control.share).toHaveBeenCalledWith(true);
+  });
+
+  it('#31 delningen kan lämna ljudfilerna', () => {
+    const control = showWithAudio();
+    fireEvent.click(screen.getByLabelText(sv['data.share.includeAudio']));
+    fireEvent.click(screen.getByRole('button', { name: sv['data.share'] }));
+    expect(control.share).toHaveBeenCalledWith(false);
+  });
+
+  it('#31 en ZIP läses som arkiv och sammanfattningen visar ljudfilerna', async () => {
+    const control = showWithAudio();
+    const file = new File([new Uint8Array([0x50, 0x4b])], 'pausljud.zip', {
+      type: 'application/zip',
+    });
+    fireEvent.change(screen.getByLabelText(sv['data.import']), { target: { files: [file] } });
+    const text = sv['data.import.summaryFiles']
+      .replace('{buttons}', '2')
+      .replace('{tracks}', '3')
+      .replace('{files}', '1');
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(control.prepareArchive).toHaveBeenCalledOnce();
+    expect(control.prepareImport).not.toHaveBeenCalled();
+  });
+});

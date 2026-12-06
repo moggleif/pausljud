@@ -8,7 +8,7 @@ import { createProfilesControl } from './app/profiles';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { previewRequest } from './audio/buttonPlay';
 import { createAudioEngine } from './audio/engine';
-import type { Clip, Track } from './model/types';
+import type { Clip, Profile, Track } from './model/types';
 import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
@@ -34,10 +34,11 @@ import { createShare } from './io/share';
 import { eraseAll } from './storage/erase';
 import { openAudioFiles, type AudioFiles } from './audio/local/fileStore';
 import { createLocalBackend } from './audio/local/localBackend';
-import { checkAudioFile, localUri } from './audio/local/formats';
+import { checkAudioFile, isLocalUri, localId, localUri } from './audio/local/formats';
 import { createRoutedBackend } from './audio/router';
 import { createBackupStatus, type BackupStatus } from './io/backupReminder';
-import { createImporter } from './io/import';
+import { createImporter, type PendingImport } from './io/import';
+import type { ArchiveFile } from './io/archive';
 import { ModelError } from './model/model';
 import './ui/styles.css';
 
@@ -180,7 +181,12 @@ function createLocalAudio(win: Window) {
     return { tracks, rejected };
   }
   const clear = async () => (await files()).clear().catch(() => undefined);
-  return { backend, bytes, addFiles, clear };
+  const get = async (id: string) => (await files()).get(id);
+  const save = async (id: string, blob: Blob) => {
+    await (await files()).put(id, blob);
+    refresh();
+  };
+  return { backend, bytes, addFiles, clear, get, save };
 }
 
 type LocalAudio = ReturnType<typeof createLocalAudio>;
@@ -254,60 +260,111 @@ function browserFileTarget(win: Window): FileTarget {
   };
 }
 
-/** Säkerhetskopian (#24, #37), delningen (#25), importen (#26) och raderingen (#27). */
-/** Läser en fil utan att spara. En säkerhetskopia startar om sidan efter importen (#26). */
-function createImport(
+/** En säkerhetskopia startar om sidan efter importen (#26). */
+function reloadAfterBackup(
   win: Window,
   appStore: AppStore,
-  { store, i18n }: { store: KeyValueStore; i18n: I18n },
-) {
-  const importer = createImporter({ app: appStore, store, setLang: (lang) => i18n.setLang(lang) });
-  return (text: string): ImportResult => {
-    try {
-      const pending = importer.prepare(text);
-      if (pending.kind === 'share') return pending;
-      return {
-        ...pending,
-        confirm: () => {
-          pending.confirm();
-          void appStore.flush().then(() => win.location.reload());
-        },
-      };
-    } catch (error) {
-      if (error instanceof ModelError) return error.code;
-      throw error;
-    }
+  pending: PendingImport<void | Promise<void>>,
+): ImportResult {
+  if (pending.kind === 'share') return pending;
+  return {
+    ...pending,
+    confirm: async () => {
+      await Promise.resolve(pending.confirm());
+      await appStore.flush();
+      win.location.reload();
+    },
   };
 }
 
+const importError = (error: unknown) => {
+  if (error instanceof ModelError) return error.code;
+  throw error;
+};
+
+/** Läser en fil eller en ZIP utan att spara (#26, #31). */
+function createImport(
+  win: Window,
+  appStore: AppStore,
+  { store, i18n, local }: { store: KeyValueStore; i18n: I18n; local: LocalAudio },
+) {
+  const importer = createImporter({
+    app: appStore,
+    store,
+    setLang: (lang) => i18n.setLang(lang),
+    saveAudio: (id, blob) => local.save(id, blob),
+  });
+  return {
+    prepareImport(text: string): ImportResult {
+      try {
+        return reloadAfterBackup(win, appStore, importer.prepare(text));
+      } catch (error) {
+        return importError(error);
+      }
+    },
+    prepareArchive: (bytes: Uint8Array): Promise<ImportResult> =>
+      importer
+        .prepareArchive(bytes)
+        .then((pending) => reloadAfterBackup(win, appStore, pending), importError),
+  };
+}
+
+/** De egna ljudfilerna som profilerna använder (#31). */
+async function audioFilesFor(local: LocalAudio, profiles: readonly Profile[]) {
+  const ids = new Set(
+    profiles
+      .flatMap((p) => p.tracks.map((t) => t.uri))
+      .filter(isLocalUri)
+      .map(localId),
+  );
+  const files: ArchiveFile[] = [];
+  for (const id of ids) {
+    const blob = await local.get(id);
+    if (blob) files.push({ id, blob });
+  }
+  return files;
+}
+
+/** Säkerhetskopian (#24, #37), delningen (#25), importen (#26) och raderingen (#27). */
 function createData(
   win: Window,
   appStore: AppStore,
-  {
-    store,
-    i18n,
-    status,
-    local,
-  }: { store: KeyValueStore; i18n: I18n; status: BackupStatus; local: LocalAudio },
+  deps: { store: KeyValueStore; i18n: I18n; status: BackupStatus; local: LocalAudio },
 ): DataControl {
-  const deliver = async (kind: ExportKind, file: object, now: Date) => {
+  const { store, status, local } = deps;
+  /** JSON, eller en ZIP när ljudfiler följer med (#31). */
+  const deliver = async (out: {
+    kind: ExportKind;
+    file: object;
+    audio: ArchiveFile[];
+    now: Date;
+  }) => {
+    const { kind, file, audio, now } = out;
     const text = JSON.stringify(file, null, 2);
-    return deliverFile({ name: exportFileName(kind, now), text }, browserFileTarget(win));
+    const target = browserFileTarget(win);
+    if (audio.length === 0) return deliverFile({ name: exportFileName(kind, now), text }, target);
+    const { createArchive } = await import('./io/archive');
+    const blob = await createArchive({ text, files: audio });
+    return deliverFile({ name: exportFileName(kind, now, 'zip'), blob }, target);
   };
   return {
     async backup(includeLogin) {
       const now = new Date();
       const data = appStore.data.value;
-      const result = await deliver('backup', createBackup({ data, store, includeLogin, now }), now);
+      const audio = await audioFilesFor(local, data.profiles);
+      const file = createBackup({ data, store, includeLogin, now });
+      const result = await deliver({ kind: 'backup', file, audio, now });
       if (result !== 'cancelled') status.record();
     },
-    async share() {
+    async share(includeAudio) {
       const now = new Date();
-      await deliver('share', createShare({ data: appStore.data.value, now }), now);
+      const data = appStore.data.value;
+      const audio = includeAudio ? await audioFilesFor(local, [activeProfile(data)]) : [];
+      await deliver({ kind: 'share', file: createShare({ data, now }), audio, now });
     },
     lastBackup: status.last,
     audioBytes: local.bytes,
-    prepareImport: createImport(win, appStore, { store, i18n }),
+    ...createImport(win, appStore, deps),
     async eraseAll() {
       const clearDocuments = async () => {
         await Promise.all([appStore.clear(), local.clear()]);

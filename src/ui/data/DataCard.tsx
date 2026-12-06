@@ -8,11 +8,13 @@ export interface DataControl {
   /** Sparar en säkerhetskopia, med inloggningen om `includeLogin` (#24). */
   backup(includeLogin: boolean): Promise<void>;
   /** Sparar knappar och låtar utan Spotify-uppgifter (#25). */
-  share(): Promise<void>;
+  share(includeAudio: boolean): Promise<void>;
   /** Läser en fil utan att spara något, eller ger varför den inte går att läsa (#26). */
   prepareImport(text: string): ImportResult;
   /** Raderar allt som sparats i webbläsaren, även inloggningen (#27). */
   eraseAll(): Promise<void>;
+  /** Läser en ZIP med data och ljudfiler utan att spara något (#31). */
+  prepareArchive?: (bytes: Uint8Array) => Promise<ImportResult>;
   /** När senaste säkerhetskopian sparades (#37). */
   lastBackup: ReadonlySignal<Date | null>;
   /** Hur många byte de egna ljudfilerna tar, eller null om det inte är känt (#30). */
@@ -66,11 +68,14 @@ export type ImportResult =
   | ModelErrorCode
   | {
       kind: 'backup' | 'share';
-      summary: { buttons: number; tracks: number };
-      confirm(): void;
+      summary: { buttons: number; tracks: number; files?: number };
+      confirm(): void | Promise<void>;
     };
 
 type ImportState = ImportResult | 'done' | null;
+
+const isZip = (file: File) =>
+  file.type === 'application/zip' || file.name.toLowerCase().endsWith('.zip');
 
 function ImportQuestion({
   pending,
@@ -82,7 +87,11 @@ function ImportQuestion({
   const { t } = useI18n();
   return (
     <div class="import-question">
-      <p>{t('data.import.summary', pending.summary)}</p>
+      <p>
+        {pending.summary.files === undefined
+          ? t('data.import.summary', pending.summary)
+          : t('data.import.summaryFiles', { ...pending.summary, files: pending.summary.files })}
+      </p>
       <p class="hint warn">
         {t(pending.kind === 'backup' ? 'data.import.replacesAll' : 'data.import.replacesButtons')}
       </p>
@@ -91,8 +100,7 @@ function ImportQuestion({
           type="button"
           class="primary"
           onClick={() => {
-            pending.confirm();
-            onDone('done');
+            void Promise.resolve(pending.confirm()).then(() => onDone('done'));
           }}
         >
           {t('data.import.confirm')}
@@ -133,11 +141,17 @@ function ImportField({ control }: { control: DataControl }) {
       <input
         id="import-file"
         type="file"
-        accept="application/json,.json"
+        accept="application/json,.json,application/zip,.zip"
         onChange={(e) => {
           const file = e.currentTarget.files?.[0];
           e.currentTarget.value = '';
-          if (file) void file.text().then((text) => setState(control.prepareImport(text)));
+          if (!file) return;
+          const archive = control.prepareArchive;
+          if (archive && isZip(file))
+            void file
+              .arrayBuffer()
+              .then(async (buffer) => setState(await archive(new Uint8Array(buffer))));
+          else void file.text().then((text) => setState(control.prepareImport(text)));
         }}
       />
       <ImportStatus state={state} onDone={setState} />
@@ -147,10 +161,27 @@ function ImportField({ control }: { control: DataControl }) {
 
 function ShareField({ control }: { control: DataControl }) {
   const { t } = useI18n();
+  const [includeAudio, setIncludeAudio] = useState(true);
+  const hasAudio = (control.audioBytes?.value ?? 0) > 0;
   return (
     <>
       <p class="hint">{t('data.share.hint')}</p>
-      <button type="button" class="secondary" onClick={() => void control.share()}>
+      {hasAudio && (
+        <div class="field checkbox">
+          <input
+            id="share-audio"
+            type="checkbox"
+            checked={includeAudio}
+            onChange={(e) => setIncludeAudio(e.currentTarget.checked)}
+          />
+          <label for="share-audio">{t('data.share.includeAudio')}</label>
+        </div>
+      )}
+      <button
+        type="button"
+        class="secondary"
+        onClick={() => void control.share(hasAudio && includeAudio)}
+      >
         {t('data.share')}
       </button>
     </>
