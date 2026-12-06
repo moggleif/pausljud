@@ -13,6 +13,7 @@ import { Footer } from './Footer';
 import type { PanelSession, PanelWeb } from './panelTypes';
 import { PlaybackCard } from './PlaybackCard';
 import { DataCard, type DataControl } from './data/DataCard';
+import { BackupReminder } from './settings/BackupReminder';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
@@ -57,6 +58,8 @@ export interface AppProps {
   storage?: { status: Signal<StorageStatus>; persistence: Signal<Persistence | null> };
   /** Säkerhetskopia och andra sätt att flytta data (#24). */
   data?: DataControl;
+  /** Sant när det är dags att påminna om en säkerhetskopia (#37). */
+  backupDue?: ReadonlySignal<boolean>;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
   showStopKeys?: boolean;
 }
@@ -134,10 +137,13 @@ function SettingsSection({ props }: { props: AppProps }) {
   const parts = <SpotifyParts loaded={props.spotify.value} props={props} />;
   if (!props.settings) return parts;
   return (
-    <SettingsView control={props.settings}>
-      {parts}
-      {props.data && <DataCard control={props.data} />}
-    </SettingsView>
+    <>
+      <BackupReminder due={props.backupDue?.value === true} />
+      <SettingsView control={props.settings}>
+        {parts}
+        {props.data && <DataCard control={props.data} />}
+      </SettingsView>
+    </>
   );
 }
 

@@ -1,3 +1,4 @@
+import type { ReadonlySignal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import type { ModelErrorCode } from '../../model/errors';
 import { useI18n } from '../i18nContext';
@@ -12,6 +13,15 @@ export interface DataControl {
   prepareImport(text: string): ImportResult;
   /** Raderar allt som sparats i webbläsaren, även inloggningen (#27). */
   eraseAll(): Promise<void>;
+  /** När senaste säkerhetskopian sparades (#37). */
+  lastBackup: ReadonlySignal<Date | null>;
+}
+
+function LastBackup({ date }: { date: Date | null }) {
+  const { t, lang } = useI18n();
+  if (!date) return <p class="hint">{t('data.backup.never')}</p>;
+  const text = new Intl.DateTimeFormat(lang.value, { dateStyle: 'medium' }).format(date);
+  return <p class="hint">{t('data.backup.last', { date: text })}</p>;
 }
 
 function EraseField({ control }: { control: DataControl }) {
@@ -168,6 +178,7 @@ export function DataCard({ control }: { control: DataControl }) {
     <section class="card">
       <h2>{t('data.title')}</h2>
       <h3>{t('data.backup.title')}</h3>
+      <LastBackup date={control.lastBackup.value} />
       <BackupField control={control} />
       <h3>{t('data.share.title')}</h3>
       <ShareField control={control} />
