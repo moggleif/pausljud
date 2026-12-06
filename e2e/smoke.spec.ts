@@ -438,3 +438,46 @@ test.describe('#224 installera som app', () => {
     await expect(page.getByText(sv['install.text'])).toHaveCount(0);
   });
 });
+
+test.describe('#239 intro vid första besöket', () => {
+  test('#239 första besöket visar introt, och efter Titta runt först kommer det inte igen', async ({
+    page,
+  }) => {
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto('./');
+    const dialog = page.getByRole('dialog', { name: sv['intro.title'] });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: sv['intro.start'] })).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await dialog.getByRole('button', { name: sv['intro.later'] }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('#239 Installera i introt visar webbläsarens fråga, och raden visar den inte igen', async ({
+    page,
+  }) => {
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto('./');
+    const dialog = page.getByRole('dialog', { name: sv['intro.title'] });
+    await expect(dialog).toBeVisible();
+    await page.evaluate(() => {
+      (window as { __prompts?: number }).__prompts = 0;
+      const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+        prompt: () => {
+          (window as { __prompts?: number }).__prompts! += 1;
+          return Promise.resolve();
+        },
+      });
+      window.dispatchEvent(event);
+    });
+    await dialog.getByRole('button', { name: sv['install.button'], exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(() => (window as { __prompts?: number }).__prompts))
+      .toBe(1);
+    await dialog.getByRole('button', { name: sv['intro.later'] }).click();
+    await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+  });
+});

@@ -32,7 +32,9 @@ window.onSpotifyWebPlaybackSDKReady();
  * Förfalskar Spotify på nätverksnivå. Alla anrop som inte går till den lokala
  * servern stoppas, och de som inte är kända förfalskningar sparas i `unexpected`.
  */
-export async function fakeSpotify(page: Page) {
+export async function fakeSpotify(page: Page, { firstVisit = false } = {}) {
+  // Introt vid första besöket (#239) täcker sidan, så de flesta tester har redan sett det.
+  if (!firstVisit) await page.addInitScript(() => localStorage.setItem('pausljud.intro.seen', '1'));
   const unexpected: string[] = [];
   const spotify: string[] = [];
   const local = (request: Request) => new URL(request.url()).hostname === '127.0.0.1';
