@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { signal } from '@preact/signals';
 import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../../i18n/sv';
@@ -13,6 +14,7 @@ function show() {
     share: vi.fn(async () => {}),
     prepareImport: vi.fn(() => 'notPausljud' as const),
     eraseAll: vi.fn(async () => {}),
+    lastBackup: signal<Date | null>(null),
   };
   renderWithI18n(<DataCard control={control} />);
   return control;
@@ -56,6 +58,7 @@ describe('#26 import', () => {
       share: vi.fn(async () => {}),
       prepareImport: vi.fn(() => prepared),
       eraseAll: vi.fn(async () => {}),
+      lastBackup: signal<Date | null>(null),
     };
     renderWithI18n(<DataCard control={control} />);
     const file = new File(['{}'], 'pausljud.json', { type: 'application/json' });
@@ -109,5 +112,18 @@ describe('#27 radera alla lokala data', () => {
     fireEvent.click(screen.getByRole('button', { name: sv['data.erase'] }));
     fireEvent.click(await screen.findByRole('button', { name: sv['data.erase.confirm'] }));
     expect(control.eraseAll).toHaveBeenCalledOnce();
+  });
+});
+
+describe('#37 senaste säkerhetskopian', () => {
+  it('#37 utan säkerhetskopia står det att ingen gjorts', () => {
+    show();
+    expect(screen.getByText(sv['data.backup.never'])).toBeTruthy();
+  });
+
+  it('#37 datumet för senaste säkerhetskopian visas', async () => {
+    const control = show();
+    control.lastBackup.value = new Date(2026, 11, 5, 12);
+    expect(await screen.findByText(/5 dec\.? 2026/)).toBeTruthy();
   });
 });

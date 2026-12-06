@@ -31,6 +31,7 @@ import {
 } from './io/backup';
 import { createShare } from './io/share';
 import { eraseAll } from './storage/erase';
+import { createBackupStatus, type BackupStatus } from './io/backupReminder';
 import { createImporter } from './io/import';
 import { ModelError } from './model/model';
 import './ui/styles.css';
@@ -177,7 +178,7 @@ function browserFileTarget(win: Window): FileTarget {
   };
 }
 
-/** Säkerhetskopian (#24), delningen (#25), importen (#26) och raderingen (#27). */
+/** Säkerhetskopian (#24, #37), delningen (#25), importen (#26) och raderingen (#27). */
 /** Läser en fil utan att spara. En säkerhetskopia startar om sidan efter importen (#26). */
 function createImport(
   win: Window,
@@ -206,22 +207,24 @@ function createImport(
 function createData(
   win: Window,
   appStore: AppStore,
-  { store, i18n }: { store: KeyValueStore; i18n: I18n },
+  { store, i18n, status }: { store: KeyValueStore; i18n: I18n; status: BackupStatus },
 ): DataControl {
   const deliver = async (kind: ExportKind, file: object, now: Date) => {
     const text = JSON.stringify(file, null, 2);
-    await deliverFile({ name: exportFileName(kind, now), text }, browserFileTarget(win));
+    return deliverFile({ name: exportFileName(kind, now), text }, browserFileTarget(win));
   };
   return {
     async backup(includeLogin) {
       const now = new Date();
       const data = appStore.data.value;
-      await deliver('backup', createBackup({ data, store, includeLogin, now }), now);
+      const result = await deliver('backup', createBackup({ data, store, includeLogin, now }), now);
+      if (result !== 'cancelled') status.record();
     },
     async share() {
       const now = new Date();
       await deliver('share', createShare({ data: appStore.data.value, now }), now);
     },
+    lastBackup: status.last,
     prepareImport: createImport(win, appStore, { store, i18n }),
     async eraseAll() {
       await eraseAll({ clearDocuments: () => appStore.clear(), local: browserStorage(win) });
@@ -243,6 +246,7 @@ function startApp(win: Window, root: HTMLElement) {
   const i18n = createI18n({ store, root: win.document.documentElement });
   const { loader, pending } = createSpotify(win, store);
   const appStore = createStorage(win);
+  const backupStatus = createBackupStatus({ store, now: () => Date.now() });
   const { engine, match, enginePlaying, preview, previewTrack } = createMatch(
     win,
     appStore,
@@ -260,7 +264,8 @@ function startApp(win: Window, root: HTMLElement) {
         storage={appStore}
         match={match}
         settings={createSettingsControl(appStore)}
-        data={createData(win, appStore, { store, i18n })}
+        data={createData(win, appStore, { store, i18n, status: backupStatus })}
+        backupDue={computed(() => backupStatus.due())}
         buttons={{
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
           loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),

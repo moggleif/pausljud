@@ -207,6 +207,10 @@ export const sv = {
   'data.includeLogin.warning':
     'Filen ger då tillgång till ditt Spotify-konto. Hantera den som ett lösenord och dela den inte.',
   'data.backup': 'Spara säkerhetskopia',
+  'data.backup.never': 'Du har inte sparat någon säkerhetskopia än.',
+  'data.backup.last': 'Senaste säkerhetskopian: {date}',
+  'data.reminder':
+    'Spara gärna en ny säkerhetskopia under Data längre ner, så finns knapparna kvar om webbläsaren rensar.',
   'data.share.hint':
     'Ge någon annan samma knappar och låtar. Filen innehåller inga Spotify-uppgifter.',
   'data.share': 'Dela knappar och låtar',
