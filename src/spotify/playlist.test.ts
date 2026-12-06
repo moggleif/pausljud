@@ -52,13 +52,14 @@ describe('#35 spellistelänkar', () => {
 describe('#35 spellistans låtar', () => {
   it('#35 alla sidor läses och bara låtar tas med', async () => {
     const { net, spotify } = api();
+    // once lägger svaret först, så sista sidan registreras först.
+    net.once('GET', ITEMS, { json: { items: [{ item: apiTrack(B) }], next: null } });
     net.once('GET', ITEMS, {
       json: {
         items: [{ item: apiTrack(A) }, { item: null }, { item: { type: 'episode', id: 'x' } }],
         next: `${ITEMS}?offset=50&limit=50`,
       },
     });
-    net.once('GET', ITEMS, { json: { items: [{ item: apiTrack(B) }], next: null } });
     const tracks = await getPlaylistTracks(spotify, PLAYLIST);
     expect(tracks.map((t) => t.id)).toEqual([A, B]);
     expect(new URL(net.calls[0]!.url).searchParams.get('offset')).toBe('0');
