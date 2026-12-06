@@ -515,7 +515,7 @@ footer {
 
   .match-button {
     flex-direction: row;
-    min-height: 64px;
+    min-height: 56px;
     gap: 8px;
     padding: 8px;
     font-size: 1.05rem;
