@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { withDefaultButtons } from '../app/buttons';
 import { ModelError, parseAppData, SCHEMA_VERSION } from '../model/model';
 import { createShare } from './share';
-import { decodeShareCode, encodeShareLink, shareCodeIn } from './shareLink';
+import { decodeShareCode, deliverLink, encodeShareLink, shareCodeIn } from './shareLink';
 
 const PAGE = 'https://pausljud.se/';
 const NOW = new Date(2026, 11, 6, 21, 0);
@@ -37,5 +37,46 @@ describe('#249 dela med en länk', () => {
 
   it.each(['', 'inte-en-länk', 'AAAA'])('#249 en trasig länk (%j) ger fel', async (code) => {
     await expect(decodeShareCode(code)).rejects.toBeInstanceOf(ModelError);
+  });
+});
+
+describe('#249 länken till delningsmenyn eller kopierad', () => {
+  const LINK = 'https://pausljud.se/#dela=KOD';
+
+  it('#249 med delningsmenyn delas länken', async () => {
+    const share = vi.fn(async () => {});
+    const copy = vi.fn(async () => {});
+    expect(await deliverLink(LINK, { share, copy })).toBe('shared');
+    expect(share).toHaveBeenCalledWith({ url: LINK, title: 'Pausljud' });
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it('#249 utan delningsmenyn kopieras länken', async () => {
+    const copy = vi.fn(async () => {});
+    expect(await deliverLink(LINK, { copy })).toBe('copied');
+    expect(copy).toHaveBeenCalledWith(LINK);
+  });
+
+  it('#249 avbryter man delningsmenyn händer inget mer', async () => {
+    const share = vi.fn(async () => {
+      throw new DOMException('avbruten', 'AbortError');
+    });
+    const copy = vi.fn(async () => {});
+    expect(await deliverLink(LINK, { share, copy })).toBe('cancelled');
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it('#249 fungerar inte delningsmenyn kopieras länken, och går inget blir det fel', async () => {
+    const share = vi.fn(async () => {
+      throw new Error('inte tillåtet');
+    });
+    expect(await deliverLink(LINK, { share, copy: async () => {} })).toBe('copied');
+    expect(
+      await deliverLink(LINK, {
+        copy: async () => {
+          throw new Error('nekad');
+        },
+      }),
+    ).toBe('failed');
   });
 });
