@@ -50,10 +50,10 @@ const buttons = [
   button({ id: 'tom', name: 'Tom', group: 'general', clips: [], intro: null }),
 ];
 
-function show(playing: MatchPlaying | null = null, now = 0, lang: 'sv' | 'en' = 'sv') {
+function show(playing: MatchPlaying | null = null, lang: 'sv' | 'en' = 'sv') {
   const onPress = vi.fn();
   renderWithI18n(
-    <MatchView profile={profile(buttons)} playing={playing} now={now} onPress={onPress} />,
+    <MatchView profile={profile(buttons)} playing={playing} onPress={onPress} />,
     lang,
   );
   return { onPress };
@@ -99,16 +99,11 @@ describe('#18 matchvyn', () => {
     expect(homeButton('Mål').classList.contains('playing')).toBe(false);
   });
 
-  it('#18 pågående låt och återstående tid visas', () => {
-    show({ key: 'paus', uri: SONG, endsAt: 25_000 }, 0);
-    const status = screen.getByRole('status');
-    expect(status.textContent).toContain('Segerlåten');
-    expect(status.textContent).toContain('0:25');
-  });
-
-  it('#18 utan låt som spelar visas ingen återstående tid', () => {
+  // Det som spelas visas i STOPP-fältet, se NowPlaying.test.tsx (#218).
+  it('#218 matchvyn visar inte Inget spelas', () => {
     show();
-    expect(screen.getByRole('status').textContent).toBe(sv['match.nothingPlaying']);
+    expect(screen.queryByText(sv['match.nothingPlaying'])).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('#18 knappar utan klipp är inaktiva', () => {
@@ -158,10 +153,7 @@ describe('#5 standardknapparnas namn följer språket', () => {
   it('#5 en standardknapp utan eget namn visas på valt språk', () => {
     const builtIn = [button({ id: 'goal', builtIn: 'goal', name: '', group: 'general' })];
     const onPress = vi.fn();
-    renderWithI18n(
-      <MatchView profile={profile(builtIn)} playing={null} now={0} onPress={onPress} />,
-      'en',
-    );
+    renderWithI18n(<MatchView profile={profile(builtIn)} playing={null} onPress={onPress} />, 'en');
     expect(
       screen.getByRole('button', { name: new RegExp(en['button.builtIn.goal']) }),
     ).toBeTruthy();
@@ -171,10 +163,7 @@ describe('#5 standardknapparnas namn följer språket', () => {
     const renamed = [
       button({ id: 'goal', builtIn: 'goal', name: 'Bollen i nät', group: 'general' }),
     ];
-    renderWithI18n(
-      <MatchView profile={profile(renamed)} playing={null} now={0} onPress={vi.fn()} />,
-      'en',
-    );
+    renderWithI18n(<MatchView profile={profile(renamed)} playing={null} onPress={vi.fn()} />, 'en');
     expect(screen.getByRole('button', { name: /Bollen i nät/ })).toBeTruthy();
   });
 });
@@ -202,7 +191,6 @@ describe('#179 matchvyn förklarar gråa knappar', () => {
       <MatchView
         profile={profile(silent)}
         playing={null}
-        now={0}
         onPress={vi.fn()}
         onAddSounds={onAddSounds}
       />,
@@ -217,7 +205,6 @@ describe('#179 matchvyn förklarar gråa knappar', () => {
       <MatchView
         profile={profile(buttons)}
         playing={null}
-        now={0}
         onPress={vi.fn()}
         onAddSounds={vi.fn()}
       />,
@@ -244,7 +231,6 @@ describe('#187 byt lagnamn direkt i matchvyn', () => {
       <MatchView
         profile={profile(buttons)}
         playing={null}
-        now={0}
         onPress={vi.fn()}
         onTeamChange={onTeamChange}
       />,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { signal, type Signal } from '@preact/signals';
-import { cleanup, fireEvent, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
 import type { Device } from '../spotify/devices';
@@ -8,6 +8,7 @@ import type { SpotifyErrorCode } from '../spotify/errors';
 import type { PlaybackTarget } from '../spotify/playback';
 import type { WebPlayerStatus } from '../spotify/webPlayer';
 import { renderWithI18n } from '../test/renderWithI18n';
+import { openView } from '../test/views';
 import { createButtonsControl } from '../app/buttons';
 import { createSettingsControl } from '../app/settings';
 import { parseAppData, SCHEMA_VERSION } from '../model/model';
@@ -105,11 +106,13 @@ describe('#19 STOPP i alla vyer', () => {
         redirectUri="https://moggleif.github.io/pausljud/"
         copyText={vi.fn(async () => {})}
         onStop={onStop}
+        enginePlaying={signal(true)}
         initialView="match"
       />,
     );
-    for (const view of ['nav.match', 'nav.buttons', 'nav.settings'] as const) {
-      fireEvent.click(screen.getByRole('button', { name: sv[view] }));
+    // STOPP-fältet syns när något spelar (#218).
+    for (const view of ['match', 'buttons', 'settings'] as const) {
+      openView(view);
       fireEvent.click(screen.getByRole('button', { name: new RegExp(sv['stop.label']) }));
     }
     expect(onStop).toHaveBeenCalledTimes(3);
@@ -166,21 +169,21 @@ describe('#183 kompakt matchvy', () => {
   // Lagringsraden flyttades till Data-kortet i #177.
   it('#183 inställningarna har kvar slogan och språkknapp', () => {
     renderMatch();
-    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    openView('settings');
     expect(screen.getByText(sv['app.tagline'])).toBeTruthy();
     expect(screen.getByRole('button', { name: sv['lang.switchTo'] })).toBeTruthy();
   });
 
   it('#177 lagringsraden visas inte överst i inställningarna', async () => {
     renderMatch();
-    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    openView('settings');
     await screen.findByRole('heading', { name: sv['spotify.title'] });
     expect(screen.queryByText(sv['storage.notPersisted'])).toBeNull();
   });
 
   it('#177 att lagring saknas visas fortfarande överst i inställningarna', () => {
     renderMatch('unavailable');
-    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    openView('settings');
     expect(screen.getByRole('alert').textContent).toBe(sv['storage.unavailable']);
   });
 
@@ -220,9 +223,8 @@ describe('#179 matchvyn leder rätt', () => {
     renderMatchApp();
     fireEvent.click(screen.getByRole('button', { name: sv['matchMode.openSettings'] }));
     expect(await screen.findByRole('heading', { name: sv['spotify.title'] })).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: sv['nav.settings'] }).getAttribute('aria-current'),
-    ).toBe('page');
+    // Inställningarna stängs med ✕ tillbaka till matchen (#218).
+    expect(screen.getByRole('button', { name: sv['nav.close'] })).toBeTruthy();
   });
 
   it('#179 knappen Lägg till låtar öppnar Knappar', async () => {
@@ -247,25 +249,24 @@ describe('#181 startvyn när data har lästs in', () => {
       />,
     );
   }
-  const current = () =>
-    screen.getAllByRole('button').find((b) => b.getAttribute('aria-current') === 'page')
-      ?.textContent;
+  /** Matchvyn har menyknappen, de andra vyerna ✕ (#218). */
+  const inMatch = () => screen.queryByRole('button', { name: sv['nav.menu'] }) !== null;
 
   it('#181 när startvyn blir känd byts vyn', async () => {
     const startView = signal<'match' | 'settings' | null>(null);
     renderWithStart(startView);
-    expect(current()).toBe(sv['nav.settings']);
+    expect(inMatch()).toBe(false);
     startView.value = 'match';
-    await screen.findByRole('button', { name: sv['nav.match'], current: 'page' });
+    await screen.findByRole('button', { name: sv['nav.menu'] });
   });
 
   it('#181 har användaren redan bytt vy byts den inte', async () => {
     const startView = signal<'match' | 'settings' | null>(null);
     renderWithStart(startView);
-    fireEvent.click(screen.getByRole('button', { name: sv['nav.buttons'] }));
+    openView('buttons');
     startView.value = 'match';
     await new Promise((r) => setTimeout(r, 0));
-    expect(current()).toBe(sv['nav.buttons']);
+    expect(inMatch()).toBe(false);
   });
 });
 
@@ -348,7 +349,7 @@ describe('#187 lagnamn i matchvyn', () => {
     expect(
       screen.getByRole('heading', { name: `${sv['match.group.away']} · Örnarna` }),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    openView('settings');
     const field = await screen.findByLabelText<HTMLInputElement>(sv['settings.awayTeam']);
     expect(field.value).toBe('Örnarna');
   });
@@ -412,5 +413,46 @@ describe('#189 välj Spotify-enhet från matchvyn', () => {
   it('#189 utan inloggning visas inget enhetsval i matchvyn', () => {
     renderLoggedInMatch(null);
     expect(screen.queryByLabelText(sv['panel.device'])).toBeNull();
+  });
+});
+
+describe('#218 det som spelas och STOPP som overlay', () => {
+  function renderPlaying(playing: Signal<boolean>) {
+    const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    const profile = data.profiles[0]!;
+    const uri = 'spotify:track:4cOdK2wGLETKBW3PvgPWqT';
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        enginePlaying={playing}
+        match={{
+          profile: signal({
+            ...profile,
+            tracks: [{ uri, name: 'Segerlåten', artists: 'Bandet', durationMs: 1, image: '' }],
+          }),
+          playing: signal({ key: 'x', uri, endsAt: 25_000 }),
+          now: signal(0),
+          onPress: vi.fn(),
+        }}
+        initialView="match"
+      />,
+    );
+  }
+  const stop = () => screen.queryByRole('button', { name: new RegExp(sv['stop.label']) });
+
+  it('#218 när något spelar syns låten och STOPP, och de försvinner när det blir tyst', async () => {
+    const playing = signal(true);
+    renderPlaying(playing);
+    expect(stop()?.closest('.stopbar')?.textContent).toContain('Segerlåten');
+    playing.value = false;
+    await waitFor(() => expect(stop()).toBeNull());
+    expect(screen.queryByText(/Segerlåten/)).toBeNull();
+    expect(screen.queryByText(sv['match.nothingPlaying'])).toBeNull();
   });
 });

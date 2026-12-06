@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useI18n } from './i18nContext';
 import { isTyping } from './typing';
@@ -34,24 +35,34 @@ interface StopBarProps {
   playing: boolean;
   /** Visar tangenttipset. Döljs på pekskärmar utan tangentbord (#79). */
   showKeys?: boolean;
+  /** Det som spelas, bredvid STOPP (#218). */
+  children?: ComponentChildren;
 }
 
-export function StopBar({ onStop, playing, showKeys = true }: StopBarProps) {
+/**
+ * Det som spelas och STOPP, som ett fält över sidan bara när något spelar (#218).
+ * Esc och mellanslag stoppar alltid, även när fältet är dolt.
+ */
+export function StopBar({ onStop, playing, showKeys = true, children }: StopBarProps) {
   const { t } = useI18n();
   useStopShortcuts(onStop);
+  if (!playing) return null;
   return (
     <div class="stopbar">
-      <button
-        type="button"
-        class={playing ? 'stop playing' : 'stop'}
-        onClick={(event) => {
-          event.currentTarget.blur();
-          onStop();
-        }}
-      >
-        <span class="stop-label">{t('stop.label')}</span>
-        {showKeys && <kbd>{t('stop.keys')}</kbd>}
-      </button>
+      <div class="stopbar-inner">
+        {children}
+        <button
+          type="button"
+          class="stop playing"
+          onClick={(event) => {
+            event.currentTarget.blur();
+            onStop();
+          }}
+        >
+          <span class="stop-label">{t('stop.label')}</span>
+          {showKeys && <kbd>{t('stop.keys')}</kbd>}
+        </button>
+      </div>
     </div>
   );
 }

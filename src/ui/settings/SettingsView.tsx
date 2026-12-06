@@ -79,6 +79,23 @@ function SoundCard({ control }: { control: SettingsControl }) {
   );
 }
 
+/** Om matchläget startar i helskärm (#218). */
+function FullscreenField({ control }: { control: SettingsControl }) {
+  const { t } = useI18n();
+  return (
+    <div class="field">
+      <label class="inline">
+        <input
+          type="checkbox"
+          checked={control.settings.value.fullscreen !== false}
+          onChange={(e) => control.setFullscreen(e.currentTarget.checked)}
+        />
+        {t('settings.fullscreen')}
+      </label>
+    </div>
+  );
+}
+
 function TeamField({ control, side }: { control: SettingsControl; side: 'home' | 'away' }) {
   const { t } = useI18n();
   const profile = control.profile.value;
@@ -116,6 +133,7 @@ export function SettingsView({
         {profiles && <ProfileSelect control={profiles} id="profile" />}
         <TeamField control={control} side="home" />
         <TeamField control={control} side="away" />
+        <FullscreenField control={control} />
       </section>
       <SoundCard control={control} />
       {profiles && (

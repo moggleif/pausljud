@@ -20,6 +20,7 @@ import { MatchView, type MatchPlaying } from './match/MatchView';
 import type { Profile } from '../model/types';
 import { DeviceSelect } from './DeviceSelect';
 import { StopBar } from './StopBar';
+import { NowPlaying } from './match/NowPlaying';
 import { useHotkeys } from './hotkeys/useHotkeys';
 import { StorageNotice } from './StorageNotice';
 import type { StorageStatus } from '../storage/appStore';
@@ -75,7 +76,8 @@ interface AppMatchMode {
   active: ReadonlySignal<boolean>;
   /** Spotify är inloggat och vald enhet kan spela. */
   ready: ReadonlySignal<boolean>;
-  start: (options: { fullscreen: boolean }) => void;
+  /** Startar matchläget, i helskärm om det är valt i Inställningar (#218). */
+  start: () => void;
 }
 
 interface AppMatch {
@@ -109,7 +111,6 @@ function MatchSection({ match, profiles, go, settings, spotify }: MatchSectionPr
       <MatchView
         profile={match.profile.value}
         playing={match.playing.value}
-        now={match.now.value}
         onPress={match.onPress}
         onAddSounds={() => go('buttons')}
         onTeamChange={settings && ((side, name) => settings.setTeam(side, name))}
@@ -127,6 +128,17 @@ function MatchSection({ match, profiles, go, settings, spotify }: MatchSectionPr
         )}
       </MatchView>
     </>
+  );
+}
+
+/** Det som spelas, i STOPP-fältet (#218). */
+function MatchNowPlaying({ match }: { match: AppMatch }) {
+  return (
+    <NowPlaying
+      tracks={match.profile.value.tracks}
+      playing={match.playing.value}
+      now={match.now.value}
+    />
   );
 }
 
@@ -167,6 +179,15 @@ function ViewContent({ view, props, target, go }: ViewContentProps) {
   return <LazySettingsPage {...props} target={target} go={go} />;
 }
 
+/** STOPP och det som spelas, när något spelar (#218). */
+function StopArea({ onStop, showStopKeys = true, enginePlaying, match }: AppProps) {
+  return (
+    <StopBar onStop={onStop} showKeys={showStopKeys} playing={enginePlaying?.value === true}>
+      {match && <MatchNowPlaying match={match} />}
+    </StopBar>
+  );
+}
+
 export function App(props: AppProps) {
   const [view, setView] = useState<View>(props.initialView ?? 'settings');
   const [target, setTarget] = useState<Target | null>(null);
@@ -180,7 +201,7 @@ export function App(props: AppProps) {
   useEffect(() => {
     if (start && !navigated) setView(start);
   }, [start, navigated]);
-  const { storage, onStop, showStopKeys = true, enginePlaying } = props;
+  const { storage } = props;
 
   return (
     <>
@@ -198,7 +219,7 @@ export function App(props: AppProps) {
         </main>
         <Footer />
       </div>
-      <StopBar onStop={onStop} showKeys={showStopKeys} playing={enginePlaying?.value === true} />
+      <StopArea {...props} />
     </>
   );
 }

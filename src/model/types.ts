@@ -91,6 +91,8 @@ export interface Settings {
   volume: number;
   /** Uttoningstid i millisekunder. */
   fadeMs: number;
+  /** Matchläget startar i helskärm. Saknas: på (#218). */
+  fullscreen?: boolean;
 }
 
 /** Allt som sparas i webbläsaren. */

@@ -74,3 +74,11 @@ export function pressInMatchMode(
     await press(key);
   };
 }
+
+/** Startknappen i matchvyn, med helskärm efter valet i Inställningar (#218). */
+export function startWithSettings(
+  mode: Pick<StartableMode, 'start'>,
+  fullscreen: () => boolean,
+): () => Promise<void> {
+  return () => mode.start({ fullscreen: fullscreen() });
+}

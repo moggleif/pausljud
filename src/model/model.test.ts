@@ -109,6 +109,21 @@ describe('#6 validering av profilen', () => {
     expect(over.settings).toEqual({ volume: 80, fadeMs: 2_000 });
   });
 
+  it('#218 helskärm i matchläget är på som standard och avstängd sparas', () => {
+    const off = parseAppData(
+      raw(appData({ settings: { volume: 80, fadeMs: 2_000, fullscreen: false } })),
+    );
+    expect(off.settings.fullscreen).toBe(false);
+    const on = parseAppData(
+      raw(appData({ settings: { volume: 80, fadeMs: 2_000, fullscreen: true } })),
+    );
+    expect(on.settings.fullscreen).not.toBe(false);
+    const odd = parseAppData(
+      raw({ ...appData(), settings: { volume: 80, fadeMs: 2_000, fullscreen: 'nej' } }),
+    );
+    expect(odd.settings.fullscreen).not.toBe(false);
+  });
+
   it('#6 negativ starttid eller låtlängd ersätts med standard', () => {
     const p = parseProfile(
       raw(

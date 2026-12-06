@@ -11,6 +11,7 @@ import { sv } from '../../i18n/sv';
 import { createAppStore } from '../../storage/appStore';
 import { openIndexedDb } from '../../storage/documents';
 import { renderWithI18n } from '../../test/renderWithI18n';
+import { openView } from '../../test/views';
 import { App } from '../App';
 
 async function renderSettings() {
@@ -49,8 +50,6 @@ async function renderSettings() {
   return { store, settings, profile };
 }
 
-const tab = (name: string) => screen.getByRole('button', { name });
-
 afterEach(cleanup);
 
 describe('#81 inställningsvyn', () => {
@@ -82,7 +81,7 @@ describe('#81 inställningsvyn', () => {
     fireEvent.input(screen.getByLabelText(sv['settings.awayTeam']), {
       target: { value: 'Örnarna' },
     });
-    fireEvent.click(tab(sv['nav.match']));
+    openView('match');
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings[0]).toContain('Vikingarna');
     expect(headings[2]).toContain('Örnarna');
@@ -91,7 +90,7 @@ describe('#81 inställningsvyn', () => {
   it('#81 Spotify och webbläsarkontrollen finns i inställningarna, inte i matchvyn', async () => {
     await renderSettings();
     expect(screen.getByRole('button', { name: sv['spotify.connect'] })).toBeTruthy();
-    fireEvent.click(tab(sv['nav.match']));
+    openView('match');
     expect(screen.queryByRole('button', { name: sv['spotify.connect'] })).toBeNull();
     expect(screen.queryByText(sv['settings.volume'])).toBeNull();
   });
@@ -102,8 +101,20 @@ describe('#81 inställningsvyn', () => {
       target: { value: 'en' },
     });
     expect(screen.getByLabelText(en['settings.fade'])).toBeTruthy();
-    expect(tab(en['nav.match'])).toBeTruthy();
+    expect(screen.getByRole('button', { name: en['nav.close'] })).toBeTruthy();
     expect(screen.getByRole('button', { name: en['spotify.connect'] })).toBeTruthy();
+  });
+});
+
+describe('#218 helskärm i matchläget', () => {
+  it('#218 valet om helskärm finns i Inställningar, är på från början och sparas', async () => {
+    const s = await renderSettings();
+    const box = screen.getByLabelText<HTMLInputElement>(sv['settings.fullscreen']);
+    expect(box.checked).toBe(true);
+    fireEvent.click(box);
+    expect(s.store.data.value.settings.fullscreen).toBe(false);
+    fireEvent.click(box);
+    expect(s.store.data.value.settings.fullscreen).not.toBe(false);
   });
 });
 

@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createMatchMode, pressInMatchMode, type WakeLockLike } from './matchMode';
+import {
+  createMatchMode,
+  pressInMatchMode,
+  startWithSettings,
+  type WakeLockLike,
+} from './matchMode';
 
 function fakeDocument() {
   const listeners: (() => void)[] = [];
@@ -128,5 +133,18 @@ describe('#191 matchläget startar vid första knapptrycket', () => {
     await press('paus');
     expect(s.activateAudio).toHaveBeenCalledOnce();
     expect(played).toEqual(['mal', 'paus']);
+  });
+});
+
+describe('#218 matchläget och helskärmen är en knapp', () => {
+  it('#218 startknappen går i helskärm när valet i Inställningar är på', async () => {
+    const s = setup();
+    let fullscreen = true;
+    const start = startWithSettings(s.mode, () => fullscreen);
+    await start();
+    expect(s.enterFullscreen).toHaveBeenCalledOnce();
+    fullscreen = false;
+    await start();
+    expect(s.enterFullscreen).toHaveBeenCalledOnce();
   });
 });
