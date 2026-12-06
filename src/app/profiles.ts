@@ -6,9 +6,8 @@ import {
   renameProfile,
   selectProfile,
 } from '../model/profiles';
-import { templateButtons, type Sport } from '../model/templates';
+import { defaultButtons, templateButtons, type Sport } from '../model/templates';
 import type { AppData } from '../model/types';
-import { DEFAULT_BUTTONS } from './buttons';
 import { activeProfile } from './match';
 
 interface AppStoreLike {
@@ -24,7 +23,7 @@ export function createProfilesControl(store: AppStoreLike, newId: () => string) 
     active: computed(() => ({ id: active.value.id, name: active.value.name })),
     /** Ny profil med en sports knappar (#33), eller standardknapparna. */
     add(name: string, sport: Sport | null) {
-      const buttons = sport ? templateButtons(sport) : DEFAULT_BUTTONS;
+      const buttons = sport ? templateButtons(sport) : defaultButtons();
       store.update((d) => addProfile(d, { id: newId(), name }, buttons));
     },
     rename(name: string) {

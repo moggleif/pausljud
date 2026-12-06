@@ -80,7 +80,8 @@ interface AppMatch {
   profile: ReadonlySignal<Profile>;
   playing: ReadonlySignal<MatchPlaying | null>;
   now: ReadonlySignal<number>;
-  onPress: (buttonId: string) => void;
+  /** Nyckeln för knappens sida (#169). */
+  onPress: (key: string) => void;
 }
 
 function MatchSection({ match, profiles }: { match?: AppMatch; profiles?: ProfilesControl }) {

@@ -26,7 +26,7 @@ const sample = (): AppData =>
             id: 'b1',
             name: 'Mål',
             color: '#1f7a3a',
-            group: 'home',
+            group: 'team',
             clips: [{ trackUri: URI, startMs: 1_000, endMs: null }],
           },
         ],

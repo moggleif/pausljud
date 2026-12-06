@@ -1,3 +1,4 @@
+import { placedButtons, type Placed } from '../model/sides';
 import type { Button } from '../model/types';
 
 /** Mellanslag och Esc tillhör STOPP (#19). */
@@ -16,14 +17,19 @@ export function hotkeyFromInput(text: string): HotkeyInput {
   return { ok: true, hotkey: last ? normalize(last) : null };
 }
 
-export function buttonForKey(buttons: readonly Button[], key: string): Button | undefined {
+/** Tangenterna som används i matchvyn: båda sidor av en lagknapp (#169). */
+const usedHotkeys = (buttons: readonly Button[]) =>
+  placedButtons(buttons).map((p) => p.sound.hotkey);
+
+/** Platsen i matchvyn som tangenten startar. */
+export function buttonForKey(buttons: readonly Button[], key: string): Placed | undefined {
   const wanted = normalize(key);
-  return buttons.find((b) => b.hotkey === wanted);
+  return placedButtons(buttons).find((p) => p.sound.hotkey === wanted);
 }
 
 /** En ledig tangent till en ny knapp, eller null om alla är tagna (#20). */
 export function suggestHotkey(buttons: readonly Button[]): string | null {
-  const taken = new Set(buttons.map((b) => b.hotkey));
+  const taken = new Set(usedHotkeys(buttons));
   return SUGGESTIONS.split('').find((key) => !taken.has(key)) ?? null;
 }
 
@@ -31,7 +37,7 @@ export function suggestHotkey(buttons: readonly Button[]): string | null {
 export function duplicateHotkeys(buttons: readonly Button[]): Set<string> {
   const seen = new Set<string>();
   const duplicates = new Set<string>();
-  for (const { hotkey } of buttons) {
+  for (const hotkey of usedHotkeys(buttons)) {
     if (hotkey === null) continue;
     if (seen.has(hotkey)) duplicates.add(hotkey);
     seen.add(hotkey);

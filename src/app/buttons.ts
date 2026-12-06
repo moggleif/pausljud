@@ -1,5 +1,7 @@
 import { computed, type ReadonlySignal } from '@preact/signals';
-import type { AppData, Button, Profile, Track } from '../model/types';
+import type { AppData, Button, Profile, Side, Sound, Track } from '../model/types';
+import { EMPTY_SOUND, soundOf } from '../model/sides';
+import { defaultButtons } from '../model/templates';
 import { activeProfile } from './match';
 
 interface AppStoreLike {
@@ -24,93 +26,59 @@ const button = (over: Partial<Button> & Pick<Button, 'id'>): Button => ({
   builtIn: null,
   color: BUTTON_COLORS[0],
   icon: '',
-  group: 'general',
-  hotkey: null,
-  intro: null,
-  clips: [],
-  pick: 'first',
-  autoContinue: false,
+  // Samma knappar för hemma och borta är det vanliga (#169).
+  group: 'team',
+  ...EMPTY_SOUND,
+  away: EMPTY_SOUND,
   ...over,
 });
-
-/** Standardknapparna första gången (#22). Namnen följer språket tills de byts (#5). */
-export const DEFAULT_BUTTONS: readonly Button[] = [
-  button({ id: 'goal', builtIn: 'goal', group: 'home', color: '#1f7a3a', icon: '⚽', hotkey: 'm' }),
-  button({
-    id: 'corner',
-    builtIn: 'corner',
-    group: 'home',
-    color: '#00707a',
-    icon: '🚩',
-    hotkey: 'h',
-  }),
-  button({
-    id: 'penalty',
-    builtIn: 'penalty',
-    group: 'general',
-    color: '#a15c00',
-    icon: '⏱️',
-    hotkey: 'u',
-  }),
-  button({
-    id: 'timeout',
-    builtIn: 'timeout',
-    group: 'general',
-    color: '#2f5fb3',
-    icon: '⏸️',
-    hotkey: 't',
-  }),
-  button({
-    id: 'break',
-    builtIn: 'break',
-    group: 'general',
-    color: '#5c5c5c',
-    icon: '☕',
-    hotkey: 'p',
-  }),
-  button({ id: 'win', builtIn: 'win', group: 'home', color: '#8a2be2', icon: '🏆', hotkey: 's' }),
-  button({
-    id: 'opponentGoal',
-    builtIn: 'opponentGoal',
-    group: 'away',
-    color: '#b3261e',
-    icon: '🥅',
-    hotkey: 'b',
-  }),
-];
 
 const updateActive = (data: AppData, change: (profile: Profile) => Profile): AppData => {
   const id = activeProfile(data).id;
   return { ...data, profiles: data.profiles.map((p) => (p.id === id ? change(p) : p)) };
 };
 
-/** Lägger in standardknapparna i en profil utan knappar. */
+/** Lägger in standardknapparna i en profil utan knappar (#22). Namnen följer språket (#5). */
 export function withDefaultButtons(data: AppData): AppData {
   return updateActive(data, (p) =>
-    p.buttons.length > 0 ? p : { ...p, buttons: DEFAULT_BUTTONS.map((b) => ({ ...b })) },
+    p.buttons.length > 0 ? p : { ...p, buttons: defaultButtons() },
   );
 }
 
-function moved<T>(items: readonly T[], index: number, delta: number): T[] {
-  const target = index + delta;
-  if (index < 0 || target < 0 || target >= items.length) return [...items];
-  const copy = [...items];
-  const [item] = copy.splice(index, 1) as [T];
-  copy.splice(target, 0, item);
+/** Byter plats med grannen i samma grupp, eftersom redigeraren visar grupperna var för sig (#169). */
+function moved(buttons: readonly Button[], id: string, delta: number): Button[] {
+  const index = buttons.findIndex((b) => b.id === id);
+  const group = buttons[index]?.group;
+  const same = buttons.flatMap((b, i) => (b.group === group ? [i] : []));
+  const target = same[same.indexOf(index) + delta];
+  const [item, other] = [buttons[index], target === undefined ? undefined : buttons[target]];
+  if (!item || !other || target === undefined) return [...buttons];
+  const copy = [...buttons];
+  copy[index] = other;
+  copy[target] = item;
   return copy;
 }
 
+/** Ändrar ljudet på en sida: på knappen själv för hemmasidan, annars i `away` (#169). */
+const withSound = (button: Button, side: Side, patch: Partial<Sound>): Button =>
+  side === 'away' ? { ...button, away: { ...button.away, ...patch } } : { ...button, ...patch };
+
 /** Nya låtar i biblioteket och som hela låtar på knappen, utan dubbletter (#35). */
-function withTracks(profile: Profile, buttonId: string, tracks: readonly Track[]): Profile {
+function withTracks(
+  profile: Profile,
+  target: { id: string; side: Side },
+  tracks: readonly Track[],
+): Profile {
   const known = new Set(profile.tracks.map((t) => t.uri));
   const fresh = tracks.filter((t) => !known.has(t.uri) && known.add(t.uri));
   const buttons = profile.buttons.map((b) => {
-    if (b.id !== buttonId) return b;
-    const onButton = new Set(b.clips.map((c) => c.trackUri));
+    if (b.id !== target.id) return b;
+    const current = soundOf(b, target.side).clips;
+    const onButton = new Set(current.map((c) => c.trackUri));
     const clips = tracks
       .filter((t) => !onButton.has(t.uri) && onButton.add(t.uri))
       .map((t) => ({ trackUri: t.uri, startMs: 0, endMs: null }));
-    return { ...b, clips: [...b.clips, ...clips] };
+    return withSound(b, target.side, { clips: [...current, ...clips] });
   });
   return { ...profile, tracks: [...profile.tracks, ...fresh], buttons };
 }
@@ -125,6 +93,8 @@ export function createButtonsControl(store: AppStoreLike, newId: () => string) {
   return {
     buttons: computed(() => profile.value.buttons),
     tracks: computed(() => profile.value.tracks),
+    /** Lagnamnen, för rubrikerna på en lagknapps två sidor (#169). */
+    teams: computed(() => ({ home: profile.value.homeTeam, away: profile.value.awayTeam })),
     /** Skapar en knapp sist i listan och ger dess id. */
     add(over: Partial<Button> = {}): string {
       const id = newId();
@@ -135,20 +105,18 @@ export function createButtonsControl(store: AppStoreLike, newId: () => string) {
       changeButtons((buttons) => buttons.map((b) => (b.id === id ? { ...b, ...patch } : b)));
     },
     move(id: string, delta: number) {
-      changeButtons((buttons) =>
-        moved(
-          buttons,
-          buttons.findIndex((b) => b.id === id),
-          delta,
-        ),
-      );
+      changeButtons((buttons) => moved(buttons, id, delta));
+    },
+    /** Ändrar ljudet på hemma- eller bortasidan (#169). */
+    changeSound(id: string, side: Side, patch: Partial<Sound>) {
+      changeButtons((buttons) => buttons.map((b) => (b.id === id ? withSound(b, side, patch) : b)));
     },
     remove(id: string) {
       changeButtons((buttons) => buttons.filter((b) => b.id !== id));
     },
-    /** Lägger låtarna i biblioteket och på knappen, utan dubbletter (#35). */
-    addTracks(buttonId: string, tracks: readonly Track[]) {
-      store.update((d) => updateActive(d, (p) => withTracks(p, buttonId, tracks)));
+    /** Lägger låtarna i biblioteket och på knappens sida, utan dubbletter (#35, #169). */
+    addTracks(buttonId: string, tracks: readonly Track[], side: Side = 'home') {
+      store.update((d) => updateActive(d, (p) => withTracks(p, { id: buttonId, side }, tracks)));
     },
     /** Lägger en låt i biblioteket om den inte redan finns där. */
     addTrack(track: Track) {

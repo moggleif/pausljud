@@ -1,4 +1,4 @@
-import type { Button, Clip, Track } from '../model/types';
+import type { Clip, Sound, Track } from '../model/types';
 import type { EnginePlayRequest, PlayableClip } from './engine';
 import type { Selector } from './selection';
 
@@ -21,12 +21,12 @@ export function previewRequest(clip: Clip, tracks: readonly Track[]): EnginePlay
  * Null om knappen inte har något att spela.
  */
 export function buttonRequest(
-  button: Button,
+  button: Sound & { id: string },
   tracks: readonly Track[],
   selector: Selector,
 ): EnginePlayRequest | null {
   const { clips } = button;
-  const choose = (mode: Button['pick']) => {
+  const choose = (mode: Sound['pick']) => {
     const clip = clips[selector.next(button.id, clips.length, mode)];
     return clip ? playable(clip, tracks, true) : null;
   };

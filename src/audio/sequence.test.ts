@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EMPTY_SOUND } from '../model/sides';
 import type { Button, Track } from '../model/types';
 import { createSpeaker, FakeAudioBackend } from '../test/fakeAudio';
 import { buttonRequest } from './buttonPlay';
@@ -23,12 +24,13 @@ const button = (over: Partial<Button> = {}): Button => ({
   builtIn: null,
   color: '#1f7a3a',
   icon: '',
-  group: 'home',
+  group: 'team',
   hotkey: null,
   intro: { trackUri: TUTA, startMs: 0, endMs: 2_000 },
   clips: [{ trackUri: SONG, startMs: 30_000, endMs: 60_000 }],
   pick: 'first',
   autoContinue: false,
+  away: EMPTY_SOUND,
   ...over,
 });
 

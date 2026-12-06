@@ -1,5 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
+import { EMPTY_SOUND } from '../model/sides';
 import type { Button, Track } from '../model/types';
 import { createAppStore } from '../storage/appStore';
 import { openIndexedDb } from '../storage/documents';
@@ -33,15 +34,21 @@ describe('#22 standardknappar', () => {
       'goal',
       'corner',
       'penalty',
+      'win',
       'timeout',
       'break',
-      'win',
-      'opponentGoal',
     ]);
     expect(data.profiles[0]?.buttons.every((b) => b.name === '')).toBe(true);
-    expect(new Set(data.profiles[0]?.buttons.map((b) => b.group))).toEqual(
-      new Set(['home', 'general', 'away']),
-    );
+    expect(data.profiles[0]?.buttons.map((b) => b.group)).toEqual([
+      'team',
+      'team',
+      'team',
+      'team',
+      'general',
+      'general',
+    ]);
+    const goal = data.profiles[0]?.buttons[0];
+    expect([goal?.hotkey, goal?.away.hotkey]).toEqual(['m', 'b']);
   });
 
   it('#22 nästa gång läggs standardknapparna inte till igen', async () => {
@@ -73,12 +80,13 @@ describe('#22 knappredigeraren', () => {
     expect(ids(s.control.buttons.value)).toEqual([b]);
   });
 
-  it('#22 en ny knapp hamnar i Allmänt och har inga låtar', async () => {
+  it('#22 #169 en ny knapp är en lagknapp och har inga låtar', async () => {
     const s = await setup();
     const id = s.control.add();
+    expect(s.control.buttons.value[0]?.away).toEqual(EMPTY_SOUND);
     expect(s.control.buttons.value[0]).toMatchObject({
       id,
-      group: 'general',
+      group: 'team',
       clips: [],
       intro: null,
       pick: 'first',
@@ -95,18 +103,41 @@ describe('#22 knappredigeraren', () => {
       name: 'Mål',
       color: '#8a2be2',
       icon: '⚽',
-      group: 'home',
+      group: 'team',
       hotkey: 'm',
       intro: { trackUri: TUTA.uri, startMs: 0, endMs: 2_000 },
       clips: [{ trackUri: SONG.uri, startMs: 30_000, endMs: 60_000 }],
       pick: 'random',
       autoContinue: true,
     });
+    first.control.changeSound(id, 'away', {
+      hotkey: 'b',
+      clips: [{ trackUri: TUTA.uri, startMs: 0, endMs: null }],
+    });
     const saved = first.control.buttons.value[0];
+    expect(saved?.away).toMatchObject({ hotkey: 'b', pick: 'first' });
     await first.store.flush();
     const again = await setup(first.factory);
     expect(again.control.buttons.value[0]).toEqual(saved);
     expect(again.control.tracks.value.map((t) => t.uri)).toEqual([SONG.uri, TUTA.uri]);
+  });
+
+  it('#169 bortasidans ljud ändras utan att hemmasidan ändras', async () => {
+    const s = await setup();
+    const id = s.control.add({ hotkey: 'm' });
+    s.control.changeSound(id, 'away', { pick: 'random', autoContinue: true });
+    s.control.changeSound(id, 'home', { hotkey: 'n' });
+    s.control.addTracks(id, [SONG], 'away');
+    const [b] = s.control.buttons.value;
+    expect(b).toMatchObject({ hotkey: 'n', pick: 'first', autoContinue: false, clips: [] });
+    expect(b?.away).toMatchObject({ hotkey: null, pick: 'random', autoContinue: true });
+    expect(b?.away.clips.map((c) => c.trackUri)).toEqual([SONG.uri]);
+    expect(s.control.tracks.value.map((t) => t.uri)).toEqual([SONG.uri]);
+  });
+
+  it('#169 lagnamnen finns för redigeraren', async () => {
+    const s = await setup();
+    expect(s.control.teams.value).toEqual({ home: '', away: '' });
   });
 
   it('#22 en låt läggs bara till en gång i biblioteket', async () => {

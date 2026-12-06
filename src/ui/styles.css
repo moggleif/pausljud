@@ -462,6 +462,19 @@ button.danger {
   margin: 0 0 8px;
 }
 
+/* Ljudet för en sida av en lagknapp, eller för en allmän knapp (#169). */
+.sound {
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  margin: 16px 0;
+  padding: 8px 12px;
+}
+
+.sound > legend {
+  font-weight: 700;
+  padding: 0 4px;
+}
+
 .clips {
   border: 1px solid var(--card-border);
   border-radius: 10px;

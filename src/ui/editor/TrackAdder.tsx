@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useId, useMemo, useState } from 'preact/hooks';
 import type { MessageKey } from '../../i18n';
 import type { Track } from '../../model/types';
 import { errorCodeOf } from '../../spotify/errors';
@@ -46,11 +46,13 @@ function LocalFilesField({
 }) {
   const { t } = useI18n();
   const [rejected, setRejected] = useState<string[]>([]);
+  // En lagknapp har ett fält per sida, så id:t måste vara unikt (#169).
+  const id = useId();
   return (
     <div class="field">
-      <label for="local-files">{t('local.add')}</label>
+      <label for={id}>{t('local.add')}</label>
       <input
-        id="local-files"
+        id={id}
         type="file"
         multiple
         accept="audio/mpeg,audio/ogg,audio/wav,.mp3,.ogg,.oga,.wav"
@@ -173,12 +175,13 @@ function useTrackAdder({
 export function TrackAdder(props: Props) {
   const { t } = useI18n();
   const { link, message, finder, type, added, add } = useTrackAdder(props);
+  const id = useId();
   return (
     <div class="field">
-      <label for="track-link">{t('editor.trackLink')}</label>
+      <label for={id}>{t('editor.trackLink')}</label>
       <div class="row">
         <input
-          id="track-link"
+          id={id}
           value={link}
           autocomplete="off"
           placeholder="https://open.spotify.com/track/…"

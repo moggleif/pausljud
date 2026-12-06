@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ModelError, parseAppData, parseProfile, SCHEMA_VERSION } from './model';
 import { migrate, type Migrations } from './migrate';
+import { EMPTY_SOUND } from './sides';
 import type { AppData, Button, Profile } from './types';
 
 const URI_A = 'spotify:track:4cOdK2wGLETKBW3PvgPWqT';
@@ -12,7 +13,7 @@ const button = (over: Partial<Button> = {}): Button => ({
   builtIn: 'goal',
   color: '#1f7a3a',
   icon: '⚽',
-  group: 'home',
+  group: 'team',
   hotkey: 'g',
   intro: { trackUri: URI_B, startMs: 0, endMs: 2_000 },
   clips: [
@@ -21,6 +22,7 @@ const button = (over: Partial<Button> = {}): Button => ({
   ],
   pick: 'sequence',
   autoContinue: false,
+  away: EMPTY_SOUND,
   ...over,
 });
 
