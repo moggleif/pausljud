@@ -10,8 +10,9 @@ import { TopBar, type View } from './TopBar';
 import type { BrowserReport } from '../browser/check';
 import { BrowserCheckCard } from './BrowserCheckCard';
 import { Footer } from './Footer';
-import type { PanelSession, PanelWeb } from './panelTypes';
-import { PlaybackCard } from './PlaybackCard';
+import { useI18n } from './i18nContext';
+import type { LoadTrack, PanelClip, PanelSession, PanelWeb } from './panelTypes';
+import { PlaybackTestCard } from './PlaybackTestCard';
 import { SpotifyCard, type SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
@@ -26,6 +27,8 @@ import type { Persistence } from '../storage/persist';
 export interface LoadedSpotify {
   session: SpotifyCardSession & PanelSession;
   web: PanelWeb;
+  clip: PanelClip;
+  loadTrack: LoadTrack;
 }
 
 export interface AppProps {
@@ -106,12 +109,16 @@ function StorageState({ storage }: Pick<AppProps, 'storage'>) {
   return <StorageNotice status={storage.status.value} persistence={storage.persistence.value} />;
 }
 
+/** STOPP pulserar när testpanelen eller ljudmotorn spelar. */
+const isPlaying = (loaded: LoadedSpotify | null, engine?: ReadonlySignal<boolean>) =>
+  (loaded?.clip.state.value.phase ?? 'idle') !== 'idle' || engine?.value === true;
+
 interface SpotifyPartsProps {
   loaded: LoadedSpotify | null;
   props: AppProps;
 }
 
-/** Webbläsarkontrollen, Spotify-kortet och valet av enhet, som hör till inställningarna. */
+/** Webbläsarkontrollen, Spotify-kortet och testpanelen, som hör till inställningarna. */
 function SpotifyParts({ loaded, props }: SpotifyPartsProps) {
   return (
     <>
@@ -122,7 +129,14 @@ function SpotifyParts({ loaded, props }: SpotifyPartsProps) {
         redirectUri={props.redirectUri}
         copyText={props.copyText}
       />
-      {loaded?.session.loggedIn.value && <PlaybackCard session={loaded.session} web={loaded.web} />}
+      {loaded?.session.loggedIn.value && (
+        <PlaybackTestCard
+          session={loaded.session}
+          web={loaded.web}
+          clip={loaded.clip}
+          loadTrack={loaded.loadTrack}
+        />
+      )}
     </>
   );
 }
@@ -140,6 +154,7 @@ function ViewContent({ view, props }: { view: View; props: AppProps }) {
 }
 
 export function App(props: AppProps) {
+  const { t } = useI18n();
   const [view, setView] = useState<View>(props.initialView ?? 'settings');
   const { storage, onStop, showStopKeys = true, enginePlaying } = props;
 
@@ -147,6 +162,7 @@ export function App(props: AppProps) {
     <>
       <div class="page">
         <TopBar view={view} onNavigate={setView} />
+        <p class="notice">{t('app.testNotice')}</p>
         <main>
           <StorageState storage={storage} />
           <ViewContent view={view} props={props} />
@@ -154,7 +170,11 @@ export function App(props: AppProps) {
         </main>
         <Footer />
       </div>
-      <StopBar onStop={onStop} showKeys={showStopKeys} playing={enginePlaying?.value === true} />
+      <StopBar
+        onStop={onStop}
+        showKeys={showStopKeys}
+        playing={isPlaying(props.spotify.value, enginePlaying)}
+      />
     </>
   );
 }

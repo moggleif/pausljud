@@ -2,6 +2,7 @@
 export const sv = {
   'app.title': 'Pausljud',
   'app.tagline': 'Musik från sekretariatet, med ett knapptryck.',
+  'app.testNotice': 'Det här är en testversion för att prova Spotify-kopplingen.',
   'lang.switchTo': 'English',
   'spotify.loggedInAs': 'Ansluten som {name}',
   'browser.advice.firefox':
@@ -184,7 +185,9 @@ export const sv = {
   'browser.drm.unknown': 'Det gick inte att avgöra om webbläsaren kan spela Spotify.',
   'stop.label': 'STOPP',
   'stop.keys': 'Mellanslag / Esc',
-  'playback.title': 'Uppspelning',
+  'panel.title': 'Testa uppspelning',
+  'panel.intro':
+    'Klistra in en låtlänk från Spotify, välj var låten ska börja och hur länge den ska spela.',
   'panel.device': 'Spela på',
   'panel.device.web': 'Den här webbläsaren',
   'panel.device.webStarting': 'startar …',
@@ -194,6 +197,19 @@ export const sv = {
   'panel.device.refresh': 'Uppdatera listan',
   'panel.device.hint':
     'Syns inte din enhet? Öppna Spotify på den, spela något kort och tryck på Uppdatera listan.',
+  'panel.link': 'Låtlänk från Spotify',
+  'panel.start': 'Start (m:ss)',
+  'panel.length': 'Längd i sekunder (0 = tills STOPP)',
+  'panel.play': '▶ Spela',
+  'panel.status.idle': 'Inget spelar.',
+  'panel.status.starting': 'Startar …',
+  'panel.status.playing': 'Spelar. {left} s kvar.',
+  'panel.status.playingOpen': 'Spelar tills du trycker STOPP.',
+  'panel.latency': 'Tid från tryck till start: {ms} ms',
+  'panel.error.link':
+    'Klistra in en länk till en låt, till exempel https://open.spotify.com/track/…',
+  'panel.error.start': 'Skriv starttiden som m:ss eller sekunder, till exempel 1:05 eller 65.',
+  'panel.error.length': 'Längden ska vara mellan 0 och 600 sekunder.',
   'panel.webNotUsable':
     'Webbläsaren kan inte spela Spotify här. Välj en annan Spotify-enhet i listan.',
 };
