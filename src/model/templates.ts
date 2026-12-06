@@ -1,5 +1,19 @@
-import { EMPTY_SOUND } from './sides';
-import type { Button } from './types';
+import {
+  PRESET_BREAK,
+  PRESET_CORNER,
+  PRESET_FREE_THROW,
+  PRESET_GOAL,
+  PRESET_PENALTY,
+  PRESET_POWER_PLAY,
+  PRESET_THREE_POINTER,
+  PRESET_TIMEOUT,
+  PRESET_WIN,
+  presetClips,
+  presetTracksFor,
+  type PresetSound,
+} from './presetTracks';
+import { EMPTY_SOUND, placedButtons } from './sides';
+import type { Button, Track } from './types';
 
 /** Sporterna som har en färdig knappuppsättning (#33). */
 export const SPORTS = ['bandy', 'floorball', 'basketball', 'icehockey'] as const;
@@ -8,6 +22,8 @@ export type Sport = (typeof SPORTS)[number];
 type Template = Pick<Button, 'builtIn' | 'group' | 'color' | 'icon' | 'hotkey'> & {
   /** Bortasidans tangent för en lagknapp (#169). */
   awayHotkey?: string;
+  /** Förvalda låtar (#211). */
+  preset: PresetSound;
 };
 
 const GREEN = '#1f7a3a';
@@ -24,6 +40,7 @@ const goal: Template = {
   icon: '🥅',
   hotkey: 'm',
   awayHotkey: 'b',
+  preset: PRESET_GOAL,
 };
 const penalty: Template = {
   builtIn: 'penalty',
@@ -32,6 +49,7 @@ const penalty: Template = {
   icon: '⏱️',
   hotkey: 'u',
   awayHotkey: 'y',
+  preset: PRESET_PENALTY,
 };
 const timeout: Template = {
   builtIn: 'timeout',
@@ -39,6 +57,7 @@ const timeout: Template = {
   color: BLUE,
   icon: '⏸️',
   hotkey: 't',
+  preset: PRESET_TIMEOUT,
 };
 const pause: Template = {
   builtIn: 'break',
@@ -46,6 +65,7 @@ const pause: Template = {
   color: GREY,
   icon: '☕',
   hotkey: 'p',
+  preset: PRESET_BREAK,
 };
 const win: Template = {
   builtIn: 'win',
@@ -54,23 +74,35 @@ const win: Template = {
   icon: '🏆',
   hotkey: 's',
   awayHotkey: 'd',
+  preset: PRESET_WIN,
 };
-const second = (builtIn: Template['builtIn'], icon: string, hotkey: string): Template => ({
+const second = (
+  builtIn: Template['builtIn'],
+  { icon, hotkey }: { icon: string; hotkey: string },
+  preset: PresetSound,
+): Template => ({
   builtIn,
   group: 'team',
   color: TEAL,
   icon,
   hotkey,
   awayHotkey: hotkey === 'h' ? 'g' : 'l',
+  preset,
 });
 
 /** Lagknapparna först, sedan de allmänna, så som redigeraren visar dem. */
 const TEMPLATES: Record<Sport, readonly Template[]> = {
-  bandy: [{ ...goal, icon: '🏑' }, second('corner', '🚩', 'h'), penalty, win, pause],
+  bandy: [
+    { ...goal, icon: '🏑' },
+    second('corner', { icon: '🚩', hotkey: 'h' }, PRESET_CORNER),
+    penalty,
+    win,
+    pause,
+  ],
   floorball: [{ ...goal, icon: '🏑' }, penalty, win, timeout, pause],
   icehockey: [
     { ...goal, icon: '🏒' },
-    second('powerPlay', '⚡', 'k'),
+    second('powerPlay', { icon: '⚡', hotkey: 'k' }, PRESET_POWER_PLAY),
     penalty,
     win,
     timeout,
@@ -78,9 +110,16 @@ const TEMPLATES: Record<Sport, readonly Template[]> = {
   ],
   basketball: [
     { ...goal, builtIn: 'basket', icon: '🏀' },
-    second('threePointer', '🎯', 'h'),
+    second('threePointer', { icon: '🎯', hotkey: 'h' }, PRESET_THREE_POINTER),
     win,
-    { builtIn: 'freeThrow', group: 'general', color: ORANGE, icon: '🏀', hotkey: 'f' },
+    {
+      builtIn: 'freeThrow',
+      group: 'general',
+      color: ORANGE,
+      icon: '🏀',
+      hotkey: 'f',
+      preset: PRESET_FREE_THROW,
+    },
     timeout,
     pause,
   ],
@@ -89,7 +128,7 @@ const TEMPLATES: Record<Sport, readonly Template[]> = {
 /** Standardknapparna första gången, innan någon mall valts (#22). */
 const DEFAULT_TEMPLATE: readonly Template[] = [
   { ...goal, icon: '⚽' },
-  second('corner', '🚩', 'h'),
+  second('corner', { icon: '🚩', hotkey: 'h' }, PRESET_CORNER),
   penalty,
   win,
   timeout,
@@ -97,17 +136,25 @@ const DEFAULT_TEMPLATE: readonly Template[] = [
 ];
 
 const toButtons = (templates: readonly Template[]): Button[] =>
-  templates.map(({ awayHotkey, ...t }) => ({
+  templates.map(({ awayHotkey, preset, ...t }) => ({
     id: t.builtIn ?? 'button',
     name: '',
     ...EMPTY_SOUND,
-    clips: [],
+    clips: presetClips(preset.home),
     ...t,
-    away: { ...EMPTY_SOUND, clips: [], hotkey: awayHotkey ?? null },
+    away: {
+      ...EMPTY_SOUND,
+      clips: t.group === 'team' ? presetClips(preset.away) : [],
+      hotkey: awayHotkey ?? null,
+    },
   }));
 
-/** Mallens knappar, utan låtar. Varje anrop ger nya objekt som går att ändra. */
+/** Mallens knappar med förvalda låtar (#211). Varje anrop ger nya objekt som går att ändra. */
 export const templateButtons = (sport: Sport): Button[] => toButtons(TEMPLATES[sport]);
 
-/** Standardknapparna, utan låtar. */
+/** Standardknapparna, med förvalda låtar (#211). */
 export const defaultButtons = (): Button[] => toButtons(DEFAULT_TEMPLATE);
+
+/** Biblioteksposterna för de förvalda låtarna som knapparna spelar (#211). */
+export const presetTracks = (buttons: readonly Button[]): Track[] =>
+  presetTracksFor(placedButtons(buttons).flatMap((p) => p.sound.clips.map((c) => c.trackUri)));
