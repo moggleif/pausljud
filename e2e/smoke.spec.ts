@@ -530,6 +530,6 @@ test.describe('#241 guiden steg för steg', () => {
     await expect(guide.getByText('3 / 8')).toBeVisible();
     await page.reload();
     await expect(guide.getByText('3 / 8')).toBeVisible();
-    await expect(guide.getByLabel(sv['spotify.clientId.label'])).toBeVisible();
+    await expect(guide.getByRole('heading', { name: sv['guide.step.spotify'] })).toBeVisible();
   });
 });
