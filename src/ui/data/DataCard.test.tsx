@@ -12,6 +12,7 @@ function show() {
     backup: vi.fn(async () => {}),
     share: vi.fn(async () => {}),
     prepareImport: vi.fn(() => 'notPausljud' as const),
+    eraseAll: vi.fn(async () => {}),
   };
   renderWithI18n(<DataCard control={control} />);
   return control;
@@ -54,6 +55,7 @@ describe('#26 import', () => {
       backup: vi.fn(async () => {}),
       share: vi.fn(async () => {}),
       prepareImport: vi.fn(() => prepared),
+      eraseAll: vi.fn(async () => {}),
     };
     renderWithI18n(<DataCard control={control} />);
     const file = new File(['{}'], 'pausljud.json', { type: 'application/json' });
@@ -88,5 +90,24 @@ describe('#26 import', () => {
     showImport('notPausljud');
     expect(await screen.findByText(sv['data.import.notPausljud'])).toBeTruthy();
     expect(screen.queryByRole('button', { name: sv['data.import.confirm'] })).toBeNull();
+  });
+});
+
+describe('#27 radera alla lokala data', () => {
+  it('#27 utan bekräftelse raderas ingenting', async () => {
+    const control = show();
+    fireEvent.click(screen.getByRole('button', { name: sv['data.erase'] }));
+    expect(await screen.findByText(sv['data.erase.question'])).toBeTruthy();
+    expect(control.eraseAll).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: sv['data.erase.cancel'] }));
+    expect(screen.queryByText(sv['data.erase.question'])).toBeNull();
+    expect(control.eraseAll).not.toHaveBeenCalled();
+  });
+
+  it('#27 efter bekräftelse raderas allt', async () => {
+    const control = show();
+    fireEvent.click(screen.getByRole('button', { name: sv['data.erase'] }));
+    fireEvent.click(await screen.findByRole('button', { name: sv['data.erase.confirm'] }));
+    expect(control.eraseAll).toHaveBeenCalledOnce();
   });
 });

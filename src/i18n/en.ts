@@ -199,6 +199,10 @@ export const en: Record<MessageKey, string> = {
   'panel.webNotUsable':
     'This browser cannot play Spotify here. Pick another Spotify device in the list.',
   'data.title': 'Data',
+  'data.backup.title': 'Backup',
+  'data.share.title': 'Share',
+  'data.import.title': 'Import',
+  'data.erase.title': 'Start over',
   'data.backup.hint':
     'A backup holds every profile, button, song and setting. Open it on another device to move everything there.',
   'data.includeLogin': 'Include the Spotify login',
@@ -217,6 +221,11 @@ export const en: Record<MessageKey, string> = {
   'data.import.confirm': 'Import',
   'data.import.cancel': 'Cancel',
   'data.import.done': 'The file has been imported.',
+  'data.erase': 'Erase all data',
+  'data.erase.question':
+    'Erase every button, song, setting and the Spotify login from this browser? This cannot be undone.',
+  'data.erase.confirm': 'Yes, erase everything',
+  'data.erase.cancel': 'Cancel',
   'data.import.notPausljud': 'The file cannot be read. Choose a file saved from Pausljud.',
   'data.import.tooNew':
     'The file comes from a newer version of Pausljud. Reload the page and try again.',

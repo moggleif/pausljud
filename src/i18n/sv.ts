@@ -197,6 +197,10 @@ export const sv = {
   'panel.webNotUsable':
     'Webbläsaren kan inte spela Spotify här. Välj en annan Spotify-enhet i listan.',
   'data.title': 'Data',
+  'data.backup.title': 'Säkerhetskopia',
+  'data.share.title': 'Dela',
+  'data.import.title': 'Importera',
+  'data.erase.title': 'Börja om',
   'data.backup.hint':
     'En säkerhetskopia innehåller alla profiler, knappar, låtar och inställningar. Öppna den på en annan enhet för att flytta allt dit.',
   'data.includeLogin': 'Ta med Spotify-inloggningen',
@@ -215,6 +219,11 @@ export const sv = {
   'data.import.confirm': 'Importera',
   'data.import.cancel': 'Avbryt',
   'data.import.done': 'Filen är importerad.',
+  'data.erase': 'Radera all data',
+  'data.erase.question':
+    'Radera alla knappar, låtar, inställningar och Spotify-inloggningen från den här webbläsaren? Det går inte att ångra.',
+  'data.erase.confirm': 'Ja, radera allt',
+  'data.erase.cancel': 'Avbryt',
   'data.import.notPausljud': 'Filen går inte att läsa. Välj en fil som har sparats från Pausljud.',
   'data.import.tooNew':
     'Filen kommer från en nyare version av Pausljud. Ladda om sidan och försök igen.',
