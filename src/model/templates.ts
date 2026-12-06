@@ -1,4 +1,5 @@
 import {
+  PRESET_AFTER_MATCH,
   PRESET_BREAK,
   PRESET_CORNER,
   PRESET_FREE_THROW,
@@ -7,7 +8,9 @@ import {
   PRESET_POWER_PLAY,
   PRESET_THREE_POINTER,
   PRESET_TIMEOUT,
+  PRESET_WARMUP,
   PRESET_WIN,
+  presetClip,
   presetClips,
   presetTracksFor,
   type PresetSound,
@@ -67,6 +70,29 @@ const pause: Template = {
   hotkey: 'p',
   preset: PRESET_BREAK,
 };
+const warmup: Template = {
+  builtIn: 'warmup',
+  group: 'general',
+  color: GREY,
+  icon: '🚶',
+  hotkey: 'i',
+  preset: PRESET_WARMUP,
+};
+const afterMatch: Template = {
+  builtIn: 'afterMatch',
+  group: 'general',
+  color: GREY,
+  icon: '👋',
+  hotkey: 'o',
+  preset: PRESET_AFTER_MATCH,
+};
+
+/** Inmarsch före och utmarsch efter matchens knappar, i alla mallar (#214). */
+const aroundMatch = (buttons: readonly Template[]): readonly Template[] => [
+  warmup,
+  ...buttons,
+  afterMatch,
+];
 const win: Template = {
   builtIn: 'win',
   group: 'team',
@@ -92,23 +118,23 @@ const second = (
 
 /** Lagknapparna först, sedan de allmänna, så som redigeraren visar dem. */
 const TEMPLATES: Record<Sport, readonly Template[]> = {
-  bandy: [
+  bandy: aroundMatch([
     { ...goal, icon: '🏑' },
     second('corner', { icon: '🚩', hotkey: 'h' }, PRESET_CORNER),
     penalty,
     win,
     pause,
-  ],
-  floorball: [{ ...goal, icon: '🏑' }, penalty, win, timeout, pause],
-  icehockey: [
+  ]),
+  floorball: aroundMatch([{ ...goal, icon: '🏑' }, penalty, win, timeout, pause]),
+  icehockey: aroundMatch([
     { ...goal, icon: '🏒' },
     second('powerPlay', { icon: '⚡', hotkey: 'k' }, PRESET_POWER_PLAY),
     penalty,
     win,
     timeout,
     pause,
-  ],
-  basketball: [
+  ]),
+  basketball: aroundMatch([
     { ...goal, builtIn: 'basket', icon: '🏀' },
     second('threePointer', { icon: '🎯', hotkey: 'h' }, PRESET_THREE_POINTER),
     win,
@@ -122,25 +148,27 @@ const TEMPLATES: Record<Sport, readonly Template[]> = {
     },
     timeout,
     pause,
-  ],
+  ]),
 };
 
 /** Standardknapparna första gången, innan någon mall valts (#22). */
-const DEFAULT_TEMPLATE: readonly Template[] = [
+const DEFAULT_TEMPLATE: readonly Template[] = aroundMatch([
   { ...goal, icon: '⚽' },
   second('corner', { icon: '🚩', hotkey: 'h' }, PRESET_CORNER),
   penalty,
   win,
   timeout,
   pause,
-];
+]);
 
 const toButtons = (templates: readonly Template[]): Button[] =>
   templates.map(({ awayHotkey, preset, ...t }) => ({
     id: t.builtIn ?? 'button',
     name: '',
     ...EMPTY_SOUND,
+    intro: preset.intro ? presetClip(preset.intro) : null,
     clips: presetClips(preset.home),
+    autoContinue: preset.autoContinue ?? false,
     ...t,
     away: {
       ...EMPTY_SOUND,
@@ -157,4 +185,8 @@ export const defaultButtons = (): Button[] => toButtons(DEFAULT_TEMPLATE);
 
 /** Biblioteksposterna för de förvalda låtarna som knapparna spelar (#211). */
 export const presetTracks = (buttons: readonly Button[]): Track[] =>
-  presetTracksFor(placedButtons(buttons).flatMap((p) => p.sound.clips.map((c) => c.trackUri)));
+  presetTracksFor(
+    placedButtons(buttons).flatMap(({ sound }) =>
+      [sound.intro, ...sound.clips].flatMap((c) => (c ? [c.trackUri] : [])),
+    ),
+  );

@@ -30,24 +30,29 @@ describe('#22 standardknappar', () => {
     const s = await setup();
     expect(s.store.fresh.value).toBe(true);
     const data = withDefaultButtons(s.store.data.value);
+    // Inmarsch och utmarsch ramar in matchens knappar sedan #214.
     expect(data.profiles[0]?.buttons.map((b) => b.builtIn)).toEqual([
+      'warmup',
       'goal',
       'corner',
       'penalty',
       'win',
       'timeout',
       'break',
+      'afterMatch',
     ]);
     expect(data.profiles[0]?.buttons.every((b) => b.name === '')).toBe(true);
     expect(data.profiles[0]?.buttons.map((b) => b.group)).toEqual([
+      'general',
       'team',
       'team',
       'team',
       'team',
+      'general',
       'general',
       'general',
     ]);
-    const goal = data.profiles[0]?.buttons[0];
+    const goal = data.profiles[0]?.buttons.find((b) => b.builtIn === 'goal');
     expect([goal?.hotkey, goal?.away.hotkey]).toEqual(['m', 'b']);
   });
 

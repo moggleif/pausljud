@@ -9,6 +9,12 @@ export const withoutPresetSongs = (data: AppData): AppData => ({
   profiles: data.profiles.map((p) => ({
     ...p,
     tracks: [],
-    buttons: p.buttons.map((b) => ({ ...b, clips: [], away: { ...b.away, clips: [] } })),
+    buttons: p.buttons.map((b) => ({
+      ...b,
+      intro: null,
+      clips: [],
+      autoContinue: false,
+      away: { ...b.away, intro: null, clips: [] },
+    })),
   })),
 });

@@ -218,6 +218,8 @@ export const sv = {
   'button.builtIn.threePointer': 'Trepoängare',
   'button.builtIn.freeThrow': 'Straffkast',
   'button.builtIn.opponentBasket': 'Motståndarkorg',
+  'button.builtIn.warmup': 'Inmarsch',
+  'button.builtIn.afterMatch': 'Utmarsch',
   'template.bandy': 'Bandy',
   'template.floorball': 'Innebandy',
   'template.basketball': 'Basket',

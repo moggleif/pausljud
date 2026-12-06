@@ -88,7 +88,19 @@ const PRESET_URIS = new Set(ALL.map((t) => t.uri));
 export interface PresetSound {
   home: readonly Song[];
   away: readonly Song[];
+  /** Spelas först, till exempel inmarschlåten (#214). */
+  intro?: Song;
+  /** Långa knappar spelar nästa låt av sig själva (#214). */
+  autoContinue?: boolean;
 }
+
+/** En allmän knapp som spelar låt efter låt, som paus och tiden före och efter matchen. */
+const playlist = (songs: Song[], intro?: Song): PresetSound => ({
+  home: songs,
+  away: [],
+  intro,
+  autoContinue: true,
+});
 
 const both = (...songs: Song[]): PresetSound => ({ home: songs, away: songs });
 
@@ -103,20 +115,40 @@ export const PRESET_WIN: PresetSound = {
   away: ['celebration', 'happy'],
 };
 export const PRESET_TIMEOUT = both('finalCountdown', 'cantTouchThis', 'sandstorm');
-export const PRESET_BREAK = both(
+/** Pausen är 10–15 minuter, så låtarna räcker längre än så (#214). */
+export const PRESET_BREAK = playlist([
   'dansaPausa',
   'dancingQueen',
   'sommartider',
   'cantStopTheFeeling',
   'mammaMia',
+]);
+/** Inmarschlåten när spelarna kommer in, sedan uppvärmning i cirka tio minuter (#214). */
+export const PRESET_WARMUP = playlist(
+  ['jumpAround', 'kernkraft', 'freedFromDesire', 'letsGetItStarted', 'fjallen'],
+  'thunderstruck',
 );
+/** Musik som rullar efter slutsignalen (#214). */
+export const PRESET_AFTER_MATCH = playlist([
+  'celebration',
+  'champions',
+  'dontStopMeNow',
+  'happy',
+  'guldIUsa',
+]);
 export const PRESET_POWER_PLAY = both('thunderstruck', 'kernkraft');
 export const PRESET_THREE_POINTER = both('jump', 'boomBoomPow');
 export const PRESET_FREE_THROW = both('underPressure', 'eyeOfTheTiger');
 
+/** Hela låten, så som mallen lägger in den. */
+export const presetClip = (song: Song): Clip => ({
+  trackUri: `spotify:track:${CATALOG[song][0]}`,
+  startMs: 0,
+  endMs: null,
+});
+
 /** Hela låtarna, så som mallen lägger in dem. */
-export const presetClips = (songs: readonly Song[]): Clip[] =>
-  songs.map((song) => ({ trackUri: `spotify:track:${CATALOG[song][0]}`, startMs: 0, endMs: null }));
+export const presetClips = (songs: readonly Song[]): Clip[] => songs.map(presetClip);
 
 /** En förvald låt som ingen har ändrat, och som därför inte behöver sparas (#211). */
 export const isPresetClip = (clip: Clip): boolean =>

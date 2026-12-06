@@ -15,8 +15,11 @@ const SETS: [string, () => Button[]][] = [
 
 const fresh = (): AppData => withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION }));
 const firstProfile = (data: AppData): Profile => data.profiles[0]!;
+/** Låtarna på knapparna, intron medräknade (#214). */
 const clipUris = (buttons: readonly Button[]) =>
-  placedButtons(buttons).flatMap((p) => p.sound.clips.map((c) => c.trackUri));
+  placedButtons(buttons).flatMap(({ sound }) =>
+    [sound.intro, ...sound.clips].flatMap((c) => (c ? [c.trackUri] : [])),
+  );
 
 describe('#211 förvalda låtar i knappmallarna', () => {
   it.each(SETS)('#211 varje knapp i %s har låtar på alla sina sidor', (_, buttons) => {
