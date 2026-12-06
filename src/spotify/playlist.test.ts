@@ -1,0 +1,115 @@
+import { signal } from '@preact/signals';
+import { describe, expect, it } from 'vitest';
+import { createButtonsControl, withDefaultButtons } from '../app/buttons';
+import { parseAppData, SCHEMA_VERSION } from '../model/model';
+import type { AppData } from '../model/types';
+import { fakeFetch } from '../test/fakeFetch';
+import { API_URL, createSpotifyApi } from './api';
+import { SpotifyError } from './errors';
+import { getPlaylistTracks, parsePlaylistId } from './playlist';
+
+const PLAYLIST = '37i9dQZF1DXcBWIGoYBM5M';
+const ITEMS = `${API_URL}/playlists/${PLAYLIST}/items`;
+
+const apiTrack = (id: string) => ({
+  id,
+  uri: `spotify:track:${id}`,
+  name: `Låt ${id.slice(0, 1)}`,
+  duration_ms: 100_000,
+  artists: [{ name: 'A' }],
+  album: { images: [] },
+  type: 'track',
+});
+
+const A = 'AAAAAAAAAAAAAAAAAAAAAA';
+const B = 'BBBBBBBBBBBBBBBBBBBBBB';
+const C = 'CCCCCCCCCCCCCCCCCCCCCC';
+
+function api() {
+  const net = fakeFetch();
+  const spotify = createSpotifyApi({
+    auth: { accessToken: async () => 'T', invalidate: () => {} },
+    fetch: net.fetch,
+    sleep: async () => {},
+  });
+  return { net, spotify };
+}
+
+describe('#35 spellistelänkar', () => {
+  it('#35 spellistelänkar känns igen', () => {
+    expect(parsePlaylistId(`https://open.spotify.com/playlist/${PLAYLIST}`)).toBe(PLAYLIST);
+    expect(parsePlaylistId(`https://open.spotify.com/playlist/${PLAYLIST}?si=abc`)).toBe(PLAYLIST);
+    expect(parsePlaylistId(`https://open.spotify.com/intl-sv/playlist/${PLAYLIST}`)).toBe(PLAYLIST);
+    expect(parsePlaylistId(`spotify:playlist:${PLAYLIST}`)).toBe(PLAYLIST);
+  });
+
+  it('#35 andra länkar är inga spellistor', () => {
+    expect(parsePlaylistId(`https://open.spotify.com/track/${PLAYLIST}`)).toBeNull();
+    expect(parsePlaylistId('heja sverige')).toBeNull();
+  });
+});
+
+describe('#35 spellistans låtar', () => {
+  it('#35 alla sidor läses och bara låtar tas med', async () => {
+    const { net, spotify } = api();
+    net.once('GET', ITEMS, {
+      json: {
+        items: [{ item: apiTrack(A) }, { item: null }, { item: { type: 'episode', id: 'x' } }],
+        next: `${ITEMS}?offset=50&limit=50`,
+      },
+    });
+    net.once('GET', ITEMS, { json: { items: [{ item: apiTrack(B) }], next: null } });
+    const tracks = await getPlaylistTracks(spotify, PLAYLIST);
+    expect(tracks.map((t) => t.id)).toEqual([A, B]);
+    expect(new URL(net.calls[0]!.url).searchParams.get('offset')).toBe('0');
+    expect(new URL(net.calls[1]!.url).searchParams.get('offset')).toBe('50');
+  });
+
+  it('#35 äldre svar med fältet track fungerar också', async () => {
+    const { net, spotify } = api();
+    net.once('GET', ITEMS, { json: { items: [{ track: apiTrack(C) }], next: null } });
+    expect((await getPlaylistTracks(spotify, PLAYLIST)).map((t) => t.id)).toEqual([C]);
+  });
+
+  it('#35 om Spotify nekar blir det ett eget fel', async () => {
+    const { net, spotify } = api();
+    net.once('GET', ITEMS, { status: 403, json: { error: { status: 403, message: 'Forbidden' } } });
+    const error = await getPlaylistTracks(spotify, PLAYLIST).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SpotifyError);
+    expect((error as SpotifyError).code).toBe('playlistDenied');
+  });
+
+  it('#35 en spellista utan låtar i svaret räknas som nekad', async () => {
+    const { net, spotify } = api();
+    net.once('GET', ITEMS, { json: { name: 'Någon annans lista' } });
+    const error = await getPlaylistTracks(spotify, PLAYLIST).catch((e: unknown) => e);
+    expect((error as SpotifyError).code).toBe('playlistDenied');
+  });
+});
+
+describe('#35 spellistan läggs till utan dubbletter', () => {
+  it('#35 spellistans låtar läggs i biblioteket och på knappen utan dubbletter', () => {
+    const data = signal<AppData>(
+      withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION })),
+    );
+    const store = {
+      data,
+      update: (change: (d: AppData) => AppData) => {
+        data.value = change(data.value);
+      },
+    };
+    const control = createButtonsControl(store, () => 'ny');
+    const track = (id: string) => ({
+      uri: `spotify:track:${id}`,
+      name: id,
+      artists: 'A',
+      durationMs: 100_000,
+      image: '',
+    });
+    control.addTracks('goal', [track(A), track(B)]);
+    control.addTracks('goal', [track(B), track(C), track(C)]);
+    expect(control.tracks.value.map((t) => t.name)).toEqual([A, B, C]);
+    const goal = control.buttons.value.find((b) => b.id === 'goal')!;
+    expect(goal.clips.map((c) => c.trackUri)).toEqual([A, B, C].map((id) => `spotify:track:${id}`));
+  });
+});
