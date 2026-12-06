@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createMatchMode, type WakeLockLike } from './matchMode';
+import { createMatchMode, pressInMatchMode, type WakeLockLike } from './matchMode';
 
 function fakeDocument() {
   const listeners: (() => void)[] = [];
@@ -97,5 +97,36 @@ describe('#21 starta matchläge', () => {
     const s = setup({ activateAudio: () => Promise.reject(new Error('nej')) });
     await s.mode.start({ fullscreen: false });
     expect(s.mode.active.value).toBe(true);
+  });
+});
+
+describe('#191 matchläget startar vid första knapptrycket', () => {
+  it('#191 tryck utan aktivt matchläge startar det, med ljud och skärmlås, före uppspelningen', async () => {
+    const order: string[] = [];
+    const s = setup({
+      activateAudio: vi.fn(async () => void order.push('ljud')),
+      wakeLock: {
+        request: vi.fn(async () => {
+          order.push('skärmlås');
+          return { release: async () => {} };
+        }),
+      },
+    });
+    const press = pressInMatchMode(s.mode, (key) => void order.push(`spela ${key}`));
+    await press('mal');
+    expect(order).toEqual(['ljud', 'skärmlås', 'spela mal']);
+    expect(s.mode.active.value).toBe(true);
+    expect(s.enterFullscreen).not.toHaveBeenCalled();
+  });
+
+  it('#191 tryck med aktivt matchläge startar det inte igen', async () => {
+    const s = setup();
+    await s.mode.start({ fullscreen: false });
+    const played: string[] = [];
+    const press = pressInMatchMode(s.mode, (key) => void played.push(key));
+    await press('mal');
+    await press('paus');
+    expect(s.activateAudio).toHaveBeenCalledOnce();
+    expect(played).toEqual(['mal', 'paus']);
   });
 });
