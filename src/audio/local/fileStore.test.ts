@@ -35,6 +35,13 @@ describe('#30 ljudfiler i IndexedDB', () => {
   });
 
   it('#30 utan IndexedDB blir det ett fel', async () => {
-    await expect(openAudioFiles(undefined)).rejects.toThrow();
+    await expect(openAudioFiles(undefined)).rejects.toThrow('IndexedDB saknas');
+  });
+
+  it('#30 ljudfilerna ligger i en egen databas, skild från appens data', async () => {
+    const factory = new IDBFactory();
+    await openAudioFiles(factory);
+    const names = (await factory.databases()).map((d) => d.name);
+    expect(names).toEqual(['pausljud-audio']);
   });
 });

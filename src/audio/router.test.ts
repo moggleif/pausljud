@@ -52,6 +52,26 @@ describe('#30 lokala filer och Spotify i samma motor', () => {
     expect(s.backend.canFade).toBe(false);
   });
 
+  it('#30 antalet uttoningssteg följer källan som spelar', async () => {
+    const s = setup();
+    Object.assign(s.spotify, { maxFadeSteps: 4 });
+    expect(s.backend.maxFadeSteps).toBe(4);
+    await s.backend.play({ uri: LOCAL, positionMs: 0 });
+    expect(s.backend.maxFadeSteps).toBeUndefined();
+  });
+
+  it('#30 volymen sätts bara när källan byts', async () => {
+    const s = setup();
+    await s.backend.play({ uri: LOCAL, positionMs: 0 });
+    await s.backend.play({ uri: LOCAL, positionMs: 0 });
+    expect(s.local.volumes).toEqual([1]);
+  });
+
+  it('#30 utan uppspelning finns ingen position', async () => {
+    const s = setup();
+    expect(await s.backend.position()).toBeNull();
+  });
+
   it('#30 STOPP när inget spelat tystar Spotify', async () => {
     const s = setup();
     await s.backend.stop();
