@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { COLUMNS, hasSound, placedButtons, type Column, type Placed } from '../../model/sides';
-import type { Profile, Side } from '../../model/types';
+import type { Button, Profile, Side } from '../../model/types';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 
@@ -21,6 +21,8 @@ interface MatchViewProps {
   onTeamChange?: (side: Side, name: string) => void;
   /** Öppnar Knappar, när ingen knapp har ljud än (#179). */
   onAddSounds?: () => void;
+  /** Pennan och ändra-läget, när knapparna kan ändras (#220). */
+  edit?: MatchEdit;
   /** Matchlägesraden och enhetsvalet ovanför knapparna (#183). */
   children?: ComponentChildren;
 }
@@ -114,27 +116,50 @@ function GroupHeading({ group, profile, onTeamChange }: GroupHeadingProps) {
   );
 }
 
-function MatchButton({
-  placed,
-  playing,
-  onPress,
-}: {
+/** Pennans ändra-läge, där knapparna öppnar sina formulär i stället för att spela (#220). */
+export interface MatchEdit {
+  active: boolean;
+  toggle: () => void;
+  /** Öppnar formuläret för knappen med detta id. */
+  onEdit: (id: string) => void;
+  /** Skapar en knapp i kolumnens grupp. */
+  onAdd: (group: Button['group']) => void;
+}
+
+interface MatchButtonProps {
   placed: Placed;
   playing: boolean;
   onPress: (key: string) => void;
-}) {
+  /** I ändra-läget öppnar knappen sitt formulär, även utan ljud (#220). */
+  onEdit?: (id: string) => void;
+}
+
+/** Tangenten, eller en penna i ändra-läget (#220). */
+function ButtonMarker({ editing, hotkey }: { editing: boolean; hotkey: string | null }) {
+  if (editing) {
+    return (
+      <span class="match-edit" aria-hidden="true">
+        ✏️
+      </span>
+    );
+  }
+  return hotkey ? <kbd class="match-key">{hotkey.toUpperCase()}</kbd> : null;
+}
+
+function MatchButton({ placed, playing, onPress, onEdit }: MatchButtonProps) {
   const { t } = useI18n();
   const { button, sound } = placed;
-  const silent = !hasSound(sound);
+  const silent = !hasSound(sound) && !onEdit;
+  const classes = ['match-button', playing && 'playing', onEdit && 'editing'].filter(Boolean);
   return (
     <button
       type="button"
-      class={playing ? 'match-button playing' : 'match-button'}
+      class={classes.join(' ')}
       style={{ '--button-color': button.color }}
       disabled={silent}
       title={silent ? t('match.noSound') : undefined}
       aria-describedby={silent ? NO_SOUND_ID : undefined}
-      onClick={() => onPress(placed.key)}
+      onClick={() => (onEdit ? onEdit(button.id) : onPress(placed.key))}
     >
       {button.icon && (
         <span class="match-icon" aria-hidden="true">
@@ -142,20 +167,75 @@ function MatchButton({
         </span>
       )}
       <span class="match-name">{buttonLabel(button, t)}</span>
-      {sound.hotkey && <kbd class="match-key">{sound.hotkey.toUpperCase()}</kbd>}
+      <ButtonMarker editing={!!onEdit} hotkey={sound.hotkey} />
     </button>
+  );
+}
+
+/** Pennan som slår på och av ändra-läget, och förklaringen medan det är på (#220). */
+function EditToggle({ edit }: { edit: MatchEdit }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <button
+        type="button"
+        class={edit.active ? 'secondary edit-mode on' : 'secondary edit-mode'}
+        aria-pressed={edit.active}
+        onClick={edit.toggle}
+      >
+        <span aria-hidden="true">✏️</span> {t('match.editMode')}
+      </button>
+      {edit.active && <p class="hint edit-hint">{t('match.editMode.hint')}</p>}
+    </>
+  );
+}
+
+interface ColumnProps {
+  group: Column;
+  placed: Placed[];
+  props: MatchViewProps;
+}
+
+/** En kolumn med rubrik och knappar, och Ny knapp sist i ändra-läget (#220). */
+function MatchColumn({ group, placed, props }: ColumnProps) {
+  const { t } = useI18n();
+  const edit = props.edit?.active ? props.edit : null;
+  return (
+    <section class={`match-group match-group-${group}`} aria-labelledby={`group-${group}`}>
+      <GroupHeading group={group} profile={props.profile} onTeamChange={props.onTeamChange} />
+      <div class="match-buttons">
+        {placed.map((p) => (
+          <MatchButton
+            key={p.key}
+            placed={p}
+            playing={props.playing?.key === p.key}
+            onPress={props.onPress}
+            onEdit={edit?.onEdit}
+          />
+        ))}
+        {edit && (
+          <button
+            type="button"
+            class="secondary match-add"
+            onClick={() => edit.onAdd(group === 'general' ? 'general' : 'team')}
+          >
+            <span aria-hidden="true">+</span> {t('editor.add')}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
 /** Vyn under matchen: stora knappar i tre grupper (#18). Det som spelar står i STOPP-fältet (#218). */
 export function MatchView(props: MatchViewProps) {
   const { t } = useI18n();
-  const { profile, onPress } = props;
-  const placed = placedButtons(profile.buttons);
+  const placed = placedButtons(props.profile.buttons);
   const anySound = placed.some((p) => hasSound(p.sound));
   return (
-    <div class="match">
+    <div class={props.edit?.active ? 'match editing' : 'match'}>
       <div class="match-head">
+        {props.edit && <EditToggle edit={props.edit} />}
         {props.children}
         {!anySound && <NoSounds onAddSounds={props.onAddSounds} />}
       </div>
@@ -164,25 +244,12 @@ export function MatchView(props: MatchViewProps) {
       </span>
       <div class="match-groups">
         {COLUMNS.map((group) => (
-          <section
+          <MatchColumn
             key={group}
-            class={`match-group match-group-${group}`}
-            aria-labelledby={`group-${group}`}
-          >
-            <GroupHeading group={group} profile={profile} onTeamChange={props.onTeamChange} />
-            <div class="match-buttons">
-              {placed
-                .filter((p) => p.column === group)
-                .map((p) => (
-                  <MatchButton
-                    key={p.key}
-                    placed={p}
-                    playing={props.playing?.key === p.key}
-                    onPress={onPress}
-                  />
-                ))}
-            </div>
-          </section>
+            group={group}
+            placed={placed.filter((p) => p.column === group)}
+            props={props}
+          />
         ))}
       </div>
     </div>
