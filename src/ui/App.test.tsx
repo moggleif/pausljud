@@ -215,3 +215,40 @@ describe('#179 matchvyn leder rätt', () => {
     expect(await screen.findByRole('heading', { name: sv['editor.title'] })).toBeTruthy();
   });
 });
+
+describe('#181 startvyn när data har lästs in', () => {
+  function renderWithStart(startView: Signal<'match' | 'settings' | null>) {
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        startView={startView}
+      />,
+    );
+  }
+  const current = () =>
+    screen.getAllByRole('button').find((b) => b.getAttribute('aria-current') === 'page')
+      ?.textContent;
+
+  it('#181 när startvyn blir känd byts vyn', async () => {
+    const startView = signal<'match' | 'settings' | null>(null);
+    renderWithStart(startView);
+    expect(current()).toBe(sv['nav.settings']);
+    startView.value = 'match';
+    await screen.findByRole('button', { name: sv['nav.match'], current: 'page' });
+  });
+
+  it('#181 har användaren redan bytt vy byts den inte', async () => {
+    const startView = signal<'match' | 'settings' | null>(null);
+    renderWithStart(startView);
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.buttons'] }));
+    startView.value = 'match';
+    await new Promise((r) => setTimeout(r, 0));
+    expect(current()).toBe(sv['nav.buttons']);
+  });
+});
