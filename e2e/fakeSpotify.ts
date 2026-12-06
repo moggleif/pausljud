@@ -48,6 +48,9 @@ export async function fakeSpotify(page: Page) {
       if (url === `${API_URL}/me`)
         return route.fulfill({ json: { id: 'anna', display_name: 'Anna' } });
       if (url === `${API_URL}/me/player/devices`) return route.fulfill({ json: { devices: [] } });
+      // Ett knapptryck spelar i webbläsarens spelare, så att STOPP-fältet visas (#218).
+      if (request.method() === 'PUT' && url.startsWith(`${API_URL}/me/player/play?device_id=web`))
+        return route.fulfill({ status: 204 });
       unexpected.push(`${request.method()} ${url}`);
       return route.abort();
     },

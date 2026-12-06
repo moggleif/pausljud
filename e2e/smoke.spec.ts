@@ -15,8 +15,30 @@ async function accessibilityViolations(page: Page) {
 
 const LOGGED_IN_AS = sv['spotify.loggedInAs'].replace('{name}', 'Anna');
 
+/** Byter vy som en användare gör: ✕ tillbaka till matchen och därifrån menyn (#218). */
+async function openView(page: Page, view: 'buttons' | 'settings') {
+  const close = page.getByRole('button', { name: sv['nav.close'], exact: true });
+  if (await close.isVisible()) await close.click();
+  await page.getByRole('button', { name: sv['nav.menu'], exact: true }).click();
+  await page.getByRole('button', { name: sv[`nav.${view}`], exact: true }).click();
+}
+
 /** Med sparad inloggning öppnas matchvyn först (#81). Spotify finns under Inställningar. */
-const openSettings = (page: Page) => page.getByRole('button', { name: sv['nav.settings'] }).click();
+const openSettings = (page: Page) => openView(page, 'settings');
+
+/** Överkanten på STOPP-fältet när det visas. Knapparna ska ligga ovanför (#183, #218). */
+const stopTop = (page: Page) =>
+  page.evaluate(
+    () =>
+      window.innerHeight -
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stopbar-height')),
+  );
+
+/** Hemmalagets målknapp i matchvyn. */
+const homeGoal = (page: Page) =>
+  page
+    .getByRole('region', { name: new RegExp(`^${sv['match.group.home']}`) })
+    .getByRole('button', { name: new RegExp(sv['button.builtIn.goal']) });
 
 const pauses = (page: Page) => page.evaluate(() => (window as { __pauses?: number }).__pauses);
 
@@ -51,13 +73,19 @@ test.describe('#94 röktest av det byggda bygget', () => {
     await openSettings(page);
     await expect(page.getByText(LOGGED_IN_AS)).toBeVisible();
     await expect.poll(() => pauses(page)).toBe(0);
+    await page.getByRole('button', { name: sv['nav.close'], exact: true }).click();
 
-    await page.getByRole('button', { name: new RegExp(sv['stop.label']) }).click();
-    await expect.poll(() => pauses(page)).toBe(1);
+    // STOPP-fältet syns när något spelar (#218), så en knapp startar ett ljud först.
+    await homeGoal(page).click();
+    const stop = page.getByRole('button', { name: new RegExp(sv['stop.label']) });
+    await expect(stop).toBeVisible();
+    const before = (await pauses(page)) ?? 0;
+    await stop.click();
+    await expect.poll(() => pauses(page)).toBe(before + 1);
     await page.keyboard.press('Space');
-    await expect.poll(() => pauses(page)).toBe(2);
+    await expect.poll(() => pauses(page)).toBe(before + 2);
     await page.keyboard.press('Escape');
-    await expect.poll(() => pauses(page)).toBe(3);
+    await expect.poll(() => pauses(page)).toBe(before + 3);
 
     expect(errors).toEqual([]);
     expect(net.unexpected).toEqual([]);
@@ -177,7 +205,7 @@ test.describe('#146 knappredigeraren laddas först när den behövs', () => {
     await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(scripts.filter(isEditorChunk)).toEqual([]);
-    await page.getByRole('button', { name: sv['nav.buttons'], exact: true }).click();
+    await openView(page, 'buttons');
     await expect(page.getByRole('heading', { name: sv['editor.title'] })).toBeVisible();
     expect(scripts.filter(isEditorChunk)).toHaveLength(1);
   });
@@ -215,12 +243,11 @@ test.describe('#183 kompakt matchvy', () => {
     await loggedIn(page);
     await page.goto('./');
     await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
-    const stopTop = (await page.locator('.stopbar').boundingBox())!.y;
     const bottoms = await page
       .locator('.match-button')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom));
     expect(bottoms.length).toBeGreaterThan(0);
-    expect(Math.max(...bottoms)).toBeLessThanOrEqual(stopTop);
+    expect(Math.max(...bottoms)).toBeLessThanOrEqual(await stopTop(page));
   });
 
   test('#183 språkbytet finns i inställningarna men inte i matchvyn', async ({ page }) => {
@@ -259,9 +286,8 @@ test.describe('#185 hemma och borta bredvid varandra på mobilen', () => {
     expect(Math.min(...general.map((b) => b.top))).toBeGreaterThan(
       Math.max(...home.map((b) => b.top)),
     );
-    const stopTop = (await page.locator('.stopbar').boundingBox())!.y;
     const bottoms = [...home, ...away, ...general].map((b) => b.bottom);
-    expect(Math.max(...bottoms)).toBeLessThanOrEqual(stopTop);
+    expect(Math.max(...bottoms)).toBeLessThanOrEqual(await stopTop(page));
   });
 });
 
@@ -288,5 +314,56 @@ test.describe('#173 kom igång', () => {
     await fakeSpotify(page);
     await page.goto('./');
     await expect(page.getByRole('heading', { name: sv['start.title'] })).toBeVisible();
+  });
+});
+
+test.describe('#218 knapparna först', () => {
+  test('#218 menyn ersätter flikraden och ✕ stänger tillbaka till matchen', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await expect(page.getByRole('button', { name: sv['nav.match'], exact: true })).toHaveCount(0);
+    await openSettings(page);
+    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await expect(page.getByLabel(sv['settings.fullscreen'])).toBeVisible();
+    await page.getByRole('button', { name: sv['nav.close'], exact: true }).click();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+  });
+
+  test('#218 menyn stängs med Esc och fokus går tillbaka till menyknappen', async ({ page }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    const menu = page.getByRole('button', { name: sv['nav.menu'], exact: true });
+    await menu.click();
+    await page.getByRole('button', { name: sv['nav.buttons'], exact: true }).focus();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: sv['nav.buttons'], exact: true })).toHaveCount(0);
+    await expect(menu).toBeFocused();
+  });
+
+  test('#218 när inget spelar syns varken Inget spelas eller STOPP', async ({ page }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await expect(page.getByText(sv['match.nothingPlaying'])).toHaveCount(0);
+    await expect(page.getByRole('button', { name: new RegExp(sv['stop.label']) })).toHaveCount(0);
+  });
+
+  test('#218 när något spelar syns STOPP som overlay i det reserverade fältet', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await homeGoal(page).click();
+    const bar = page.locator('.stopbar');
+    await expect(page.getByRole('button', { name: new RegExp(sv['stop.label']) })).toBeVisible();
+    expect((await bar.boundingBox())!.y).toBeGreaterThanOrEqual((await stopTop(page)) - 1);
+    expect(await accessibilityViolations(page)).toEqual([]);
   });
 });

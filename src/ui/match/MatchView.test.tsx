@@ -99,16 +99,11 @@ describe('#18 matchvyn', () => {
     expect(homeButton('Mål').classList.contains('playing')).toBe(false);
   });
 
-  it('#18 pågående låt och återstående tid visas', () => {
-    show({ key: 'paus', uri: SONG, endsAt: 25_000 }, 0);
-    const status = screen.getByRole('status');
-    expect(status.textContent).toContain('Segerlåten');
-    expect(status.textContent).toContain('0:25');
-  });
-
-  it('#18 utan låt som spelar visas ingen återstående tid', () => {
+  // Det som spelas visas i STOPP-fältet, se NowPlaying.test.tsx (#218).
+  it('#218 matchvyn visar inte Inget spelas', () => {
     show();
-    expect(screen.getByRole('status').textContent).toBe(sv['match.nothingPlaying']);
+    expect(screen.queryByText(sv['match.nothingPlaying'])).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('#18 knappar utan klipp är inaktiva', () => {

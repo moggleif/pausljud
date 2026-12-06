@@ -59,3 +59,57 @@ describe('#228 leta efter ny version från namnet', () => {
     }
   });
 });
+
+describe('#218 menyn ersätter flikraden', () => {
+  it('#218 matchvyn har ingen flikrad, och menyknappen öppnar Knappar och Inställningar', () => {
+    const onNavigate = vi.fn();
+    renderWithI18n(<TopBar view="match" onNavigate={onNavigate} version="" />);
+    expect(screen.queryByRole('button', { name: sv['nav.match'] })).toBeNull();
+    expect(screen.queryByRole('button', { name: sv['nav.settings'] })).toBeNull();
+    const menu = screen.getByRole('button', { name: sv['nav.menu'] });
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(menu);
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: sv['nav.buttons'] })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    expect(onNavigate).toHaveBeenCalledWith('settings');
+  });
+
+  it('#218 ✕ stänger Knappar och Inställningar tillbaka till matchen', () => {
+    for (const view of ['buttons', 'settings'] as const) {
+      const onNavigate = vi.fn();
+      renderWithI18n(<TopBar view={view} onNavigate={onNavigate} version="" />);
+      expect(screen.queryByRole('button', { name: sv['nav.menu'] })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: sv['nav.close'] }));
+      expect(onNavigate).toHaveBeenCalledWith('match');
+      cleanup();
+    }
+  });
+
+  it('#218 Esc stänger menyn och fokus går tillbaka till menyknappen', () => {
+    renderWithI18n(<TopBar view="match" onNavigate={vi.fn()} version="" />);
+    const menu = screen.getByRole('button', { name: sv['nav.menu'] });
+    fireEvent.click(menu);
+    const item = screen.getByRole('button', { name: sv['nav.buttons'] });
+    item.focus();
+    fireEvent.keyDown(item, { key: 'Escape' });
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('button', { name: sv['nav.buttons'] })).toBeNull();
+    expect(document.activeElement).toBe(menu);
+  });
+
+  it('#218 menyn hör ihop med sin lista för skärmläsare', () => {
+    renderWithI18n(<TopBar view="match" onNavigate={vi.fn()} version="" />);
+    const menu = screen.getByRole('button', { name: sv['nav.menu'] });
+    fireEvent.click(menu);
+    const list = document.getElementById(menu.getAttribute('aria-controls') ?? '');
+    expect(list?.contains(screen.getByRole('button', { name: sv['nav.settings'] }))).toBe(true);
+  });
+
+  it('#218 menyns texter finns på båda språken', () => {
+    for (const key of ['nav.menu', 'nav.close'] as const) {
+      expect(sv[key]).toBeTruthy();
+      expect(en[key]).toBeTruthy();
+    }
+  });
+});

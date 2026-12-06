@@ -9,13 +9,11 @@ afterEach(cleanup);
 
 describe('#21 starta matchläge i matchvyn', () => {
   it('#21 knappen startar matchläget, med helskärm om den är vald', () => {
+    // Valet om helskärm finns i Inställningar sedan #218, så knappen skickar inget val.
     const onStart = vi.fn();
     renderWithI18n(<MatchModeBar active={false} ready onStart={onStart} />);
     fireEvent.click(screen.getByRole('button', { name: sv['matchMode.start'] }));
-    expect(onStart).toHaveBeenLastCalledWith({ fullscreen: false });
-    fireEvent.click(screen.getByLabelText(sv['matchMode.fullscreen']));
-    fireEvent.click(screen.getByRole('button', { name: sv['matchMode.start'] }));
-    expect(onStart).toHaveBeenLastCalledWith({ fullscreen: true });
+    expect(onStart).toHaveBeenCalledOnce();
   });
 
   it('#21 varning visas om Spotify inte är redo', () => {
@@ -42,9 +40,15 @@ describe('#183 matchlägesraden tar en rad när matchläget är igång', () => {
   });
 
   it('#183 före matchläget visas startknapp och helskärmsval', () => {
+    // Helskärmsvalet flyttade till Inställningar i #218.
     renderWithI18n(<MatchModeBar active={false} ready onStart={vi.fn()} />);
     expect(screen.getByRole('button', { name: sv['matchMode.start'] })).toBeTruthy();
-    expect(screen.getByLabelText(sv['matchMode.fullscreen'])).toBeTruthy();
+  });
+
+  it('#218 matchläget och helskärmen är en knapp utan eget helskärmsval', () => {
+    renderWithI18n(<MatchModeBar active={false} ready onStart={vi.fn()} />);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });
 
