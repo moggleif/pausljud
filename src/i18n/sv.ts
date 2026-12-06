@@ -78,6 +78,9 @@ export const sv = {
   'error.sdkAuth': 'Spotifys webbspelare godtog inte inloggningen. Koppla från och anslut igen.',
   'error.playback': 'Uppspelningen misslyckades. Försök igen.',
   'error.unknown': 'Något gick fel. Försök igen.',
+  'error.playlistDenied':
+    'Spotify visar bara låtarna i spellistor som du själv äger eller samarbetar på. Kopiera låtarna till en egen spellista och försök igen.',
+  'playlist.added': '{count} låtar från spellistan är tillagda.',
   'error.notReady':
     'Webbläsarspelaren är inte redo än. Vänta några sekunder, eller välj en annan Spotify-enhet.',
   'track.fromSpotify': 'Från Spotify',
@@ -127,7 +130,7 @@ export const sv = {
   'editor.noIntro': 'Inget intro',
   'editor.noClips': 'Knappen har inga låtar än.',
   'editor.removeClip': 'Ta bort låten',
-  'editor.trackLink': 'Lägg till låt: sök eller klistra in en Spotify-länk',
+  'editor.trackLink': 'Lägg till låt: sök, eller klistra in en länk till en låt eller spellista',
   'search.preview': 'Provlyssna {name}',
   'search.add': 'Lägg till {name}',
   'editor.trackLink.invalid': 'Det där är ingen länk till en låt på Spotify.',

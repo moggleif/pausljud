@@ -100,6 +100,21 @@ function moved<T>(items: readonly T[], index: number, delta: number): T[] {
   return copy;
 }
 
+/** Nya låtar i biblioteket och som hela låtar på knappen, utan dubbletter (#35). */
+function withTracks(profile: Profile, buttonId: string, tracks: readonly Track[]): Profile {
+  const known = new Set(profile.tracks.map((t) => t.uri));
+  const fresh = tracks.filter((t) => !known.has(t.uri) && known.add(t.uri));
+  const buttons = profile.buttons.map((b) => {
+    if (b.id !== buttonId) return b;
+    const onButton = new Set(b.clips.map((c) => c.trackUri));
+    const clips = tracks
+      .filter((t) => !onButton.has(t.uri) && onButton.add(t.uri))
+      .map((t) => ({ trackUri: t.uri, startMs: 0, endMs: null }));
+    return { ...b, clips: [...b.clips, ...clips] };
+  });
+  return { ...profile, tracks: [...profile.tracks, ...fresh], buttons };
+}
+
 /** Knappredigerarens ändringar i den valda profilen (#22). */
 export function createButtonsControl(store: AppStoreLike, newId: () => string) {
   const profile = computed(() => activeProfile(store.data.value));
@@ -130,6 +145,10 @@ export function createButtonsControl(store: AppStoreLike, newId: () => string) {
     },
     remove(id: string) {
       changeButtons((buttons) => buttons.filter((b) => b.id !== id));
+    },
+    /** Lägger låtarna i biblioteket och på knappen, utan dubbletter (#35). */
+    addTracks(buttonId: string, tracks: readonly Track[]) {
+      store.update((d) => updateActive(d, (p) => withTracks(p, buttonId, tracks)));
     },
     /** Lägger en låt i biblioteket om den inte redan finns där. */
     addTrack(track: Track) {

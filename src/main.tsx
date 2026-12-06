@@ -272,6 +272,7 @@ function startApp(win: Window, root: HTMLElement) {
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
           loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),
           search: async (query) => (await spotifyParts(loader)).searchTracks(query),
+          loadPlaylist: async (id) => (await spotifyParts(loader)).loadPlaylist(id),
           preview,
           previewTrack,
         }}

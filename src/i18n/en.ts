@@ -80,6 +80,9 @@ export const en: Record<MessageKey, string> = {
   'error.sdkAuth': 'Spotify’s web player did not accept the login. Disconnect and connect again.',
   'error.playback': 'Playback failed. Try again.',
   'error.unknown': 'Something went wrong. Try again.',
+  'error.playlistDenied':
+    'Spotify only shows the songs in playlists you own or collaborate on. Copy the songs to a playlist of your own and try again.',
+  'playlist.added': '{count} songs from the playlist have been added.',
   'error.notReady':
     'The browser player is not ready yet. Wait a few seconds, or pick another Spotify device.',
   'track.fromSpotify': 'From Spotify',
@@ -129,7 +132,7 @@ export const en: Record<MessageKey, string> = {
   'editor.noIntro': 'No intro',
   'editor.noClips': 'The button has no songs yet.',
   'editor.removeClip': 'Remove the song',
-  'editor.trackLink': 'Add a song: search or paste a Spotify link',
+  'editor.trackLink': 'Add a song: search, or paste a link to a song or playlist',
   'search.preview': 'Preview {name}',
   'search.add': 'Add {name}',
   'editor.trackLink.invalid': 'That is not a link to a song on Spotify.',

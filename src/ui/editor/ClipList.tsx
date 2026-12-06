@@ -120,7 +120,12 @@ export function ClipList({ button, control, loadTrack, preview = NO_PREVIEW, ...
           </li>
         ))}
       </ol>
-      <TrackAdder loadTrack={loadTrack} onAdd={addClip} {...finder} />
+      <TrackAdder
+        loadTrack={loadTrack}
+        onAdd={addClip}
+        onAddMany={(tracks) => control.addTracks(button.id, tracks)}
+        {...finder}
+      />
     </fieldset>
   );
 }
