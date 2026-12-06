@@ -17,6 +17,7 @@ import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, isIos, type BrowserReport } from './browser/check';
 import { createInstallOffer } from './app/install';
 import { createIntro } from './app/intro';
+import { createGuide } from './app/guide';
 import { hasKeyboardHint } from './browser/pointer';
 import { createI18n, type I18n } from './i18n';
 import { createAppStore } from './storage/appStore';
@@ -291,12 +292,15 @@ function createInstall(win: Window, store: KeyValueStore) {
   );
 }
 
-/** Webbläsarkontrollen, erbjudandet att installera och introt vid första besöket (#40, #224, #239). */
+/** Webbläsarkontrollen, erbjudandet att installera, introt och guiden (#40, #224, #239, #241). */
 function browserParts(win: Window, store: KeyValueStore) {
+  const guide = createGuide(store);
+  const firstVisit = !hasSpotifyLogin(store, win.location.href);
   return {
     report: checkInBackground(win),
     install: createInstall(win, store),
-    intro: createIntro(store, { firstVisit: !hasSpotifyLogin(store, win.location.href) }),
+    guide,
+    intro: createIntro(store, { firstVisit, onStart: guide.open }),
   };
 }
 
