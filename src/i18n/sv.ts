@@ -25,6 +25,8 @@ export const sv = {
   'spotify.title': 'Koppla Spotify',
   'spotify.intro':
     'Pausljud styr Spotify med ditt eget konto. Du behöver Spotify Premium och ett eget Client ID från Spotify for Developers. Det tar ungefär fem minuter och görs bara en gång.',
+  'spotify.localAlternative':
+    'Har du inte Spotify Premium? Egna ljudfiler (mp3, ogg eller wav) fungerar utan Spotify. Lägg till dem under Knappar.',
   'spotify.guide.step1': 'Logga in med ditt Spotify-konto hos Spotify for Developers.',
   'spotify.guide.openDashboard': 'Öppna Spotify for Developers',
   'spotify.guide.step2': 'Välj "Create app" och fyll i formuläret med förslagen här:',

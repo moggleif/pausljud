@@ -1,5 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { SettingsControl } from '../app/settings';
 import { SettingsView } from './settings/SettingsView';
 import type { ButtonsControl } from '../app/buttons';
@@ -43,6 +43,8 @@ export interface AppProps {
   onStop: () => void;
   /** Vyn som visas först: matchen med sparad inloggning, annars inställningarna (#81). */
   initialView?: View;
+  /** Vyn att byta till när sparad data har lästs in, om användaren inte redan bytt (#181). */
+  startView?: ReadonlySignal<View | null>;
   /** Inställningsvyns ändringar (#81). */
   settings?: SettingsControl;
   /** Knappredigeraren och hur en låt hämtas från Spotify (#22). */
@@ -189,10 +191,16 @@ function ViewContent({ view, props, target, go }: ViewContentProps) {
 export function App(props: AppProps) {
   const [view, setView] = useState<View>(props.initialView ?? 'settings');
   const [target, setTarget] = useState<Target | null>(null);
+  const [navigated, setNavigated] = useState(false);
   const go: Go = (next, nextTarget) => {
+    setNavigated(true);
     setView(next);
     setTarget(nextTarget ?? null);
   };
+  const start = props.startView?.value ?? null;
+  useEffect(() => {
+    if (start && !navigated) setView(start);
+  }, [start, navigated]);
   const { storage, onStop, showStopKeys = true, enginePlaying } = props;
 
   return (

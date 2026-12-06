@@ -8,7 +8,8 @@ import { createProfilesControl } from './app/profiles';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { previewRequest } from './audio/buttonPlay';
 import { createAudioEngine } from './audio/engine';
-import type { Clip, Profile, Track } from './model/types';
+import type { Button, Clip, Profile, Track } from './model/types';
+import { needsSpotifyWarning, startView } from './app/sources';
 import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
@@ -103,7 +104,7 @@ function createClock(win: Window, running: () => boolean) {
 }
 
 /** Starta matchläge: ljud, vaken skärm och valfri helskärm (#21). */
-function createMode(win: Window, loader: Loader) {
+function createMode(win: Window, loader: Loader, buttons: () => readonly Button[]) {
   const doc = win.document;
   const nav = win.navigator as Partial<Pick<Navigator, 'wakeLock'>>;
   const mode = createMatchMode({
@@ -115,11 +116,15 @@ function createMode(win: Window, loader: Loader) {
     doc,
     enterFullscreen: () => doc.documentElement.requestFullscreen(),
   });
-  const ready = computed(() => {
+  const spotifyReady = computed(() => {
     const parts = loader.parts.value;
     if (!parts?.session.loggedIn.value) return false;
     return parts.session.target.value.kind === 'connect' || parts.web.status.value === 'ready';
   });
+  // Egna ljudfiler spelar utan Spotify (#181).
+  const ready = computed(
+    () => !needsSpotifyWarning({ spotifyReady: spotifyReady.value, buttons: buttons() }),
+  );
   return { active: mode.active, ready, start: (o: { fullscreen: boolean }) => void mode.start(o) };
 }
 
@@ -237,7 +242,7 @@ function createMatch(
   };
   return {
     engine,
-    match: { ...match, mode: createMode(win, loader) },
+    match: { ...match, mode: createMode(win, loader, () => profile.value.buttons) },
     enginePlaying,
     preview,
     previewTrack,
@@ -382,12 +387,21 @@ async function spotifyParts(loader: Loader) {
   return parts;
 }
 
+/** Vyn att öppna när sparad data har lästs in (#181). */
+const startViewWhenLoaded = (appStore: AppStore, loggedIn: boolean, profile: { value: Profile }) =>
+  computed(() =>
+    appStore.status.value === 'loading'
+      ? null
+      : startView({ loggedIn, buttons: profile.value.buttons }),
+  );
+
 /** Kopplar ihop hela appen och visar den i `root`. */
 function startApp(win: Window, root: HTMLElement) {
   const store = createLocalStore(browserStorage(win));
   const i18n = createI18n({ store, root: win.document.documentElement });
   const { loader, pending } = createSpotify(win, store);
   const appStore = createStorage(win);
+  const loggedIn = hasSpotifyLogin(store, win.location.href);
   const backupStatus = createBackupStatus({ store, now: () => Date.now() });
   const local = createLocalAudio(win);
   const { engine, match, enginePlaying, preview, previewTrack } = createMatch(win, appStore, {
@@ -418,7 +432,8 @@ function startApp(win: Window, root: HTMLElement) {
           previewTrack,
           addFiles: (files) => local.addFiles(files),
         }}
-        initialView={hasSpotifyLogin(store, win.location.href) ? 'match' : 'settings'}
+        initialView={loggedIn ? 'match' : 'settings'}
+        startView={startViewWhenLoaded(appStore, loggedIn, match.profile)}
         enginePlaying={enginePlaying}
         showStopKeys={hasKeyboardHint((query) => win.matchMedia(query).matches)}
         onStop={() => {

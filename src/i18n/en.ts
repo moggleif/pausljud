@@ -27,6 +27,8 @@ export const en: Record<MessageKey, string> = {
   'spotify.title': 'Connect Spotify',
   'spotify.intro':
     'Pausljud controls Spotify with your own account. You need Spotify Premium and your own Client ID from Spotify for Developers. It takes about five minutes and you only do it once.',
+  'spotify.localAlternative':
+    'No Spotify Premium? Your own sound files (mp3, ogg or wav) work without Spotify. Add them under Buttons.',
   'spotify.guide.step1': 'Log in to Spotify for Developers with your Spotify account.',
   'spotify.guide.openDashboard': 'Open Spotify for Developers',
   'spotify.guide.step2': 'Choose "Create app" and fill in the form with these suggestions:',
