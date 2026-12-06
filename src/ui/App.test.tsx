@@ -10,6 +10,8 @@ import type { WebPlayerStatus } from '../spotify/webPlayer';
 import { renderWithI18n } from '../test/renderWithI18n';
 import { createButtonsControl } from '../app/buttons';
 import { parseAppData, SCHEMA_VERSION } from '../model/model';
+import type { StorageStatus } from '../storage/appStore';
+import type { Persistence } from '../storage/persist';
 import { App, type LoadedSpotify } from './App';
 
 function cardSession(loggedIn: boolean, name: string | null) {
@@ -135,7 +137,7 @@ describe('#146 knappvyn laddas när den öppnas', () => {
 });
 
 describe('#183 kompakt matchvy', () => {
-  function renderMatch(status: 'ok' | 'unavailable' = 'ok') {
+  function renderMatch(status: StorageStatus = 'ready') {
     return renderWithI18n(
       <App
         report={signal(null)}
@@ -145,7 +147,7 @@ describe('#183 kompakt matchvy', () => {
         redirectUri="https://moggleif.github.io/pausljud/"
         copyText={vi.fn(async () => {})}
         onStop={vi.fn()}
-        storage={{ status: signal(status), persistence: signal('denied') }}
+        storage={{ status: signal(status), persistence: signal<Persistence | null>('denied') }}
         initialView="match"
       />,
     );
