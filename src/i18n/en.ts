@@ -339,6 +339,20 @@ export const en: Record<MessageKey, string> = {
   'data.share.hint':
     'Give someone else the same buttons and songs. The file holds no Spotify details.',
   'data.share': 'Share buttons and songs',
+  'data.shareLink.hint':
+    'A link to send in a text or a chat. Your own sound files and Spotify details are not included.',
+  'data.shareLink': 'Share a link to another phone',
+  'data.shareLink.copied': 'The link is copied. Paste it where you want to send it.',
+  'data.shareLink.failed': 'The link could not be shared or copied.',
+  'share.incoming.title': 'Buttons from a link',
+  'share.incoming.summary':
+    '{buttons} buttons and {tracks} songs. Nothing is saved until you tap Use.',
+  'share.incoming.localFiles':
+    '{count} of your own sound files are not included in a link, so those buttons stay silent until you add the files.',
+  'share.incoming.use': 'Use',
+  'share.incoming.later': 'Not now',
+  'share.incoming.invalid': 'The link could not be read. Ask for a new link.',
+  'share.incoming.close': 'Close',
   'data.share.includeAudio': 'Include your own audio files (makes a ZIP file)',
   'data.import.summaryFiles':
     'The file holds {buttons} buttons, {tracks} songs and {files} audio files.',

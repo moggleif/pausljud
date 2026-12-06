@@ -47,6 +47,20 @@ export function resetProfile(
   };
 }
 
+/** En delad profil som en ny profil, med ett eget id, och väljer den (#249). */
+export function addSharedProfile(data: AppData, profile: Profile, id: string): AppData {
+  return withProfile(data, { ...profile, id });
+}
+
+/** Byter en profils innehåll mot en delad profils men behåller dess id (#249). */
+export function replaceProfile(data: AppData, id: string, profile: Profile): AppData {
+  return {
+    ...data,
+    profiles: data.profiles.map((p) => (p.id === id ? { ...profile, id } : p)),
+    activeProfileId: id,
+  };
+}
+
 export function renameProfile(data: AppData, id: string, name: string): AppData {
   return {
     ...data,

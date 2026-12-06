@@ -16,6 +16,8 @@ import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, isIos, type BrowserReport } from './browser/check';
 import { createInstallOffer } from './app/install';
 import { createIntro } from './app/intro';
+import { createIncomingShare } from './app/incomingShare';
+import { shareCodeIn } from './io/shareCode';
 import { createGuide } from './app/guide';
 import { hasKeyboardHint } from './browser/pointer';
 import { createI18n, type I18n } from './i18n';
@@ -85,13 +87,13 @@ function createStorage(win: Window) {
     open: () => openIndexedDb(win.indexedDB),
     persist: () => requestPersistence(win.navigator.storage),
   });
-  void appStore.load().then(() => {
+  const loaded = appStore.load().then(() => {
     // Första gången finns standardknapparna (#22).
     if (appStore.fresh.value) appStore.update(withDefaultButtons);
   });
   // Det som väntar på att sparas ska inte gå förlorat när sidan stängs.
   win.addEventListener('pagehide', () => void appStore.flush());
-  return appStore;
+  return Object.assign(appStore, { loaded });
 }
 
 type AppStore = ReturnType<typeof createStorage>;
@@ -304,15 +306,40 @@ const savedBefore = (appStore: AppStore) =>
     return status === 'ready' && !appStore.fresh.value;
   });
 
+/**
+ * En delad länk i adressens #-del (#249). Länken tas bort ur adressen direkt, och
+ * förhandsvisningen visas när sparad data har lästs in.
+ */
+function createIncoming(win: Window, appStore: AppStore) {
+  const code = shareCodeIn(win.location.href);
+  if (code !== null)
+    win.history.replaceState(null, '', win.location.pathname + win.location.search);
+  const incoming = createIncomingShare({
+    code,
+    decode: async (text) => (await import('./io/shareLink')).decodeShareCode(text),
+    app: appStore,
+    newId: () => win.crypto.randomUUID(),
+  });
+  void appStore.loaded.then(() => incoming.load());
+  return incoming;
+}
+
 /** Webbläsarkontrollen, erbjudandet att installera, introt och guiden (#40, #224, #239, #241). */
 function browserParts(win: Window, store: KeyValueStore, appStore: AppStore) {
+  const incomingShare = createIncoming(win, appStore);
   const guide = createGuide(store);
   const firstVisit = !hasSpotifyLogin(store, win.location.href);
   return {
     report: checkInBackground(win),
     install: createInstall(win, store),
     guide,
-    intro: createIntro(store, { firstVisit, onStart: guide.open, saved: savedBefore(appStore) }),
+    incomingShare,
+    intro: createIntro(store, {
+      firstVisit,
+      onStart: guide.open,
+      saved: savedBefore(appStore),
+      incoming: incomingShare.hasLink,
+    }),
   };
 }
 
@@ -398,6 +425,19 @@ async function audioFilesFor(local: LocalAudio, profiles: readonly Profile[]) {
 }
 
 /** Säkerhetskopian (#24, #37), delningen (#25), importen (#26) och raderingen (#27). */
+/** Den valda profilen som en länk, till delningsmenyn eller kopierad (#249). */
+async function shareProfileLink(win: Window, appStore: AppStore) {
+  // Länken packas i en egen fil som bara hämtas när den behövs.
+  const { deliverLink, encodeShareLink } = await import('./io/shareLink');
+  const file = createShare({ data: appStore.data.value, now: new Date() });
+  const link = await encodeShareLink(win.location.href, file);
+  const nav = win.navigator;
+  return deliverLink(link, {
+    share: typeof nav.share === 'function' ? (data) => nav.share(data) : undefined,
+    copy: (text) => nav.clipboard.writeText(text),
+  });
+}
+
 function createData(
   win: Window,
   appStore: AppStore,
@@ -428,6 +468,7 @@ function createData(
       const result = await deliver({ kind: 'backup', file, audio, now });
       if (result !== 'cancelled') status.record();
     },
+    shareLink: () => shareProfileLink(win, appStore),
     async share(includeAudio) {
       const now = new Date();
       const data = appStore.data.value;
