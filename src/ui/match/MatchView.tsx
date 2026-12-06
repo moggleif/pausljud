@@ -23,8 +23,10 @@ interface MatchViewProps {
   onAddSounds?: () => void;
   /** Pennan och ändra-läget, när knapparna kan ändras (#220). */
   edit?: MatchEdit;
-  /** Matchlägesraden och enhetsvalet ovanför knapparna (#183). */
+  /** Matchlägesraden ovanför knapparna (#183). */
   children?: ComponentChildren;
+  /** Enhetsvalet under knapparna, före pennan (#257). */
+  footer?: ComponentChildren;
 }
 
 const NO_SOUND_ID = 'match-no-sound';
@@ -172,21 +174,18 @@ function MatchButton({ placed, playing, onPress, onEdit }: MatchButtonProps) {
   );
 }
 
-/** Pennan som slår på och av ändra-läget, och förklaringen medan det är på (#220). */
+/** Pennan som slår på och av ändra-läget, under knapparna (#220, #257). */
 function EditToggle({ edit }: { edit: MatchEdit }) {
   const { t } = useI18n();
   return (
-    <>
-      <button
-        type="button"
-        class={edit.active ? 'secondary edit-mode on' : 'secondary edit-mode'}
-        aria-pressed={edit.active}
-        onClick={edit.toggle}
-      >
-        <span aria-hidden="true">✏️</span> {t('match.editMode')}
-      </button>
-      {edit.active && <p class="hint edit-hint">{t('match.editMode.hint')}</p>}
-    </>
+    <button
+      type="button"
+      class={edit.active ? 'secondary edit-mode on' : 'secondary edit-mode'}
+      aria-pressed={edit.active}
+      onClick={edit.toggle}
+    >
+      <span aria-hidden="true">✏️</span> {t('match.editMode')}
+    </button>
   );
 }
 
@@ -235,7 +234,7 @@ export function MatchView(props: MatchViewProps) {
   return (
     <div class={props.edit?.active ? 'match editing' : 'match'}>
       <div class="match-head">
-        {props.edit && <EditToggle edit={props.edit} />}
+        {props.edit?.active && <p class="hint edit-hint">{t('match.editMode.hint')}</p>}
         {props.children}
         {!anySound && <NoSounds onAddSounds={props.onAddSounds} />}
       </div>
@@ -251,6 +250,10 @@ export function MatchView(props: MatchViewProps) {
             props={props}
           />
         ))}
+      </div>
+      <div class="match-foot">
+        {props.footer}
+        {props.edit && <EditToggle edit={props.edit} />}
       </div>
     </div>
   );

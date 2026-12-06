@@ -508,23 +508,55 @@ footer {
   gap: 16px;
 }
 
+/* Ett långt lagnamn får inte göra kolumnen bredare (#257). */
+.match-group {
+  min-width: 0;
+}
+
 .match-group h2 {
   margin: 0 0 8px;
   font-size: 1rem;
   color: var(--muted);
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
 }
 
-/* Rubriken med knappen som ändrar lagnamnet (#187). */
+/* Rubriken med knappen som ändrar lagnamnet (#187). Alltid en rad, så att Hemma och
+   Borta börjar på samma höjd (#257). */
 .group-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px 8px;
   margin: 0 0 8px;
 }
 
+.group-head:has(.team-field) {
+  flex-wrap: wrap;
+}
+
 .group-head h2 {
   margin: 0;
+  display: block;
+  line-height: 2rem;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.group-head .edit-team {
+  flex-shrink: 0;
+}
+
+/* Spela på och pennan under knapparna (#257). */
+.match-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .edit-team {

@@ -120,6 +120,15 @@ interface MatchSectionProps {
 
 type MatchEditing = ReturnType<typeof useMatchEdit>;
 
+/** Spela på i matchvyn, bara när det finns mer än webbläsaren att välja (#189, #257). */
+function MatchDevice({ spotify }: { spotify: LoadedSpotify | null }) {
+  if (!spotify?.session.loggedIn.value) return null;
+  const { session, web } = spotify;
+  const choices = session.devices.value.length > 0 || session.target.value.kind === 'connect';
+  if (!choices) return null;
+  return <DeviceSelect session={session} web={web} id="match-device" compact />;
+}
+
 function MatchSection({ match, profiles, go, settings, spotify, editing }: MatchSectionProps) {
   if (!match) return null;
   return (
@@ -134,6 +143,7 @@ function MatchSection({ match, profiles, go, settings, spotify, editing }: Match
         onAddSounds={() => go('buttons')}
         onTeamChange={settings && ((side, name) => settings.setTeam(side, name))}
         edit={editing.edit}
+        footer={<MatchDevice spotify={spotify} />}
       >
         {match.mode && (
           <MatchModeBar
@@ -142,9 +152,6 @@ function MatchSection({ match, profiles, go, settings, spotify, editing }: Match
             onStart={match.mode.start}
             onOpenSettings={() => go('settings', 'spotify')}
           />
-        )}
-        {spotify?.session.loggedIn.value && (
-          <DeviceSelect session={spotify.session} web={spotify.web} id="match-device" compact />
         )}
       </MatchView>
       {editing.sheet}

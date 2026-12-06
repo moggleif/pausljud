@@ -150,3 +150,22 @@ describe('#220 pennan för att ändra i matchvyn', () => {
     }
   });
 });
+
+describe('#257 knapparna överst', () => {
+  it('#257 Ändra-läge ligger efter knapparna', () => {
+    renderMatch();
+    const after = (a: Node, b: Node) =>
+      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(after(region('general'), pencil())).toBe(true);
+    expect(after(region('home'), pencil())).toBe(true);
+  });
+
+  it('#257 förklaringen till ändra-läget står överst, före knapparna', () => {
+    renderMatch();
+    fireEvent.click(pencil());
+    const hint = screen.getByText(sv['match.editMode.hint']);
+    expect(
+      !!(hint.compareDocumentPosition(region('home')) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+  });
+});
