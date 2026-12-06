@@ -11,6 +11,9 @@ import { renderWithI18n } from '../test/renderWithI18n';
 import { openView } from '../test/views';
 import { createButtonsControl } from '../app/buttons';
 import { createSettingsControl } from '../app/settings';
+import { createGuide } from '../app/guide';
+import { createProfilesControl } from '../app/profiles';
+import { memoryStore } from '../test/memoryStore';
 import { parseAppData, SCHEMA_VERSION } from '../model/model';
 import { defaultButtons } from '../model/templates';
 import type { StorageStatus } from '../storage/appStore';
@@ -234,42 +237,6 @@ describe('#179 matchvyn leder rätt', () => {
   });
 });
 
-describe('#181 startvyn när data har lästs in', () => {
-  function renderWithStart(startView: Signal<'match' | 'settings' | null>) {
-    renderWithI18n(
-      <App
-        report={signal(null)}
-        spotify={signal<LoadedSpotify | null>(null)}
-        pendingSession={cardSession(false, null)}
-        clientId={() => ''}
-        redirectUri="https://moggleif.github.io/pausljud/"
-        copyText={vi.fn(async () => {})}
-        onStop={vi.fn()}
-        startView={startView}
-      />,
-    );
-  }
-  /** Matchvyn har menyknappen, de andra vyerna ✕ (#218). */
-  const inMatch = () => screen.queryByRole('button', { name: sv['nav.menu'] }) !== null;
-
-  it('#181 när startvyn blir känd byts vyn', async () => {
-    const startView = signal<'match' | 'settings' | null>(null);
-    renderWithStart(startView);
-    expect(inMatch()).toBe(false);
-    startView.value = 'match';
-    await screen.findByRole('button', { name: sv['nav.menu'] });
-  });
-
-  it('#181 har användaren redan bytt vy byts den inte', async () => {
-    const startView = signal<'match' | 'settings' | null>(null);
-    renderWithStart(startView);
-    openView('buttons');
-    startView.value = 'match';
-    await new Promise((r) => setTimeout(r, 0));
-    expect(inMatch()).toBe(false);
-  });
-});
-
 describe('#195 påminnelsen sparar utan inloggningen', () => {
   it('#195 knappen i påminnelsen sparar en säkerhetskopia utan inloggningen', async () => {
     const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
@@ -454,5 +421,45 @@ describe('#218 det som spelas och STOPP som overlay', () => {
     await waitFor(() => expect(stop()).toBeNull());
     expect(screen.queryByText(/Segerlåten/)).toBeNull();
     expect(screen.queryByText(sv['match.nothingPlaying'])).toBeNull();
+  });
+});
+
+describe('#243 Visa introduktionen och inget Kom igång-kort', () => {
+  function renderWithGuide() {
+    const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    const store = { data: signal(data), update: vi.fn() };
+    const guide = createGuide(memoryStore());
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://pausljud.se/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        settings={createSettingsControl(store)}
+        profiles={createProfilesControl(store, () => 'ny')}
+        guide={guide}
+        initialView="match"
+      />,
+    );
+    return guide;
+  }
+
+  it('#243 Visa introduktionen i menyn öppnar guiden direkt', async () => {
+    const guide = renderWithGuide();
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.menu'] }));
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.intro'] }));
+    expect(guide.isOpen.value).toBe(true);
+    expect(await screen.findByRole('dialog', { name: sv['guide.title'] })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: sv['intro.title'] })).toBeNull();
+  });
+
+  it('#243 kortet Kom igång finns inte i inställningarna', async () => {
+    renderWithGuide();
+    openView('settings');
+    await screen.findByLabelText(sv['settings.fade']);
+    expect(screen.queryByRole('heading', { name: 'Kom igång' })).toBeNull();
   });
 });

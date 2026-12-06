@@ -48,6 +48,8 @@ test.describe('#94 röktest av det byggda bygget', () => {
     const net = await fakeSpotify(page);
     await page.goto('./');
     await expect(page.getByRole('heading', { name: sv['app.title'] })).toBeVisible();
+    // Appen öppnas i matchvyn, och Spotify finns under Inställningar (#243).
+    await openSettings(page);
     await expect(page.getByRole('button', { name: sv['spotify.connect'] })).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(errors).toEqual([]);
@@ -58,6 +60,7 @@ test.describe('#94 röktest av det byggda bygget', () => {
     await fakeSpotify(page);
     await page.goto('./');
     await expect(page.locator('html')).toHaveAttribute('lang', 'sv');
+    await openSettings(page);
     await page.getByRole('button', { name: sv['lang.switchTo'] }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('button', { name: en['spotify.connect'] })).toBeVisible();
@@ -94,6 +97,7 @@ test.describe('#94 röktest av det byggda bygget', () => {
   test('#93 sidan klarar WCAG AA, även kontrast, utan inloggning', async ({ page }) => {
     await fakeSpotify(page);
     await page.goto('./');
+    await openSettings(page);
     await expect(page.getByRole('button', { name: sv['spotify.connect'] })).toBeVisible();
     expect(await accessibilityViolations(page)).toEqual([]);
   });
@@ -126,6 +130,7 @@ test.describe('#105 Spotify-delen laddas först när den behövs', () => {
     await fakeSpotify(page);
     const scripts = localScripts(page);
     await page.goto('./');
+    await openSettings(page);
     await expect(page.getByRole('button', { name: sv['spotify.connect'] })).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(scripts.filter(isSpotifyChunk)).toEqual([]);
@@ -135,6 +140,7 @@ test.describe('#105 Spotify-delen laddas först när den behövs', () => {
     const net = await fakeSpotify(page);
     const scripts = localScripts(page);
     await page.goto('./');
+    await openSettings(page);
     await page.getByLabel(sv['spotify.clientId.label']).fill('0123456789abcdef0123456789abcdef');
     await page.getByRole('button', { name: sv['spotify.connect'] }).click();
     await expect
@@ -186,11 +192,11 @@ test.describe('#81 vyerna', () => {
     expect(await accessibilityViolations(page)).toEqual([]);
   });
 
-  test('#81 utan inloggning öppnas inställningarna', async ({ page }) => {
+  test('#243 utan inloggning öppnas också matchvyn', async ({ page }) => {
     await fakeSpotify(page);
     await page.goto('./');
-    await expect(page.getByRole('button', { name: sv['spotify.connect'] })).toBeVisible();
-    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await expect(page.getByRole('button', { name: sv['matchMode.openSettings'] })).toBeVisible();
   });
 });
 
@@ -202,7 +208,7 @@ test.describe('#146 knappredigeraren laddas först när den behövs', () => {
     await fakeSpotify(page);
     const scripts = localScripts(page);
     await page.goto('./');
-    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(scripts.filter(isEditorChunk)).toEqual([]);
     await openView(page, 'buttons');
@@ -228,10 +234,10 @@ test.describe('#34 installera och använd offline', () => {
       await navigator.serviceWorker.ready;
     });
     await page.reload();
-    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
     await context.setOffline(true);
     await page.reload();
-    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
     await context.setOffline(false);
   });
 });
@@ -306,14 +312,6 @@ test.describe('#171 inställningarna laddas först när de öppnas', () => {
     await openSettings(page);
     await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
     expect(scripts.filter(isSettingsChunk)).toHaveLength(1);
-  });
-});
-
-test.describe('#173 kom igång', () => {
-  test('#173 första besöket visar kortet Kom igång', async ({ page }) => {
-    await fakeSpotify(page);
-    await page.goto('./');
-    await expect(page.getByRole('heading', { name: sv['start.title'] })).toBeVisible();
   });
 });
 
@@ -395,7 +393,6 @@ test.describe('#222 Om Pausljud', () => {
     const errors = collectErrors(page);
     const net = await fakeSpotify(page);
     await page.goto('./');
-    await page.getByRole('button', { name: sv['nav.close'], exact: true }).click();
     await page.getByRole('button', { name: sv['nav.menu'], exact: true }).click();
     await page.getByRole('button', { name: sv['nav.about'], exact: true }).click();
     await expect(page.getByRole('heading', { name: sv['nav.about'] })).toBeVisible();
@@ -452,7 +449,7 @@ test.describe('#239 intro vid första besöket', () => {
     await dialog.getByRole('button', { name: sv['intro.later'] }).click();
     await expect(dialog).toHaveCount(0);
     await page.reload();
-    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
@@ -531,5 +528,22 @@ test.describe('#241 guiden steg för steg', () => {
     await page.reload();
     await expect(guide.getByText('3 / 8')).toBeVisible();
     await expect(guide.getByRole('heading', { name: sv['guide.step.spotify'] })).toBeVisible();
+  });
+});
+
+test.describe('#243 Visa introduktionen', () => {
+  test('#243 första besöket visar introt över matchvyn, och menyn öppnar guiden igen', async ({
+    page,
+  }) => {
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto('./');
+    const intro = page.getByRole('dialog', { name: sv['intro.title'] });
+    await intro.getByRole('button', { name: sv['intro.later'] }).click();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Kom igång' })).toHaveCount(0);
+    await page.getByRole('button', { name: sv['nav.menu'], exact: true }).click();
+    await page.getByRole('button', { name: sv['nav.intro'], exact: true }).click();
+    const guide = page.getByRole('dialog', { name: sv['guide.title'] });
+    await expect(guide.getByText('1 / 8')).toBeVisible();
   });
 });
