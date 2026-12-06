@@ -33,3 +33,17 @@ describe('#21 starta matchläge i matchvyn', () => {
     expect(screen.getByText(sv['matchMode.active'])).toBeTruthy();
   });
 });
+
+describe('#183 matchlägesraden tar en rad när matchläget är igång', () => {
+  it('#183 i matchläge visas varken startknapp eller helskärmsval', () => {
+    renderWithI18n(<MatchModeBar active ready onStart={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: sv['matchMode.start'] })).toBeNull();
+    expect(screen.queryByLabelText(sv['matchMode.fullscreen'])).toBeNull();
+  });
+
+  it('#183 före matchläget visas startknapp och helskärmsval', () => {
+    renderWithI18n(<MatchModeBar active={false} ready onStart={vi.fn()} />);
+    expect(screen.getByRole('button', { name: sv['matchMode.start'] })).toBeTruthy();
+    expect(screen.getByLabelText(sv['matchMode.fullscreen'])).toBeTruthy();
+  });
+});

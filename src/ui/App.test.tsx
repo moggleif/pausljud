@@ -10,6 +10,8 @@ import type { WebPlayerStatus } from '../spotify/webPlayer';
 import { renderWithI18n } from '../test/renderWithI18n';
 import { createButtonsControl } from '../app/buttons';
 import { parseAppData, SCHEMA_VERSION } from '../model/model';
+import type { StorageStatus } from '../storage/appStore';
+import type { Persistence } from '../storage/persist';
 import { App, type LoadedSpotify } from './App';
 
 function cardSession(loggedIn: boolean, name: string | null) {
@@ -131,5 +133,43 @@ describe('#146 knappvyn laddas när den öppnas', () => {
       />,
     );
     expect(await screen.findByRole('heading', { name: sv['editor.title'] })).toBeTruthy();
+  });
+});
+
+describe('#183 kompakt matchvy', () => {
+  function renderMatch(status: StorageStatus = 'ready') {
+    return renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        storage={{ status: signal(status), persistence: signal<Persistence | null>('denied') }}
+        initialView="match"
+      />,
+    );
+  }
+
+  it('#183 matchvyn visar varken slogan, språkknapp eller lagringsraden', () => {
+    renderMatch();
+    expect(screen.queryByText(sv['app.tagline'])).toBeNull();
+    expect(screen.queryByRole('button', { name: sv['lang.switchTo'] })).toBeNull();
+    expect(screen.queryByText(sv['storage.notPersisted'])).toBeNull();
+  });
+
+  it('#183 inställningarna har kvar slogan, språkknapp och lagringsraden', () => {
+    renderMatch();
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
+    expect(screen.getByText(sv['app.tagline'])).toBeTruthy();
+    expect(screen.getByRole('button', { name: sv['lang.switchTo'] })).toBeTruthy();
+    expect(screen.getByText(sv['storage.notPersisted'])).toBeTruthy();
+  });
+
+  it('#183 att lagring saknas visas även i matchvyn', () => {
+    renderMatch('unavailable');
+    expect(screen.getByRole('alert').textContent).toBe(sv['storage.unavailable']);
   });
 });

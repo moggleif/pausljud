@@ -91,19 +91,20 @@ function MatchSection({ match, profiles }: { match?: AppMatch; profiles?: Profil
       {profiles && profiles.profiles.value.length > 1 && (
         <ProfileSelect control={profiles} id="match-profile" />
       )}
-      {match.mode && (
-        <MatchModeBar
-          active={match.mode.active.value}
-          ready={match.mode.ready.value}
-          onStart={match.mode.start}
-        />
-      )}
       <MatchView
         profile={match.profile.value}
         playing={match.playing.value}
         now={match.now.value}
         onPress={match.onPress}
-      />
+      >
+        {match.mode && (
+          <MatchModeBar
+            active={match.mode.active.value}
+            ready={match.mode.ready.value}
+            onStart={match.mode.start}
+          />
+        )}
+      </MatchView>
     </>
   );
 }
@@ -114,9 +115,11 @@ function MatchHotkeys({ match }: { match: AppMatch }) {
   return null;
 }
 
-function StorageState({ storage }: Pick<AppProps, 'storage'>) {
+/** I matchvyn visas bara att lagringen saknas, inte om webbläsaren behåller data (#183). */
+function StorageState({ storage, view }: Pick<AppProps, 'storage'> & { view: View }) {
   if (!storage) return null;
-  return <StorageNotice status={storage.status.value} persistence={storage.persistence.value} />;
+  const persistence = view === 'match' ? null : storage.persistence.value;
+  return <StorageNotice status={storage.status.value} persistence={persistence} />;
 }
 
 interface SpotifyPartsProps {
@@ -169,7 +172,7 @@ export function App(props: AppProps) {
       <div class="page">
         <TopBar view={view} onNavigate={setView} />
         <main>
-          <StorageState storage={storage} />
+          <StorageState storage={storage} view={view} />
           <ViewContent view={view} props={props} />
           {props.match && <MatchHotkeys match={props.match} />}
         </main>

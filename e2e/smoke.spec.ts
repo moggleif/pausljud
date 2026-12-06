@@ -207,3 +207,29 @@ test.describe('#34 installera och använd offline', () => {
     await context.setOffline(false);
   });
 });
+
+test.describe('#183 kompakt matchvy', () => {
+  test('#183 på 1280×800 ligger alla standardknappar ovanför STOPP-fältet', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    const stopTop = (await page.locator('.stopbar').boundingBox())!.y;
+    const bottoms = await page
+      .locator('.match-button')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom));
+    expect(bottoms.length).toBeGreaterThan(0);
+    expect(Math.max(...bottoms)).toBeLessThanOrEqual(stopTop);
+  });
+
+  test('#183 språkbytet finns i inställningarna men inte i matchvyn', async ({ page }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await expect(page.getByRole('button', { name: sv['lang.switchTo'] })).toHaveCount(0);
+    await openSettings(page);
+    await expect(page.getByRole('button', { name: sv['lang.switchTo'] })).toBeVisible();
+  });
+});
