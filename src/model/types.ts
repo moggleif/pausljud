@@ -1,6 +1,12 @@
-/** Grupperna i matchvyn, från vänster till höger. */
-export const GROUPS = ['home', 'general', 'away'] as const;
+/**
+ * En lagknapp står både under Hemma och Borta, med ett eget ljud för varje lag.
+ * En allmän knapp står i mitten med ett ljud (#169).
+ */
+export const GROUPS = ['team', 'general'] as const;
 type Group = (typeof GROUPS)[number];
+
+/** Hemmalagets och bortalagets sida av en lagknapp (#169). */
+export type Side = 'home' | 'away';
 
 /** Hur en knapp väljer bland sina låtar (#17). */
 export const PICK_MODES = ['first', 'sequence', 'random'] as const;
@@ -40,7 +46,21 @@ export interface Clip {
   endMs: number | null;
 }
 
-export interface Button {
+/** Det en knapp spelar, och tangenten som startar det. */
+export interface Sound {
+  hotkey: string | null;
+  /** Spelas alltid först, till exempel en tuta (#16). */
+  intro: Clip | null;
+  clips: Clip[];
+  pick: PickMode;
+  autoContinue: boolean;
+}
+
+/**
+ * En knapp. Ljudet på knappen själv är hemmalagets, eller det enda för en allmän
+ * knapp. `away` är bortalagets ljud och används bara för en lagknapp (#169).
+ */
+export interface Button extends Sound {
   id: string;
   /** Tomt för en standardknapp som inte har bytt namn. */
   name: string;
@@ -48,12 +68,7 @@ export interface Button {
   color: string;
   icon: string;
   group: Group;
-  hotkey: string | null;
-  /** Spelas alltid först, till exempel en tuta (#16). */
-  intro: Clip | null;
-  clips: Clip[];
-  pick: PickMode;
-  autoContinue: boolean;
+  away: Sound;
 }
 
 export interface Profile {

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { ButtonsControl } from '../../app/buttons';
-import type { Button } from '../../model/types';
+import { GROUPS, type Button } from '../../model/types';
 import { suggestHotkey } from '../../app/hotkeys';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
@@ -84,7 +84,7 @@ function ButtonRow({ button, control, onEdit }: RowProps) {
   );
 }
 
-/** Skapa, ändra, sortera och ta bort knappar (#22). */
+/** Skapa, ändra, sortera och ta bort knappar (#22), lagknappar och allmänna var för sig (#169). */
 export function ButtonEditor({
   control,
   loadTrack,
@@ -103,11 +103,18 @@ export function ButtonEditor({
   return (
     <section class="card">
       <h2>{t('editor.title')}</h2>
-      <ul class="editor-list">
-        {buttons.map((b) => (
-          <ButtonRow key={b.id} button={b} control={control} onEdit={setEditing} />
-        ))}
-      </ul>
+      {GROUPS.map((group) => (
+        <section key={group} aria-labelledby={`editor-list-${group}`}>
+          <h3 id={`editor-list-${group}`}>{t(`editor.list.${group}`)}</h3>
+          <ul class="editor-list">
+            {buttons
+              .filter((b) => b.group === group)
+              .map((b) => (
+                <ButtonRow key={b.id} button={b} control={control} onEdit={setEditing} />
+              ))}
+          </ul>
+        </section>
+      ))}
       <button
         type="button"
         class="primary"

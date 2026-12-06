@@ -1,4 +1,5 @@
-import type { Button, Profile } from '../../model/types';
+import { COLUMNS, hasSound, placedButtons, type Column, type Placed } from '../../model/sides';
+import type { Profile } from '../../model/types';
 import { formatDuration } from '../../util/time';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
@@ -15,15 +16,11 @@ interface MatchViewProps {
   playing: MatchPlaying | null;
   /** Klockan nu, för återstående tid. */
   now: number;
-  onPress: (buttonId: string) => void;
+  /** Får sidans nyckel, så att hemma och borta spelar var sitt ljud (#169). */
+  onPress: (key: string) => void;
 }
 
-const GROUP_ORDER = ['home', 'general', 'away'] as const;
-type Group = (typeof GROUP_ORDER)[number];
-
-const hasSound = (button: Button) => button.clips.length > 0 || button.intro !== null;
-
-function GroupHeading({ group, profile }: { group: Group; profile: Profile }) {
+function GroupHeading({ group, profile }: { group: Column; profile: Profile }) {
   const { t } = useI18n();
   const team = { home: profile.homeTeam, general: '', away: profile.awayTeam }[group];
   const label = t(`match.group.${group}`);
@@ -31,22 +28,23 @@ function GroupHeading({ group, profile }: { group: Group; profile: Profile }) {
 }
 
 function MatchButton({
-  button,
+  placed,
   playing,
   onPress,
 }: {
-  button: Button;
+  placed: Placed;
   playing: boolean;
-  onPress: (id: string) => void;
+  onPress: (key: string) => void;
 }) {
   const { t } = useI18n();
+  const { button, sound } = placed;
   return (
     <button
       type="button"
       class={playing ? 'match-button playing' : 'match-button'}
       style={{ '--button-color': button.color }}
-      disabled={!hasSound(button)}
-      onClick={() => onPress(button.id)}
+      disabled={!hasSound(sound)}
+      onClick={() => onPress(placed.key)}
     >
       {button.icon && (
         <span class="match-icon" aria-hidden="true">
@@ -54,7 +52,7 @@ function MatchButton({
         </span>
       )}
       <span class="match-name">{buttonLabel(button, t)}</span>
-      {button.hotkey && <kbd class="match-key">{button.hotkey.toUpperCase()}</kbd>}
+      {sound.hotkey && <kbd class="match-key">{sound.hotkey.toUpperCase()}</kbd>}
     </button>
   );
 }
@@ -76,21 +74,22 @@ function NowPlaying({ profile, playing, now }: Omit<MatchViewProps, 'onPress'>) 
 
 /** Vyn under matchen: stora knappar i tre grupper och vad som spelar (#18). */
 export function MatchView({ profile, playing, now, onPress }: MatchViewProps) {
+  const placed = placedButtons(profile.buttons);
   return (
     <div class="match">
       <NowPlaying profile={profile} playing={playing} now={now} />
       <div class="match-groups">
-        {GROUP_ORDER.map((group) => (
+        {COLUMNS.map((group) => (
           <section key={group} class="match-group" aria-labelledby={`group-${group}`}>
             <GroupHeading group={group} profile={profile} />
             <div class="match-buttons">
-              {profile.buttons
-                .filter((b) => b.group === group)
-                .map((b) => (
+              {placed
+                .filter((p) => p.column === group)
+                .map((p) => (
                   <MatchButton
-                    key={b.id}
-                    button={b}
-                    playing={playing?.key === b.id}
+                    key={p.key}
+                    placed={p}
+                    playing={playing?.key === p.key}
                     onPress={onPress}
                   />
                 ))}

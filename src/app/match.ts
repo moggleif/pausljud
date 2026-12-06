@@ -1,6 +1,7 @@
 import { buttonRequest } from '../audio/buttonPlay';
 import type { EnginePlayRequest } from '../audio/engine';
 import type { Selector } from '../audio/selection';
+import { findPlaced } from '../model/sides';
 import type { AppData, Profile } from '../model/types';
 
 export interface MatchControlDeps {
@@ -16,13 +17,16 @@ export function activeProfile(data: AppData): Profile {
   return found;
 }
 
-/** Knapptryck i matchvyn: hittar knappen, väljer klipp och ger det till ljudmotorn (#18). */
+/** Knapptryck i matchvyn: hittar knappens sida, väljer klipp och ger det till ljudmotorn (#18). */
 export function createMatchControl({ profile, engine, selector }: MatchControlDeps) {
   return {
-    async press(buttonId: string): Promise<void> {
+    /** `key` skiljer hemma- och bortasidan av en lagknapp åt (#169). */
+    async press(key: string): Promise<void> {
       const current = profile();
-      const button = current.buttons.find((b) => b.id === buttonId);
-      const request = button ? buttonRequest(button, current.tracks, selector) : null;
+      const placed = findPlaced(current.buttons, key);
+      const request = placed
+        ? buttonRequest({ ...placed.sound, id: key }, current.tracks, selector)
+        : null;
       if (request) await engine().play(request);
     },
   };

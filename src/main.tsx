@@ -220,8 +220,8 @@ function createMatch(
     profile,
     playing,
     now: createClock(win, () => enginePlaying.value),
-    onPress: (id: string) => {
-      void loader.ensure().then(() => control.press(id));
+    onPress: (key: string) => {
+      void loader.ensure().then(() => control.press(key));
     },
   };
   const preview = {

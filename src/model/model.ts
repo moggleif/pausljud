@@ -19,13 +19,14 @@ import {
   type Clip,
   type Profile,
   type Settings,
+  type Sound,
   type Track,
 } from './types';
 
 export { ModelError } from './errors';
 
 /** Höjs när strukturen ändras, och då läggs en migrering till i `migrate.ts`. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const DEFAULT_SETTINGS: Settings = { volume: 80, fadeMs: 2_000 };
 const DEFAULT_COLOR = '#2f5fb3';
@@ -72,6 +73,19 @@ function parseClip(value: unknown, trackUris: ReadonlySet<string>): Clip | null 
 
 const hotkey = (value: unknown): string | null => text(value, MAX_HOTKEY) || null;
 
+function parseSound(value: unknown, trackUris: ReadonlySet<string>): Sound {
+  const s = asObject(value);
+  return {
+    hotkey: hotkey(s.hotkey),
+    intro: parseClip(s.intro, trackUris),
+    clips: asArray(s.clips)
+      .map((c) => parseClip(c, trackUris))
+      .filter((c) => c !== null),
+    pick: oneOf(s.pick, PICK_MODES, 'first'),
+    autoContinue: s.autoContinue === true,
+  };
+}
+
 function parseButton(value: unknown, trackUris: ReadonlySet<string>): Button | null {
   const b = asObject(value);
   const id = matching(b.id, ID, '');
@@ -83,13 +97,8 @@ function parseButton(value: unknown, trackUris: ReadonlySet<string>): Button | n
     color: matching(b.color, COLOR, DEFAULT_COLOR),
     icon: text(b.icon, MAX_ICON),
     group: oneOf(b.group, GROUPS, 'general'),
-    hotkey: hotkey(b.hotkey),
-    intro: parseClip(b.intro, trackUris),
-    clips: asArray(b.clips)
-      .map((c) => parseClip(c, trackUris))
-      .filter((c) => c !== null),
-    pick: oneOf(b.pick, PICK_MODES, 'first'),
-    autoContinue: b.autoContinue === true,
+    ...parseSound(b, trackUris),
+    away: parseSound(b.away, trackUris),
   };
 }
 

@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks';
 import type { ButtonsControl } from '../../app/buttons';
 import { duplicateHotkeys, hotkeyFromInput } from '../../app/hotkeys';
 import { BUTTON_COLORS } from '../../app/buttons';
-import type { Button } from '../../model/types';
+import { soundOf } from '../../model/sides';
+import type { Button, Side, Sound } from '../../model/types';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 import type { ClipPreview } from '../clip/ClipEditor';
@@ -11,7 +12,7 @@ import type { LoadModelTrack, TrackSearch } from './TrackAdder';
 
 export type { LoadModelTrack } from './TrackAdder';
 
-const GROUPS = ['home', 'general', 'away'] as const;
+const GROUPS = ['team', 'general'] as const;
 const PICKS = ['first', 'sequence', 'random'] as const;
 
 interface FormProps {
@@ -61,29 +62,40 @@ function LooksFields({ button, control }: FormProps) {
   );
 }
 
-function HotkeyField({ button, control }: FormProps) {
+interface SideProps extends FormProps {
+  side: Side;
+}
+
+const useSound = ({ button, side, control }: SideProps) => ({
+  sound: soundOf(button, side),
+  change: (patch: Partial<Sound>) => control.changeSound(button.id, side, patch),
+});
+
+function HotkeyField(props: SideProps) {
   const { t } = useI18n();
+  const { sound, change } = useSound(props);
   const [reserved, setReserved] = useState(false);
   const duplicate =
-    button.hotkey !== null && duplicateHotkeys(control.buttons.value).has(button.hotkey);
+    sound.hotkey !== null && duplicateHotkeys(props.control.buttons.value).has(sound.hotkey);
   const warning = reserved
     ? 'editor.hotkey.reserved'
     : duplicate
       ? 'editor.hotkey.duplicate'
       : null;
+  const id = `button-hotkey-${props.side}`;
   return (
     <div class="field">
-      <label for="button-hotkey">{t('editor.hotkey')}</label>
+      <label for={id}>{t('editor.hotkey')}</label>
       <input
-        id="button-hotkey"
-        value={button.hotkey ?? ''}
+        id={id}
+        value={sound.hotkey ?? ''}
         maxLength={2}
         autocomplete="off"
         onInput={(e) => {
           const result = hotkeyFromInput(e.currentTarget.value);
           setReserved(!result.ok);
-          if (result.ok) control.change(button.id, { hotkey: result.hotkey });
-          else e.currentTarget.value = button.hotkey ?? '';
+          if (result.ok) change({ hotkey: result.hotkey });
+          else e.currentTarget.value = sound.hotkey ?? '';
         }}
       />
       {warning ? (
@@ -97,42 +109,43 @@ function HotkeyField({ button, control }: FormProps) {
   );
 }
 
-function PlaceFields({ button, control }: FormProps) {
+/** Lagknapp eller allmän knapp (#169). */
+function GroupField({ button, control }: FormProps) {
   const { t } = useI18n();
-  const change = (patch: Partial<Button>) => control.change(button.id, patch);
   return (
-    <>
-      <div class="field">
-        <label for="button-group">{t('editor.group')}</label>
-        <select
-          id="button-group"
-          value={button.group}
-          onChange={(e) => change({ group: e.currentTarget.value as Button['group'] })}
-        >
-          {GROUPS.map((g) => (
-            <option key={g} value={g}>
-              {t(`match.group.${g}`)}
-            </option>
-          ))}
-        </select>
-      </div>
-      <HotkeyField button={button} control={control} />
-    </>
+    <div class="field">
+      <label for="button-group">{t('editor.group')}</label>
+      <select
+        id="button-group"
+        value={button.group}
+        onChange={(e) =>
+          control.change(button.id, { group: e.currentTarget.value as Button['group'] })
+        }
+      >
+        {GROUPS.map((g) => (
+          <option key={g} value={g}>
+            {t(`editor.group.${g}`)}
+          </option>
+        ))}
+      </select>
+      <p class="hint">{t('editor.group.hint')}</p>
+    </div>
   );
 }
 
-function PlayFields({ button, control }: FormProps) {
+function PlayFields(props: SideProps) {
   const { t } = useI18n();
+  const { sound, change } = useSound(props);
+  const pickId = `button-pick-${props.side}`;
+  const autoId = `button-auto-${props.side}`;
   return (
     <>
       <div class="field">
-        <label for="button-pick">{t('editor.pick')}</label>
+        <label for={pickId}>{t('editor.pick')}</label>
         <select
-          id="button-pick"
-          value={button.pick}
-          onChange={(e) =>
-            control.change(button.id, { pick: e.currentTarget.value as Button['pick'] })
-          }
+          id={pickId}
+          value={sound.pick}
+          onChange={(e) => change({ pick: e.currentTarget.value as Sound['pick'] })}
         >
           {PICKS.map((p) => (
             <option key={p} value={p}>
@@ -143,28 +156,50 @@ function PlayFields({ button, control }: FormProps) {
       </div>
       <div class="field checkbox">
         <input
-          id="button-auto"
+          id={autoId}
           type="checkbox"
-          checked={button.autoContinue}
-          onChange={(e) => control.change(button.id, { autoContinue: e.currentTarget.checked })}
+          checked={sound.autoContinue}
+          onChange={(e) => change({ autoContinue: e.currentTarget.checked })}
         />
-        <label for="button-auto">{t('editor.autoContinue')}</label>
+        <label for={autoId}>{t('editor.autoContinue')}</label>
       </div>
     </>
   );
 }
 
-/** Formuläret för en knapp: utseende, plats, låtar och låtval. */
+type SoundProps = SideProps & TrackSearch & { loadTrack: LoadModelTrack; preview?: ClipPreview };
+
+/** Rubriken för en sida: lagets namn när det finns (#169). */
+function useLegend({ button, side, control }: SideProps): string {
+  const { t } = useI18n();
+  if (button.group === 'general') return t('editor.sound');
+  const team = control.teams.value[side];
+  const label = t(`editor.side.${side}`);
+  return team ? `${label} · ${team}` : label;
+}
+
+/** Tangent, låtar och låtval för en sida av knappen. */
+function SoundFields(props: SoundProps) {
+  const { button, side, control, ...rest } = props;
+  return (
+    <fieldset class="sound">
+      <legend>{useLegend(props)}</legend>
+      <HotkeyField button={button} side={side} control={control} />
+      <ClipList button={button} side={side} control={control} {...rest} />
+      <PlayFields button={button} side={side} control={control} />
+    </fieldset>
+  );
+}
+
+/** Formuläret för en knapp: utseende, grupp, och ljud för varje sida (#169). */
 export function ButtonForm({
-  button,
-  control,
-  loadTrack,
   onDone,
-  preview,
-  ...finder
+  ...props
 }: FormProps &
   TrackSearch & { loadTrack: LoadModelTrack; onDone: () => void; preview?: ClipPreview }) {
   const { t } = useI18n();
+  const { button, control } = props;
+  const sides: Side[] = button.group === 'team' ? ['home', 'away'] : ['home'];
   return (
     <form
       class="editor-form"
@@ -175,15 +210,10 @@ export function ButtonForm({
     >
       <h3>{buttonLabel(button, t) || t('editor.unnamed')}</h3>
       <LooksFields button={button} control={control} />
-      <PlaceFields button={button} control={control} />
-      <ClipList
-        button={button}
-        control={control}
-        loadTrack={loadTrack}
-        preview={preview}
-        {...finder}
-      />
-      <PlayFields button={button} control={control} />
+      <GroupField button={button} control={control} />
+      {sides.map((side) => (
+        <SoundFields key={side} side={side} {...props} />
+      ))}
       <button type="submit" class="primary">
         {t('editor.done')}
       </button>

@@ -1,5 +1,6 @@
 import type { ButtonsControl } from '../../app/buttons';
-import type { Button, Clip, Track } from '../../model/types';
+import { soundOf } from '../../model/sides';
+import type { Button, Clip, Side, Sound, Track } from '../../model/types';
 import { useI18n } from '../i18nContext';
 import { ClipEditor, type ClipPreview } from '../clip/ClipEditor';
 import { TrackAdder, type LoadModelTrack, type TrackSearch } from './TrackAdder';
@@ -9,6 +10,8 @@ const NO_PREVIEW: ClipPreview = { play: () => undefined, position: () => Promise
 
 interface Props extends TrackSearch {
   button: Button;
+  /** Sidan av en lagknapp, eller `home` för en allmän knapp (#169). */
+  side: Side;
   control: ButtonsControl;
   loadTrack: LoadModelTrack;
   preview?: ClipPreview;
@@ -48,22 +51,26 @@ const trackText = (tracks: readonly Track[], uri: string) => {
   return track ? trackName(track) : uri;
 };
 
-function IntroField({
-  button,
-  control,
-  preview = NO_PREVIEW,
-}: Pick<Props, 'button' | 'control' | 'preview'>) {
+interface SoundProps {
+  sound: Sound;
+  side: Side;
+  tracks: readonly Track[];
+  change: (patch: Partial<Sound>) => void;
+  preview: ClipPreview;
+}
+
+function IntroField({ sound, side, tracks, change, preview }: SoundProps) {
   const { t } = useI18n();
-  const tracks = control.tracks.value;
+  const id = `button-intro-${side}`;
   return (
     <div class="field">
-      <label for="button-intro">{t('editor.intro')}</label>
+      <label for={id}>{t('editor.intro')}</label>
       <select
-        id="button-intro"
-        value={button.intro?.trackUri ?? ''}
+        id={id}
+        value={sound.intro?.trackUri ?? ''}
         onChange={(e) => {
           const track = tracks.find((tr) => tr.uri === e.currentTarget.value);
-          control.change(button.id, { intro: track ? wholeTrack(track) : null });
+          change({ intro: track ? wholeTrack(track) : null });
         }}
       >
         <option value="">{t('editor.noIntro')}</option>
@@ -73,41 +80,53 @@ function IntroField({
           </option>
         ))}
       </select>
-      {button.intro && (
+      {sound.intro && (
         <ClipTimes
-          clip={button.intro}
+          clip={sound.intro}
           tracks={tracks}
           preview={preview}
-          onChange={(intro) => control.change(button.id, { intro })}
+          onChange={(intro) => change({ intro })}
         />
       )}
     </div>
   );
 }
 
-/** Knappens intro och låtar, och fält för att lägga till fler. */
-export function ClipList({ button, control, loadTrack, preview = NO_PREVIEW, ...finder }: Props) {
-  const { t } = useI18n();
-  const tracks = control.tracks.value;
+/** Ljudet på en sida och hur det ändras (#169). */
+function useSideClips(button: Button, side: Side, control: ButtonsControl) {
+  const sound = soundOf(button, side);
+  const change = (patch: Partial<Sound>) => control.changeSound(button.id, side, patch);
   const addClip = (track: Track) => {
     control.addTrack(track);
-    control.change(button.id, { clips: [...button.clips, wholeTrack(track)] });
+    change({ clips: [...sound.clips, wholeTrack(track)] });
   };
+  return { tracks: control.tracks.value, sound, change, addClip };
+}
+
+/** Intro och låtar för en sida av knappen, och fält för att lägga till fler. */
+export function ClipList({
+  button,
+  side,
+  control,
+  loadTrack,
+  preview = NO_PREVIEW,
+  ...finder
+}: Props) {
+  const { t } = useI18n();
+  const { tracks, sound, change, addClip } = useSideClips(button, side, control);
   return (
     <fieldset class="clips">
       <legend>{t('editor.clips')}</legend>
-      <IntroField button={button} control={control} preview={preview} />
-      {button.clips.length === 0 && <p class="hint">{t('editor.noClips')}</p>}
+      <IntroField sound={sound} side={side} tracks={tracks} change={change} preview={preview} />
+      {sound.clips.length === 0 && <p class="hint">{t('editor.noClips')}</p>}
       <ol class="clip-list">
-        {button.clips.map((clip, index) => (
+        {sound.clips.map((clip, index) => (
           <li key={`${clip.trackUri}-${index}`}>
             <span>{trackText(tracks, clip.trackUri)}</span>
             <button
               type="button"
               class="secondary"
-              onClick={() =>
-                control.change(button.id, { clips: button.clips.filter((_, i) => i !== index) })
-              }
+              onClick={() => change({ clips: sound.clips.filter((_, i) => i !== index) })}
             >
               {t('editor.removeClip')}
             </button>
@@ -116,9 +135,7 @@ export function ClipList({ button, control, loadTrack, preview = NO_PREVIEW, ...
               tracks={tracks}
               preview={preview}
               onChange={(next) =>
-                control.change(button.id, {
-                  clips: button.clips.map((c, i) => (i === index ? next : c)),
-                })
+                change({ clips: sound.clips.map((c, i) => (i === index ? next : c)) })
               }
             />
           </li>
@@ -127,7 +144,7 @@ export function ClipList({ button, control, loadTrack, preview = NO_PREVIEW, ...
       <TrackAdder
         loadTrack={loadTrack}
         onAdd={addClip}
-        onAddMany={(tracks) => control.addTracks(button.id, tracks)}
+        onAddMany={(tracks) => control.addTracks(button.id, tracks, side)}
         {...finder}
       />
     </fieldset>
