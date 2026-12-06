@@ -115,6 +115,15 @@ export const en: Record<MessageKey, string> = {
   'nav.settings': 'Settings',
   'nav.menu': 'Menu',
   'nav.close': 'Close',
+  'nav.about': 'About Pausljud',
+  'about.text':
+    'Pausljud plays the right sound at the right moment at youth games: goals, penalties, timeouts and breaks. One tap on a big button, and STOP is always close.',
+  'about.privacy':
+    'Everything you set up stays in your browser. There is no account and no tracking, and the app only talks to Spotify once you have logged in there.',
+  'about.offline': 'Your own sound files play even without internet. Spotify needs a connection.',
+  'about.source': 'Pausljud is free and open source under the MIT license.',
+  'about.source.link': 'Source code on GitHub',
+  'about.version': 'Version {version}',
   'settings.fullscreen': 'Full screen when match mode starts',
   'settings.match': 'The match',
   'settings.homeTeam': 'Home team',

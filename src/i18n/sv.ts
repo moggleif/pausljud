@@ -113,6 +113,15 @@ export const sv = {
   'nav.settings': 'Inställningar',
   'nav.menu': 'Meny',
   'nav.close': 'Stäng',
+  'nav.about': 'Om Pausljud',
+  'about.text':
+    'Pausljud spelar rätt ljud vid rätt tillfälle på barnens matcher: mål, utvisning, timeout och paus. Ett tryck på en stor knapp, och STOPP är alltid nära.',
+  'about.privacy':
+    'Allt du ställer in stannar i din webbläsare. Det finns inget konto och ingen spårning, och appen pratar bara med Spotify när du har loggat in där.',
+  'about.offline': 'Egna ljudfiler spelar även utan internet. Spotify behöver nät.',
+  'about.source': 'Pausljud är fri och öppen källkod med MIT-licens.',
+  'about.source.link': 'Källkoden på GitHub',
+  'about.version': 'Version {version}',
   'settings.fullscreen': 'Helskärm när matchläget startar',
   'settings.match': 'Matchen',
   'settings.homeTeam': 'Hemmalag',
