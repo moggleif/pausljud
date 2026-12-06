@@ -270,3 +270,33 @@ describe('#193 knapplistan visar vilka knappar som har ljud', () => {
     expect(screen.getByLabelText(sv['editor.name']).closest('details')?.open).toBe(true);
   });
 });
+
+describe('#216 längsta speltid per knapp', () => {
+  it('#216 fältet sätter och tar bort gränsen för varje sida', async () => {
+    const s = await show({ defaults: false });
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    fireEvent.input(side('home').getByLabelText(sv['editor.maxSeconds']), {
+      target: { value: '20' },
+    });
+    fireEvent.input(side('away').getByLabelText(sv['editor.maxSeconds']), {
+      target: { value: '900' },
+    });
+    expect(s.control.buttons.value[0]?.maxMs).toBe(20_000);
+    expect(s.control.buttons.value[0]?.away.maxMs).toBe(900_000);
+    fireEvent.input(side('home').getByLabelText(sv['editor.maxSeconds']), {
+      target: { value: '' },
+    });
+    expect(s.control.buttons.value[0]?.maxMs).toBeUndefined();
+  });
+
+  it('#216 ett ogiltigt värde ger ingen gräns', async () => {
+    const s = await show({ defaults: false });
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    for (const value of ['0', '-3', 'abc']) {
+      fireEvent.input(side('home').getByLabelText(sv['editor.maxSeconds']), {
+        target: { value },
+      });
+      expect(s.control.buttons.value[0]?.maxMs).toBeUndefined();
+    }
+  });
+});

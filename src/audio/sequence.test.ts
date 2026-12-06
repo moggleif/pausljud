@@ -109,3 +109,51 @@ describe('#16 sekvens: intro och sedan låt', () => {
     expect(buttonRequest(button({ intro: null, clips: [] }), tracks, createSelector())).toBeNull();
   });
 });
+
+describe('#216 längsta speltid per knapp', () => {
+  const whole = (uri: string) => ({ trackUri: uri, startMs: 0, endMs: null });
+
+  it('#216 gränsen tonar ut mitt i en låt och sedan blir det tyst', async () => {
+    const s = setup();
+    await s.press(button({ intro: null, clips: [whole(SONG)], maxMs: 20_000 }));
+    await vi.advanceTimersByTimeAsync(18_900);
+    expect(s.audio.playing?.uri).toBe(SONG);
+    expect(s.audio.volumes.filter((v) => v < 1)).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1_200);
+    expect(s.audio.playing).toBeNull();
+    expect(s.audio.volumes.some((v) => v > 0 && v < 1)).toBe(true);
+    expect(s.engine.state.value.phase).toBe('idle');
+  });
+
+  it('#216 gränsen räknas från knapptrycket, med intro och auto-fortsättning', async () => {
+    const s = setup();
+    await s.press(button({ autoContinue: true, maxMs: 45_000 }));
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(s.audio.playing?.uri).toBe(SONG);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(s.audio.playing?.uri).toBe(SONG);
+    await vi.advanceTimersByTimeAsync(13_100);
+    expect(s.audio.playing).toBeNull();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(s.audio.playing).toBeNull();
+    expect(s.audio.calls.filter((c) => c.startsWith(`play ${SONG}`))).toHaveLength(2);
+  });
+
+  it('#216 en låt som slutar före gränsen spelar som vanligt', async () => {
+    const s = setup();
+    await s.press(button({ maxMs: 600_000 }));
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(s.audio.playing).toMatchObject({ uri: SONG, positionMs: 30_000 });
+    await vi.advanceTimersByTimeAsync(28_900);
+    expect(s.audio.playing?.uri).toBe(SONG);
+    await vi.advanceTimersByTimeAsync(1_100);
+    expect(s.audio.playing).toBeNull();
+  });
+
+  it('#216 knappens gräns följer med i det som spelas', () => {
+    const request = buttonRequest(button({ maxMs: 20_000 }), tracks, createSelector());
+    expect(request?.maxMs).toBe(20_000);
+    const free = buttonRequest(button(), tracks, createSelector());
+    expect(free?.maxMs).toBeUndefined();
+  });
+});
