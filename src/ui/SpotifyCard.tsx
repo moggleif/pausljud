@@ -59,6 +59,7 @@ export function SpotifyCard({ session, clientId, redirectUri, copyText, scrollIn
       ) : (
         <>
           <p>{t('spotify.intro')}</p>
+          <p class="hint">{t('spotify.localAlternative')}</p>
           {guide}
           <ClientIdForm
             initial={clientId}

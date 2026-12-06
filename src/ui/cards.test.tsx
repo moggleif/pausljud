@@ -108,3 +108,29 @@ describe('#83 uppspelningen i inställningarna', () => {
     expect(await screen.findByText(sv['error.network'])).toBeTruthy();
   });
 });
+
+describe('#181 egna ljudfiler som alternativ', () => {
+  it('#181 utan inloggning nämner kortet egna ljudfiler', () => {
+    wrap(
+      <SpotifyCard
+        session={spotifySession(false)}
+        clientId=""
+        redirectUri={REDIRECT}
+        copyText={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(sv['spotify.localAlternative'])).toBeTruthy();
+  });
+
+  it('#181 inloggad nämns inte egna ljudfiler', () => {
+    wrap(
+      <SpotifyCard
+        session={spotifySession(true, 'Anna')}
+        clientId={CLIENT_ID}
+        redirectUri={REDIRECT}
+        copyText={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText(sv['spotify.localAlternative'])).toBeNull();
+  });
+});
