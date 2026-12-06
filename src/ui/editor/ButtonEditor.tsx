@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { ButtonsControl } from '../../app/buttons';
 import { GROUPS, type Button } from '../../model/types';
 import { suggestHotkey } from '../../app/hotkeys';
+import { soundCounts } from '../../app/soundSummary';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 import type { ClipPreview } from '../clip/ClipEditor';
@@ -38,6 +39,26 @@ function ConfirmRemove({
   );
 }
 
+/** Antal låtar på knappens sidor, och en markering när en sida saknar ljud (#193). */
+function SoundSummary({ button }: { button: Button }) {
+  const { t } = useI18n();
+  const { home, away } = soundCounts(button);
+  const text = (count: number) =>
+    count === 0
+      ? t('editor.summary.none')
+      : count === 1
+        ? t('editor.summary.one')
+        : t('editor.summary.many', { count });
+  const silent = home === 0 || away === 0;
+  return (
+    <span class={silent ? 'editor-summary warn' : 'editor-summary'}>
+      {away === null
+        ? text(home)
+        : t('editor.summary.team', { home: text(home), away: text(away) })}
+    </span>
+  );
+}
+
 function ButtonRow({ button, control, onEdit }: RowProps) {
   const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
@@ -47,7 +68,10 @@ function ButtonRow({ button, control, onEdit }: RowProps) {
       <span class="editor-swatch" style={{ '--button-color': button.color }} aria-hidden="true">
         {button.icon}
       </span>
-      <span class="editor-name">{name}</span>
+      <span class="editor-text">
+        <span class="editor-name">{name}</span>
+        <SoundSummary button={button} />
+      </span>
       {confirming ? (
         <ConfirmRemove
           name={name}
@@ -84,6 +108,31 @@ function ButtonRow({ button, control, onEdit }: RowProps) {
   );
 }
 
+/** Lagknapparna eller de allmänna knapparna, under sin rubrik (#169). */
+function ButtonList({
+  group,
+  control,
+  onEdit,
+}: {
+  group: Button['group'];
+  control: ButtonsControl;
+  onEdit: (id: string) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <section aria-labelledby={`editor-list-${group}`}>
+      <h3 id={`editor-list-${group}`}>{t(`editor.list.${group}`)}</h3>
+      <ul class="editor-list">
+        {control.buttons.value
+          .filter((b) => b.group === group)
+          .map((b) => (
+            <ButtonRow key={b.id} button={b} control={control} onEdit={onEdit} />
+          ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Skapa, ändra, sortera och ta bort knappar (#22), lagknappar och allmänna var för sig (#169). */
 export function ButtonEditor({
   control,
@@ -98,27 +147,23 @@ export function ButtonEditor({
 }) {
   const { t } = useI18n();
   const [editing, setEditing] = useState<string | null>(null);
+  const [created, setCreated] = useState<string | null>(null);
   const buttons = control.buttons.value;
   const current = buttons.find((b) => b.id === editing);
   return (
     <section class="card">
       <h2>{t('editor.title')}</h2>
       {GROUPS.map((group) => (
-        <section key={group} aria-labelledby={`editor-list-${group}`}>
-          <h3 id={`editor-list-${group}`}>{t(`editor.list.${group}`)}</h3>
-          <ul class="editor-list">
-            {buttons
-              .filter((b) => b.group === group)
-              .map((b) => (
-                <ButtonRow key={b.id} button={b} control={control} onEdit={setEditing} />
-              ))}
-          </ul>
-        </section>
+        <ButtonList key={group} group={group} control={control} onEdit={setEditing} />
       ))}
       <button
         type="button"
         class="primary"
-        onClick={() => setEditing(control.add({ hotkey: suggestHotkey(buttons) }))}
+        onClick={() => {
+          const id = control.add({ hotkey: suggestHotkey(buttons) });
+          setCreated(id);
+          setEditing(id);
+        }}
       >
         {t('editor.add')}
       </button>
@@ -129,6 +174,7 @@ export function ButtonEditor({
           loadTrack={loadTrack}
           preview={preview}
           {...finder}
+          isNew={current.id === created}
           onDone={() => setEditing(null)}
         />
       )}

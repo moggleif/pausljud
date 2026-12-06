@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ButtonsControl } from '../../app/buttons';
 import { duplicateHotkeys, hotkeyFromInput } from '../../app/hotkeys';
 import { BUTTON_COLORS } from '../../app/buttons';
@@ -196,9 +196,18 @@ export function ButtonForm({
   onDone,
   ...props
 }: FormProps &
-  TrackSearch & { loadTrack: LoadModelTrack; onDone: () => void; preview?: ClipPreview }) {
+  TrackSearch & {
+    loadTrack: LoadModelTrack;
+    onDone: () => void;
+    preview?: ClipPreview;
+    /** En ny knapp visar utseendet öppet (#193). */
+    isNew?: boolean;
+  }) {
   const { t } = useI18n();
-  const { button, control } = props;
+  const { button, control, isNew = false } = props;
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Fokus, och därmed rullning, till formuläret när en knapp öppnas (#193).
+  useEffect(() => heading.current?.focus(), [button.id]);
   const sides: Side[] = button.group === 'team' ? ['home', 'away'] : ['home'];
   return (
     <form
@@ -208,12 +217,17 @@ export function ButtonForm({
         onDone();
       }}
     >
-      <h3>{buttonLabel(button, t) || t('editor.unnamed')}</h3>
-      <LooksFields button={button} control={control} />
-      <GroupField button={button} control={control} />
+      <h3 ref={heading} tabIndex={-1}>
+        {buttonLabel(button, t) || t('editor.unnamed')}
+      </h3>
       {sides.map((side) => (
         <SoundFields key={side} side={side} {...props} />
       ))}
+      <details class="looks" open={isNew}>
+        <summary>{t('editor.looks')}</summary>
+        <LooksFields button={button} control={control} />
+        <GroupField button={button} control={control} />
+      </details>
       <button type="submit" class="primary">
         {t('editor.done')}
       </button>
