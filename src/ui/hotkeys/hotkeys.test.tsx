@@ -78,7 +78,7 @@ describe('#20 snabbtangenter i matchen', () => {
       tracks: [],
       buttons: [button({ group: 'general' })],
     };
-    renderWithI18n(<MatchView profile={profile} playing={null} now={0} onPress={vi.fn()} />);
+    renderWithI18n(<MatchView profile={profile} playing={null} onPress={vi.fn()} />);
     const goal = screen.getByRole('button', { name: /Mål/ });
     expect(goal.querySelector('kbd')?.textContent).toBe('M');
   });
