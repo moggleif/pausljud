@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import type { SettingsControl } from '../../app/settings';
 import type { Lang } from '../../i18n';
 import { useI18n } from '../i18nContext';
+import { ProfileField, type ProfilesControl } from './ProfileField';
 
 const MS_PER_S = 1_000;
 
@@ -97,9 +98,12 @@ function TeamField({ control, side }: { control: SettingsControl; side: 'home' |
 /** Det som ställs in före matchen (#81). Spotify-delarna kommer som barn. */
 export function SettingsView({
   control,
+  profiles,
   children,
 }: {
   control: SettingsControl;
+  /** Profilerna (#32). */
+  profiles?: ProfilesControl;
   children?: ComponentChildren;
 }) {
   const { t } = useI18n();
@@ -107,6 +111,7 @@ export function SettingsView({
     <>
       <section class="card">
         <h2>{t('settings.match')}</h2>
+        {profiles && <ProfileField control={profiles} />}
         <TeamField control={control} side="home" />
         <TeamField control={control} side="away" />
         <LanguageField />

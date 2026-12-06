@@ -34,7 +34,7 @@ const button = (over: Partial<Button> & Pick<Button, 'id'>): Button => ({
 });
 
 /** Standardknapparna första gången (#22). Namnen följer språket tills de byts (#5). */
-const DEFAULT_BUTTONS: readonly Button[] = [
+export const DEFAULT_BUTTONS: readonly Button[] = [
   button({ id: 'goal', builtIn: 'goal', group: 'home', color: '#1f7a3a', icon: '⚽', hotkey: 'm' }),
   button({
     id: 'corner',
