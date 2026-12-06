@@ -233,3 +233,34 @@ test.describe('#183 kompakt matchvy', () => {
     await expect(page.getByRole('button', { name: sv['lang.switchTo'] })).toBeVisible();
   });
 });
+
+test.describe('#185 hemma och borta bredvid varandra på mobilen', () => {
+  test('#185 på en telefon står samma knapp på samma rad och allt ryms ovanför STOPP', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    const boxes = (group: string) =>
+      page
+        .getByRole('region', { name: new RegExp(`^${group}`) })
+        .locator('.match-button')
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    const home = await boxes(sv['match.group.home']);
+    const away = await boxes(sv['match.group.away']);
+    const general = await boxes(sv['match.group.general']);
+    expect(home.length).toBeGreaterThan(0);
+    expect(away.map((b) => b.top)).toEqual(home.map((b) => b.top));
+    expect(Math.min(...away.map((b) => b.left))).toBeGreaterThan(
+      Math.max(...home.map((b) => b.left)),
+    );
+    expect(Math.min(...general.map((b) => b.top))).toBeGreaterThan(
+      Math.max(...home.map((b) => b.top)),
+    );
+    const stopTop = (await page.locator('.stopbar').boundingBox())!.y;
+    const bottoms = [...home, ...away, ...general].map((b) => b.bottom);
+    expect(Math.max(...bottoms)).toBeLessThanOrEqual(stopTop);
+  });
+});

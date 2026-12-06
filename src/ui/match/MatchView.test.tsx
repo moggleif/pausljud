@@ -178,3 +178,14 @@ describe('#5 standardknapparnas namn följer språket', () => {
     expect(screen.getByRole('button', { name: /Bollen i nät/ })).toBeTruthy();
   });
 });
+
+describe('#185 hemma och borta bredvid varandra', () => {
+  it('#185 Hemma och Borta har samma knappar i samma ordning', () => {
+    show();
+    const names = (group: string) =>
+      within(screen.getByRole('region', { name: new RegExp(group) }))
+        .getAllByRole('button')
+        .map((b) => b.querySelector('.match-name')?.textContent);
+    expect(names(sv['match.group.home'])).toEqual(names(sv['match.group.away']));
+  });
+});
