@@ -115,6 +115,10 @@ export const en: Record<MessageKey, string> = {
   'nav.settings': 'Settings',
   'nav.menu': 'Menu',
   'nav.close': 'Close',
+  'install.text': 'Install Pausljud as an app on your home screen',
+  'install.button': 'Install',
+  'install.hint': 'Tap Share, then Add to Home Screen.',
+  'install.dismiss': 'Hide the install row',
   'nav.about': 'About Pausljud',
   'about.text':
     'Pausljud plays the right sound at the right moment at youth games: goals, penalties, timeouts and breaks. One tap on a big button, and STOP is always close.',

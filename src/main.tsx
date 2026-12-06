@@ -14,7 +14,8 @@ import { needsSpotifyWarning, startView } from './app/sources';
 import { createGettingStarted, gettingStartedSteps } from './app/gettingStarted';
 import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
-import { browserEnvFromWindow, checkBrowser, type BrowserReport } from './browser/check';
+import { browserEnvFromWindow, checkBrowser, isIos, type BrowserReport } from './browser/check';
+import { createInstallOffer } from './app/install';
 import { hasKeyboardHint } from './browser/pointer';
 import { createI18n, type I18n } from './i18n';
 import { createAppStore } from './storage/appStore';
@@ -276,6 +277,24 @@ function createMatch(
   };
 }
 
+/** Erbjudandet att installera som app, efter webbläsarens egna händelser (#224). */
+function createInstall(win: Window, store: KeyValueStore) {
+  const nav = win.navigator as Navigator & { standalone?: boolean };
+  return createInstallOffer(
+    {
+      addEventListener: (type, listener) => win.addEventListener(type, listener),
+      standalone: win.matchMedia('(display-mode: standalone)').matches || nav.standalone === true,
+      ios: isIos(browserEnvFromWindow(win)),
+    },
+    store,
+  );
+}
+
+/** Webbläsarkontrollen och erbjudandet att installera (#40, #224). */
+function browserParts(win: Window, store: KeyValueStore) {
+  return { report: checkInBackground(win), install: createInstall(win, store) };
+}
+
 /** Delningsmenyn där den finns, annars en vanlig nedladdning. */
 function browserFileTarget(win: Window): FileTarget {
   const nav = win.navigator;
@@ -455,7 +474,7 @@ function startApp(win: Window, root: HTMLElement) {
   render(
     <I18nContext.Provider value={i18n}>
       <App
-        report={checkInBackground(win)}
+        {...browserParts(win, store)}
         spotify={loader.parts}
         pendingSession={pending}
         clientId={() => savedClientId(store)}

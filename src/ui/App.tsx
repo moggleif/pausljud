@@ -10,6 +10,8 @@ import type { UpdateMessage } from '../app/appUpdate';
 import type { BrowserReport } from '../browser/check';
 import { AboutPage } from './AboutPage';
 import { Footer } from './Footer';
+import { InstallRow } from './InstallRow';
+import type { InstallControl } from '../app/install';
 import type { LoadedSpotify } from './panelTypes';
 import type { DataControl } from './data/DataCard';
 import { ProfileSelect, type ProfilesControl } from './settings/ProfileSelect';
@@ -68,6 +70,8 @@ export interface AppProps {
   update?: { check: () => void; message: ReadonlySignal<UpdateMessage | null> };
   /** Profilerna (#32). */
   profiles?: ProfilesControl;
+  /** Erbjudandet att installera som app (#224). */
+  install?: InstallControl;
   /** Kortet Kom igång (#173). */
   gettingStarted?: GettingStartedControl;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
@@ -225,6 +229,7 @@ export function App(props: AppProps) {
           version={props.version ?? ''}
           update={props.update}
         />
+        {props.install && <InstallRow control={props.install} />}
         <main>
           <StorageState storage={storage} />
           <ViewContent view={view} props={props} target={target} go={go} editing={editing} />
