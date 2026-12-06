@@ -6,6 +6,12 @@ export const en: Record<MessageKey, string> = {
   'app.tagline': 'Music from the scorer’s table, at the press of a button.',
   'lang.switchTo': 'Svenska',
   'app.loading': 'Loading …',
+  'update.check': 'Check for a new version',
+  'update.checking': 'Checking for updates…',
+  'update.updating': 'Updating to the new version…',
+  'update.latest': 'You have the latest version',
+  'update.offline': 'No connection, so a new version cannot be checked for',
+  'update.unsupported': 'This browser cannot check for updates',
   'spotify.loggedInAs': 'Connected as {name}',
   'browser.advice.firefox':
     'Firefox: open Settings, search for "DRM" and tick "Play DRM-controlled content". Then reload the page.',

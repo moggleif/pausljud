@@ -4,6 +4,12 @@ export const sv = {
   'app.tagline': 'Musik från sekretariatet, med ett knapptryck.',
   'lang.switchTo': 'English',
   'app.loading': 'Laddar …',
+  'update.check': 'Leta efter ny version',
+  'update.checking': 'Letar efter uppdatering…',
+  'update.updating': 'Uppdaterar till nya versionen…',
+  'update.latest': 'Du har senaste versionen',
+  'update.offline': 'Ingen anslutning, så det går inte att leta efter en ny version',
+  'update.unsupported': 'Den här webbläsaren kan inte leta efter uppdateringar',
   'spotify.loggedInAs': 'Ansluten som {name}',
   'browser.advice.firefox':
     'Firefox: öppna Inställningar, sök på "DRM" och kryssa i "Spela DRM-kontrollerat innehåll". Ladda sedan om sidan.',

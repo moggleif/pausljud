@@ -88,18 +88,54 @@ h2 {
   color: var(--muted);
 }
 
-/* Versionen under namnet (#226). */
+/* Namnet med versionen under (#226). Hela är en knapp som letar efter en ny version (#228). */
+.identity {
+  display: flex;
+  flex-direction: column;
+}
+
+.identity-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .version {
-  margin: 0;
   color: var(--muted);
   font-size: 0.75rem;
+  font-weight: normal;
 }
 
 /* I matchvyn står versionen bredvid namnet, så att knapparna får plats (#183, #226). */
-.topbar.compact > div {
-  display: flex;
+.topbar.compact .identity,
+.topbar.compact .identity-button {
+  flex-direction: row;
   align-items: baseline;
   gap: 8px;
+}
+
+/* Meddelandet från uppdateringen ligger över sidan och tar ingen plats (#228). */
+.update-message {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 10;
+}
+
+.update-message:not(:empty) {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
 }
 
 /* Påminnelsen med sin spara-knapp (#195). */
