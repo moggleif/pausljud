@@ -16,6 +16,7 @@ import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, isIos, type BrowserReport } from './browser/check';
 import { createInstallOffer } from './app/install';
+import { createIntro } from './app/intro';
 import { hasKeyboardHint } from './browser/pointer';
 import { createI18n, type I18n } from './i18n';
 import { createAppStore } from './storage/appStore';
@@ -290,9 +291,13 @@ function createInstall(win: Window, store: KeyValueStore) {
   );
 }
 
-/** Webbläsarkontrollen och erbjudandet att installera (#40, #224). */
+/** Webbläsarkontrollen, erbjudandet att installera och introt vid första besöket (#40, #224, #239). */
 function browserParts(win: Window, store: KeyValueStore) {
-  return { report: checkInBackground(win), install: createInstall(win, store) };
+  return {
+    report: checkInBackground(win),
+    install: createInstall(win, store),
+    intro: createIntro(store, { firstVisit: !hasSpotifyLogin(store, win.location.href) }),
+  };
 }
 
 /** Delningsmenyn där den finns, annars en vanlig nedladdning. */

@@ -11,6 +11,8 @@ import type { BrowserReport } from '../browser/check';
 import { AboutPage } from './AboutPage';
 import { Footer } from './Footer';
 import { InstallRow } from './InstallRow';
+import { LazyIntro } from './LazyIntro';
+import type { IntroControl } from '../app/intro';
 import type { InstallControl } from '../app/install';
 import type { LoadedSpotify } from './panelTypes';
 import type { DataControl } from './data/DataCard';
@@ -72,6 +74,8 @@ export interface AppProps {
   profiles?: ProfilesControl;
   /** Erbjudandet att installera som app (#224). */
   install?: InstallControl;
+  /** Introt vid första besöket (#239). */
+  intro?: IntroControl;
   /** Kortet Kom igång (#173). */
   gettingStarted?: GettingStartedControl;
   /** Tangenttipset på STOPP-knappen, som döljs på pekskärmar (#79). */
@@ -195,6 +199,12 @@ function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
   return <LazySettingsPage {...props} target={target} go={go} />;
 }
 
+/** Introt hämtas bara när det ska visas (#239). */
+function FirstVisit({ intro, install }: Pick<AppProps, 'intro' | 'install'>) {
+  if (!intro?.open.value) return null;
+  return <LazyIntro control={intro} install={install} />;
+}
+
 /** STOPP och det som spelas, när något spelar (#218). */
 function StopArea({ onStop, showStopKeys = true, enginePlaying, match }: AppProps) {
   return (
@@ -238,6 +248,7 @@ export function App(props: AppProps) {
         <Footer />
       </div>
       <StopArea {...props} />
+      <FirstVisit intro={props.intro} install={props.install} />
     </>
   );
 }
