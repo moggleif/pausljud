@@ -16,6 +16,8 @@ export interface MatchModeDeps {
   wakeLock?: WakeLockLike;
   doc: DocumentLike;
   enterFullscreen?: () => Promise<void>;
+  /** Lämnar helskärm, om sidan är i helskärm (#260). */
+  exitFullscreen?: () => Promise<void>;
 }
 
 /** Hindrar att ett nekat tillstånd stoppar resten av förberedelserna. */
@@ -32,12 +34,24 @@ const quietly = async (action?: () => Promise<unknown>) => {
  * Ett klick som förbereder webbläsaren inför matchen: ljud, vaken skärm och valfri
  * helskärm (#21). Skärmlåset släpps när fliken göms och begärs igen när den syns.
  */
-export function createMatchMode({ activateAudio, wakeLock, doc, enterFullscreen }: MatchModeDeps) {
+export function createMatchMode({
+  activateAudio,
+  wakeLock,
+  doc,
+  enterFullscreen,
+  exitFullscreen,
+}: MatchModeDeps) {
   const active = signal(false);
   const awake = signal(false);
+  let lock: { release(): Promise<void> } | null = null;
 
   const keepAwake = async () => {
-    awake.value = await quietly(wakeLock && (() => wakeLock.request('screen')));
+    awake.value = await quietly(
+      wakeLock &&
+        (async () => {
+          lock = await wakeLock.request('screen');
+        }),
+    );
   };
 
   doc.addEventListener('visibilitychange', () => {
@@ -52,6 +66,15 @@ export function createMatchMode({ activateAudio, wakeLock, doc, enterFullscreen 
       await quietly(activateAudio);
       await keepAwake();
       if (fullscreen) await quietly(enterFullscreen);
+    },
+    /** Släpper den vakna skärmen och lämnar helskärm (#260). */
+    async stop() {
+      active.value = false;
+      awake.value = false;
+      const held = lock;
+      lock = null;
+      await quietly(held ? () => held.release() : undefined);
+      await quietly(exitFullscreen);
     },
   };
 }

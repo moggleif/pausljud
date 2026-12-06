@@ -148,3 +148,33 @@ describe('#218 matchläget och helskärmen är en knapp', () => {
     expect(s.enterFullscreen).toHaveBeenCalledOnce();
   });
 });
+
+describe('#260 avsluta matchläge', () => {
+  it('#260 avsluta släpper skärmlåset, lämnar helskärm och stänger av', async () => {
+    const exitFullscreen = vi.fn(async () => {});
+    const s = setup({ exitFullscreen });
+    await s.mode.start({ fullscreen: true });
+    await s.mode.stop();
+    expect(s.mode.active.value).toBe(false);
+    expect(s.mode.awake.value).toBe(false);
+    expect(s.wake.released).toEqual([1]);
+    expect(exitFullscreen).toHaveBeenCalledOnce();
+  });
+
+  it('#260 efter avslut begärs skärmlåset inte igen när fliken syns', async () => {
+    const s = setup();
+    await s.mode.start({ fullscreen: false });
+    await s.mode.stop();
+    s.doc.hide();
+    s.doc.becomeVisible();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.wake.lock.request).toHaveBeenCalledTimes(1);
+  });
+
+  it('#260 utan helskärm eller skärmlås går det ändå att avsluta', async () => {
+    const s = setup({ wakeLock: undefined, enterFullscreen: undefined });
+    await s.mode.start({ fullscreen: true });
+    await s.mode.stop();
+    expect(s.mode.active.value).toBe(false);
+  });
+});

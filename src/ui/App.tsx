@@ -5,6 +5,7 @@ import type { ButtonsControl } from '../app/buttons';
 import { LazyButtonEditor } from './editor/LazyButtonEditor';
 import type { LoadModelTrack, TrackSearch } from './editor/TrackAdder';
 import type { ClipPreview } from './clip/ClipEditor';
+import { useI18n } from './i18nContext';
 import { TopBar, type View } from './TopBar';
 import type { UpdateMessage } from '../app/appUpdate';
 import type { BrowserReport } from '../browser/check';
@@ -93,6 +94,8 @@ interface AppMatchMode {
   ready: ReadonlySignal<boolean>;
   /** Startar matchläget, i helskärm om det är valt i Inställningar (#218). */
   start: () => void;
+  /** Avslutar matchläget (#260). */
+  stop?: () => void;
 }
 
 interface AppMatch {
@@ -129,6 +132,17 @@ function MatchDevice({ spotify }: { spotify: LoadedSpotify | null }) {
   return <DeviceSelect session={session} web={web} id="match-device" compact />;
 }
 
+/** Avsluta matchläge längst ner, när matchläget är på (#260). */
+function StopMatchMode({ mode }: { mode?: AppMatchMode }) {
+  const { t } = useI18n();
+  if (!mode?.stop || !mode.active.value) return null;
+  return (
+    <button type="button" class="secondary" onClick={mode.stop}>
+      {t('matchMode.stop')}
+    </button>
+  );
+}
+
 function MatchSection({ match, profiles, go, settings, spotify, editing }: MatchSectionProps) {
   if (!match) return null;
   return (
@@ -143,7 +157,12 @@ function MatchSection({ match, profiles, go, settings, spotify, editing }: Match
         onAddSounds={() => go('buttons')}
         onTeamChange={settings && ((side, name) => settings.setTeam(side, name))}
         edit={editing.edit}
-        footer={<MatchDevice spotify={spotify} />}
+        footer={
+          <>
+            <MatchDevice spotify={spotify} />
+            <StopMatchMode mode={match.mode} />
+          </>
+        }
       >
         {match.mode && (
           <MatchModeBar
