@@ -47,3 +47,19 @@ describe('#183 matchlägesraden tar en rad när matchläget är igång', () => {
     expect(screen.getByLabelText(sv['matchMode.fullscreen'])).toBeTruthy();
   });
 });
+
+describe('#179 varningen leder till inställningarna', () => {
+  it('#179 varningen om Spotify har en knapp som öppnar Inställningar', () => {
+    const onOpenSettings = vi.fn();
+    renderWithI18n(
+      <MatchModeBar
+        active={false}
+        ready={false}
+        onStart={vi.fn()}
+        onOpenSettings={onOpenSettings}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: sv['matchMode.openSettings'] }));
+    expect(onOpenSettings).toHaveBeenCalledOnce();
+  });
+});
