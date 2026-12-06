@@ -410,3 +410,31 @@ test.describe('#222 Om Pausljud', () => {
     await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
   });
 });
+
+test.describe('#224 installera som app', () => {
+  test('#224 när webbläsaren erbjuder installation visas raden, och Installera visar frågan', async ({
+    page,
+  }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+    await page.evaluate(() => {
+      const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+        prompt: () => {
+          (window as { __prompted?: boolean }).__prompted = true;
+          return Promise.resolve();
+        },
+      });
+      window.dispatchEvent(event);
+    });
+    await expect(page.getByText(sv['install.text'])).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await page.getByRole('button', { name: sv['install.button'], exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(() => (window as { __prompted?: boolean }).__prompted))
+      .toBe(true);
+    await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+  });
+});

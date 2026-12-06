@@ -109,6 +109,11 @@ function isIpad({ userAgent, maxTouchPoints = 0 }: BrowserEnv): boolean {
   return userAgent.includes(MAC_USER_AGENT) && maxTouchPoints >= IPAD_MIN_TOUCH_POINTS;
 }
 
+/** iPhone eller iPad, även en iPad som säger sig vara Mac (#224). */
+export function isIos(env: BrowserEnv): boolean {
+  return /iPhone|iPad|iPod/.test(env.userAgent) || isIpad(env);
+}
+
 /** Mobil om webbläsaren säger det på något sätt, eftersom vissa låtsas vara datorer. */
 function isMobile(env: BrowserEnv): boolean {
   return env.mobile === true || MOBILE_USER_AGENT.test(env.userAgent) || isIpad(env);

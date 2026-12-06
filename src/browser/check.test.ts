@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkBrowser, defaultTargetKind, detectBrowser, WIDEVINE, type BrowserEnv } from './check';
+import {
+  checkBrowser,
+  defaultTargetKind,
+  detectBrowser,
+  isIos,
+  WIDEVINE,
+  type BrowserEnv,
+} from './check';
 
 const UA = {
   chrome:
@@ -145,5 +152,14 @@ describe('#77 mobil och iPad som låtsas vara dator', () => {
     expect(defaultTargetKind(env({ userAgent: UA.iphone, mobile: false }))).toBe('connect');
     expect(defaultTargetKind(env({ userAgent: UA.mac, maxTouchPoints: 5 }))).toBe('connect');
     expect(defaultTargetKind(env({ userAgent: UA.chrome }))).toBe('web');
+  });
+});
+
+describe('#224 iPhone och iPad', () => {
+  it('#224 iPhone och iPad som säger sig vara Mac räknas som iOS, men inte en Mac eller Android', () => {
+    expect(isIos(env({ userAgent: UA.iphone }))).toBe(true);
+    expect(isIos(env({ userAgent: UA.mac, maxTouchPoints: 5 }))).toBe(true);
+    expect(isIos(env({ userAgent: UA.mac, maxTouchPoints: 0 }))).toBe(false);
+    expect(isIos(env({ userAgent: UA.chrome }))).toBe(false);
   });
 });
