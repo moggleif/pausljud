@@ -15,6 +15,12 @@ export const BUILT_IN_BUTTONS = [
   'break',
   'win',
   'opponentGoal',
+  // Mallarna per sport (#33).
+  'powerPlay',
+  'basket',
+  'threePointer',
+  'freeThrow',
+  'opponentBasket',
 ] as const;
 type BuiltInButton = (typeof BUILT_IN_BUTTONS)[number];
 
