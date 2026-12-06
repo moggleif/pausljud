@@ -84,6 +84,10 @@ Regeln för `main` kräver de här kontrollerna innan sammanslagning:
 - Publiceringen till GitHub Pages väntar på hela jobbet, även röktestet.
 - Dependabot föreslår uppdateringar av npm-paket och GitHub Actions varje vecka.
 
+## Versioner och releaser
+
+Samma modell som Libell (#226). Filen `VERSION` innehåller major.minor, eller major.minor.patch för en patch. Den första publiceringen av en version är releasen `X.Y.0`. Den taggas `vX.Y.0` och blir en GitHub Release, med text från `docs/releases/vX.Y.0.md` om filen finns. Varje senare sammanslagning är en kandidat, som visas som `X.Y.0 – CR<PR>` och taggas `vX.Y.0-CR<PR>`. Ett lokalt bygge visar `X.Y.Z – local <tid>`. Versionen står under namnet uppe till vänster. Reglerna finns i `scripts/version/version.ts`. För en ny version: ändra `VERSION` och skriv gärna `docs/releases/vX.Y.0.md` i samma PR.
+
 ## Pull requests
 
 PR-mallen frågar efter testissue, kravissue och om testerna skrevs först. Slå bara ihop med grön CI och med merge commit, inte squash, så att testordningen syns i historiken.
@@ -140,6 +144,10 @@ A new gate must show that it stops an error: add a temporary violation that make
 **Required checks for `main`:** **Ren kod och tester**, plus CodeQL's **Analyze (javascript-typescript)** and **Analyze (actions)**.
 
 **CI notes:** the repository uses SHA-256 object format, so `actions/checkout` must be v6 or later. Deployment to GitHub Pages waits for the whole job, including the smoke test.
+
+### Versions and releases
+
+Same model as Libell (#226). `VERSION` holds major.minor, or major.minor.patch for a patch. The first deploy of a version is the release `X.Y.0`, tagged `vX.Y.0` and published as a GitHub Release (notes from `docs/releases/vX.Y.0.md` when present). Every later merge is a candidate shown as `X.Y.0 – CR<PR>` and tagged `vX.Y.0-CR<PR>`. A local build shows `X.Y.Z – local <time>`. The version is shown under the name, top left. The rules live in `scripts/version/version.ts`.
 
 ### Pull requests
 

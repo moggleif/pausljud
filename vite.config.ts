@@ -5,6 +5,20 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { MANIFEST } from './src/pwa/manifest';
 import { withCsp } from './src/security/csp';
+import { readFileSync } from 'node:fs';
+import { localVersion } from './scripts/version/version';
+
+/**
+ * Versionen som visas under namnet (#226). Publiceringen skickar den i BUILD_VERSION.
+ * Ett lokalt bygge visar versionen och tiden. I CI utan version visas ingenting,
+ * hellre det än en fel version.
+ */
+function versionString(): string {
+  if (process.env.BUILD_VERSION) return process.env.BUILD_VERSION;
+  if (process.env.CI) return '';
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  return localVersion(readFileSync('VERSION', 'utf8'), stamp);
+}
 
 /**
  * Lägger Content-Security-Policy i den byggda sidan (#28). Bara i bygget, eftersom
@@ -56,6 +70,7 @@ const progressiveWebApp = (): Plugin => ({
 // och på roten av en egen domän.
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(versionString()) },
   plugins: [preact(), contentSecurityPolicy(), progressiveWebApp()],
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   test: {

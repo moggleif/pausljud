@@ -88,6 +88,20 @@ h2 {
   color: var(--muted);
 }
 
+/* Versionen under namnet (#226). */
+.version {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* I matchvyn står versionen bredvid namnet, så att knapparna får plats (#183, #226). */
+.topbar.compact > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
 /* Påminnelsen med sin spara-knapp (#195). */
 .notice.reminder {
   display: flex;
