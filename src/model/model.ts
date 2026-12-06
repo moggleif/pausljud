@@ -146,6 +146,7 @@ function parseSettings(value: unknown): Settings {
   return {
     volume: integer(s.volume, [0, MAX_VOLUME], DEFAULT_SETTINGS.volume),
     fadeMs: integer(s.fadeMs, [0, MAX_FADE_MS], DEFAULT_SETTINGS.fadeMs),
+    ...(s.fullscreen === false && { fullscreen: false }),
   };
 }
 

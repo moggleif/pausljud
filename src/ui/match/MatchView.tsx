@@ -2,7 +2,6 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { COLUMNS, hasSound, placedButtons, type Column, type Placed } from '../../model/sides';
 import type { Profile, Side } from '../../model/types';
-import { formatDuration } from '../../util/time';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 
@@ -16,15 +15,13 @@ export interface MatchPlaying {
 interface MatchViewProps {
   profile: Profile;
   playing: MatchPlaying | null;
-  /** Klockan nu, för återstående tid. */
-  now: number;
   /** Får sidans nyckel, så att hemma och borta spelar var sitt ljud (#169). */
   onPress: (key: string) => void;
   /** Ändrar ett lagnamn direkt i matchvyn (#187). */
   onTeamChange?: (side: Side, name: string) => void;
   /** Öppnar Knappar, när ingen knapp har ljud än (#179). */
   onAddSounds?: () => void;
-  /** Matchlägesraden, som delar rad med det som spelas (#183). */
+  /** Matchlägesraden och enhetsvalet ovanför knapparna (#183). */
   children?: ComponentChildren;
 }
 
@@ -150,26 +147,7 @@ function MatchButton({
   );
 }
 
-function NowPlaying({
-  profile,
-  playing,
-  now,
-}: Pick<MatchViewProps, 'profile' | 'playing' | 'now'>) {
-  const { t } = useI18n();
-  const track = profile.tracks.find((tr) => tr.uri === playing?.uri);
-  return (
-    <p class="now-playing" role="status">
-      {track && playing?.endsAt
-        ? t('match.nowPlaying', {
-            track: track.name,
-            remaining: formatDuration(playing.endsAt - now),
-          })
-        : t('match.nothingPlaying')}
-    </p>
-  );
-}
-
-/** Vyn under matchen: stora knappar i tre grupper och vad som spelar (#18). */
+/** Vyn under matchen: stora knappar i tre grupper (#18). Det som spelar står i STOPP-fältet (#218). */
 export function MatchView(props: MatchViewProps) {
   const { t } = useI18n();
   const { profile, onPress } = props;
@@ -179,11 +157,7 @@ export function MatchView(props: MatchViewProps) {
     <div class="match">
       <div class="match-head">
         {props.children}
-        {anySound ? (
-          <NowPlaying profile={profile} playing={props.playing} now={props.now} />
-        ) : (
-          <NoSounds onAddSounds={props.onAddSounds} />
-        )}
+        {!anySound && <NoSounds onAddSounds={props.onAddSounds} />}
       </div>
       <span id={NO_SOUND_ID} hidden>
         {t('match.noSound')}

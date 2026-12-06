@@ -113,6 +113,9 @@ export const en: Record<MessageKey, string> = {
   'nav.label': 'Views',
   'nav.match': 'Match',
   'nav.settings': 'Settings',
+  'nav.menu': 'Menu',
+  'nav.close': 'Close',
+  'settings.fullscreen': 'Full screen when match mode starts',
   'settings.match': 'The match',
   'settings.homeTeam': 'Home team',
   'settings.awayTeam': 'Away team',
@@ -184,7 +187,6 @@ export const en: Record<MessageKey, string> = {
   'editor.done': 'Done',
   'matchMode.openSettings': 'Set up Spotify',
   'matchMode.start': 'Start match mode',
-  'matchMode.fullscreen': 'Full screen',
   'matchMode.active': 'Match mode on: sound is enabled and the screen stays awake.',
   'matchMode.notReady':
     'Spotify is not ready. Connect to Spotify and choose where to play under Settings.',

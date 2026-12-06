@@ -2,14 +2,14 @@ import { computed, effect, signal, type ReadonlySignal } from '@preact/signals';
 import { render } from 'preact';
 import { createButtonsControl, withDefaultButtons } from './app/buttons';
 import { activeProfile, createMatchControl } from './app/match';
-import { createMatchMode, pressInMatchMode } from './app/matchMode';
+import { createMatchMode, pressInMatchMode, startWithSettings } from './app/matchMode';
 import { createAppUpdate } from './app/appUpdate';
 import { connectVolume, createSettingsControl } from './app/settings';
 import { createProfilesControl } from './app/profiles';
 import { createPendingSession, createSpotifyLoader } from './app/spotifyLoader';
 import { previewRequest } from './audio/buttonPlay';
 import { createAudioEngine } from './audio/engine';
-import type { Button, Clip, Profile, Track } from './model/types';
+import type { Button, Clip, Profile, Settings, Track } from './model/types';
 import { needsSpotifyWarning, startView } from './app/sources';
 import { createGettingStarted, gettingStartedSteps } from './app/gettingStarted';
 import { notReadyBackend } from './audio/notReady';
@@ -205,16 +205,22 @@ function createPressing(
   {
     profile,
     control,
-  }: { profile: ReadonlySignal<Profile>; control: ReturnType<typeof createMatchControl> },
+    settings,
+  }: {
+    profile: ReadonlySignal<Profile>;
+    control: ReturnType<typeof createMatchControl>;
+    settings: () => Settings;
+  },
 ) {
   const { mode, ready } = createMode(win, loader, () => profile.value.buttons);
   const press = pressInMatchMode(mode, (key) => loader.ensure().then(() => control.press(key)));
+  const start = startWithSettings(mode, () => settings().fullscreen !== false);
   return {
     onPress: (key: string) => void press(key),
     mode: {
       active: mode.active,
       ready,
-      start: (options: { fullscreen: boolean }) => void mode.start(options),
+      start: () => void start(),
     },
   };
 }
@@ -248,7 +254,7 @@ function createMatch(
     profile,
     playing,
     now: createClock(win, () => enginePlaying.value),
-    ...createPressing(win, loader, { profile, control }),
+    ...createPressing(win, loader, { profile, control, settings }),
   };
   const preview = {
     play: (clip: Clip) => {

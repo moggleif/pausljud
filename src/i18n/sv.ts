@@ -111,6 +111,9 @@ export const sv = {
   'nav.label': 'Vyer',
   'nav.match': 'Match',
   'nav.settings': 'Inställningar',
+  'nav.menu': 'Meny',
+  'nav.close': 'Stäng',
+  'settings.fullscreen': 'Helskärm när matchläget startar',
   'settings.match': 'Matchen',
   'settings.homeTeam': 'Hemmalag',
   'settings.awayTeam': 'Bortalag',
@@ -181,7 +184,6 @@ export const sv = {
   'editor.maxSeconds.hint': 'Tomt betyder ingen gräns. Ljudet tonas ut när tiden är slut.',
   'editor.done': 'Klar',
   'matchMode.start': 'Starta matchläge',
-  'matchMode.fullscreen': 'Helskärm',
   'matchMode.active': 'Matchläge på: ljudet är aktiverat och skärmen hålls vaken.',
   'matchMode.notReady':
     'Spotify är inte redo. Anslut till Spotify och välj var musiken ska spelas under Inställningar.',

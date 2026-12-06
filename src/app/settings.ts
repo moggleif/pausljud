@@ -44,6 +44,13 @@ export function createSettingsControl(store: AppStoreLike) {
       updateSettings({ fadeMs });
       return true;
     },
+    /** Om matchläget ska starta i helskärm (#218). */
+    setFullscreen(on: boolean) {
+      store.update((d) => {
+        const { volume, fadeMs } = d.settings;
+        return { ...d, settings: { volume, fadeMs, ...(!on && { fullscreen: false }) } };
+      });
+    },
     setTeam(side: 'home' | 'away', name: string) {
       const key = side === 'home' ? 'homeTeam' : 'awayTeam';
       const id = profile.value.id;
