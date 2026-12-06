@@ -21,6 +21,8 @@ import type { KeyValueStore } from './platform/store';
 import { hasSpotifyLogin, redirectUriFor, savedClientId } from './spotify/loginHint';
 import { App } from './ui/App';
 import { I18nContext } from './ui/i18nContext';
+import type { DataControl } from './ui/data/DataCard';
+import { createBackup, deliverFile, exportFileName, type FileTarget } from './io/backup';
 import './ui/styles.css';
 
 /** Vissa webbläsare kastar fel redan när localStorage läses. */
@@ -149,6 +151,34 @@ function createMatch(win: Window, appStore: AppStore, loader: Loader) {
   };
 }
 
+/** Delningsmenyn där den finns, annars en vanlig nedladdning. */
+function browserFileTarget(win: Window): FileTarget {
+  const nav = win.navigator;
+  return {
+    share: typeof nav.share === 'function' ? (data) => nav.share(data) : undefined,
+    canShare: typeof nav.canShare === 'function' ? (data) => nav.canShare(data) : undefined,
+    download: (name, blob) => {
+      const link = win.document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = name;
+      link.click();
+      win.setTimeout(() => URL.revokeObjectURL(link.href), 0);
+    },
+  };
+}
+
+/** Säkerhetskopian och de andra sätten att flytta data (#24). */
+function createData(win: Window, appStore: AppStore, store: KeyValueStore): DataControl {
+  return {
+    async backup(includeLogin) {
+      const now = new Date();
+      const file = createBackup({ data: appStore.data.value, store, includeLogin, now });
+      const text = JSON.stringify(file, null, 2);
+      await deliverFile({ name: exportFileName('backup', now), text }, browserFileTarget(win));
+    },
+  };
+}
+
 /** Spotify-delen, som laddas först när den behövs. */
 async function spotifyParts(loader: Loader) {
   const parts = await loader.ensure();
@@ -179,6 +209,7 @@ function startApp(win: Window, root: HTMLElement) {
         storage={appStore}
         match={match}
         settings={createSettingsControl(appStore)}
+        data={createData(win, appStore, store)}
         buttons={{
           control: createButtonsControl(appStore, () => win.crypto.randomUUID()),
           loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),

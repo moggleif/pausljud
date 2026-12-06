@@ -196,6 +196,13 @@ export const sv = {
     'Syns inte din enhet? Öppna Spotify på den, spela något kort och tryck på Uppdatera listan.',
   'panel.webNotUsable':
     'Webbläsaren kan inte spela Spotify här. Välj en annan Spotify-enhet i listan.',
+  'data.title': 'Data',
+  'data.backup.hint':
+    'En säkerhetskopia innehåller alla profiler, knappar, låtar och inställningar. Öppna den på en annan enhet för att flytta allt dit.',
+  'data.includeLogin': 'Ta med Spotify-inloggningen',
+  'data.includeLogin.warning':
+    'Filen ger då tillgång till ditt Spotify-konto. Hantera den som ett lösenord och dela den inte.',
+  'data.backup': 'Spara säkerhetskopia',
 };
 
 export type MessageKey = keyof typeof sv;
