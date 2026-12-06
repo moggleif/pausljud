@@ -216,3 +216,28 @@ describe('#177 lagringsraden i Data-kortet', () => {
     expect(screen.getByText(sv['storage.persisted'])).toBeTruthy();
   });
 });
+
+describe('#249 dela med en länk', () => {
+  it.each([
+    ['copied', 'data.shareLink.copied'],
+    ['failed', 'data.shareLink.failed'],
+  ] as const)('#249 knappen skapar länken och visar när den %s', async (result, key) => {
+    const shareLink = vi.fn(async () => result);
+    renderWithI18n(
+      <DataCard
+        control={{
+          backup: vi.fn(async () => {}),
+          share: vi.fn(async () => {}),
+          shareLink,
+          prepareImport: vi.fn(() => 'notPausljud' as const),
+          eraseAll: vi.fn(async () => {}),
+          lastBackup: signal<Date | null>(null),
+        }}
+      />,
+    );
+    expect(screen.getByText(sv['data.shareLink.hint'])).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: sv['data.shareLink'] }));
+    expect(shareLink).toHaveBeenCalledOnce();
+    expect(await screen.findByText(sv[key])).toBeTruthy();
+  });
+});

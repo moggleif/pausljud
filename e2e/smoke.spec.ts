@@ -2,6 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/i18n/en';
 import { sv } from '../src/i18n/sv';
+import { withDefaultButtons } from '../src/app/buttons';
+import { createShare } from '../src/io/share';
+import { encodeShareLink, shareCodeIn } from '../src/io/shareLink';
+import { parseAppData, SCHEMA_VERSION } from '../src/model/model';
 import { CONTENT_SECURITY_POLICY } from '../src/security/csp';
 import { collectErrors, fakeSpotify, loggedIn } from './fakeSpotify';
 
@@ -433,6 +437,40 @@ test.describe('#224 installera som app', () => {
       .poll(() => page.evaluate(() => (window as { __prompted?: boolean }).__prompted))
       .toBe(true);
     await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+  });
+});
+
+test.describe('#249 dela med en länk', () => {
+  async function sharedCode() {
+    const data = withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION }));
+    const profile = { ...data.profiles[0]!, name: 'P13', homeTeam: 'Tigrarna' };
+    const file = createShare({ data: { ...data, profiles: [profile] }, now: new Date() });
+    return shareCodeIn(await encodeShareLink('https://pausljud.se/', file))!;
+  }
+
+  test('#249 länken visar förhandsvisningen utan intro, och Använd ger knapparna', async ({
+    page,
+  }) => {
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto(`./#dela=${await sharedCode()}`);
+    const preview = page.getByRole('dialog', { name: sv['share.incoming.title'] });
+    await expect(preview).toBeVisible();
+    await expect(preview.getByText('P13')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: sv['intro.title'] })).toHaveCount(0);
+    await expect(page).not.toHaveURL(/#dela=/);
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await preview.getByRole('button', { name: sv['share.incoming.use'], exact: true }).click();
+    await expect(preview).toHaveCount(0);
+    await openSettings(page);
+    await expect(page.getByLabel(sv['settings.homeTeam'])).toHaveValue('Tigrarna');
+  });
+
+  test('#249 en trasig länk ger ett meddelande och inget intro', async ({ page }) => {
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto('./#dela=trasig');
+    const preview = page.getByRole('dialog', { name: sv['share.incoming.title'] });
+    await expect(preview.getByText(sv['share.incoming.invalid'])).toBeVisible();
+    await expect(page.getByRole('dialog', { name: sv['intro.title'] })).toHaveCount(0);
   });
 });
 
