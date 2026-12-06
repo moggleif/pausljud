@@ -10,6 +10,8 @@ export interface BackendPlayRequest {
 export interface AudioBackend {
   /** Om volymen kan ändras i täta steg, så att ljudet kan tonas ut. */
   readonly canFade: boolean;
+  /** Högst så många volymsteg i en uttoning, när varje steg kostar ett anrop (#86). */
+  readonly maxFadeSteps?: number;
   /** Gör källan redo för en låt utan att spela den. */
   prepare(uri: string): Promise<void>;
   /** Spelar låten från positionen och ersätter det som spelar. */
