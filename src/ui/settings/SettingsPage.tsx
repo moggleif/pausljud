@@ -60,7 +60,10 @@ export function SettingsPage(props: SettingsPageProps) {
   if (!props.settings) return parts;
   return (
     <>
-      <BackupReminder due={props.backupDue?.value === true} />
+      <BackupReminder
+        due={props.backupDue?.value === true}
+        onBackup={props.data && (() => void props.data?.backup(false))}
+      />
       <SettingsView control={props.settings} profiles={props.profiles}>
         {parts}
         {props.data && (

@@ -9,6 +9,7 @@ import type { PlaybackTarget } from '../spotify/playback';
 import type { WebPlayerStatus } from '../spotify/webPlayer';
 import { renderWithI18n } from '../test/renderWithI18n';
 import { createButtonsControl } from '../app/buttons';
+import { createSettingsControl } from '../app/settings';
 import { parseAppData, SCHEMA_VERSION } from '../model/model';
 import type { StorageStatus } from '../storage/appStore';
 import type { Persistence } from '../storage/persist';
@@ -264,5 +265,35 @@ describe('#181 startvyn när data har lästs in', () => {
     startView.value = 'match';
     await new Promise((r) => setTimeout(r, 0));
     expect(current()).toBe(sv['nav.buttons']);
+  });
+});
+
+describe('#195 påminnelsen sparar utan inloggningen', () => {
+  it('#195 knappen i påminnelsen sparar en säkerhetskopia utan inloggningen', async () => {
+    const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    const store = { data: signal(data), update: vi.fn() };
+    const backup = vi.fn(async () => {});
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        settings={createSettingsControl(store)}
+        data={{
+          backup,
+          share: vi.fn(async () => {}),
+          prepareImport: vi.fn(() => 'notPausljud' as const),
+          eraseAll: vi.fn(async () => {}),
+          lastBackup: signal<Date | null>(null),
+        }}
+        backupDue={signal(true)}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: sv['data.reminder.save'] }));
+    expect(backup).toHaveBeenCalledWith(false);
   });
 });
