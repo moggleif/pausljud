@@ -120,11 +120,10 @@ function MatchHotkeys({ match }: { match: AppMatch }) {
   return null;
 }
 
-/** I matchvyn visas bara att lagringen saknas, inte om webbläsaren behåller data (#183). */
-function StorageState({ storage, view }: Pick<AppProps, 'storage'> & { view: View }) {
+/** Överst visas bara att lagringen saknas. Om webbläsaren behåller data står i Data-kortet (#177). */
+function StorageState({ storage }: Pick<AppProps, 'storage'>) {
   if (!storage) return null;
-  const persistence = view === 'match' ? null : storage.persistence.value;
-  return <StorageNotice status={storage.status.value} persistence={persistence} />;
+  return <StorageNotice status={storage.status.value} persistence={null} />;
 }
 
 type Target = SettingsTarget;
@@ -164,7 +163,7 @@ export function App(props: AppProps) {
       <div class="page">
         <TopBar view={view} onNavigate={(next) => go(next)} />
         <main>
-          <StorageState storage={storage} view={view} />
+          <StorageState storage={storage} />
           <ViewContent view={view} props={props} target={target} go={go} />
           {props.match && <MatchHotkeys match={props.match} />}
         </main>

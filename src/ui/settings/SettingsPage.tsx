@@ -7,6 +7,7 @@ import type { LoadedSpotify } from '../panelTypes';
 import { PlaybackCard } from '../PlaybackCard';
 import { SpotifyCard, type SpotifyCardSession } from '../SpotifyCard';
 import { BackupReminder } from './BackupReminder';
+import type { Persistence } from '../../storage/persist';
 import type { ProfilesControl } from './ProfileSelect';
 import { SettingsView } from './SettingsView';
 
@@ -31,6 +32,8 @@ export interface SettingsPageProps {
   /** Profilerna (#32). */
   profiles?: ProfilesControl;
   target: SettingsTarget | null;
+  /** Om webbläsaren lovat att behålla data, som visas i Data-kortet (#177). */
+  storage?: { persistence: ReadonlySignal<Persistence | null> };
 }
 
 /** Webbläsarkontrollen, Spotify-kortet och valet av enhet, som hör till inställningarna. */
@@ -60,7 +63,9 @@ export function SettingsPage(props: SettingsPageProps) {
       <BackupReminder due={props.backupDue?.value === true} />
       <SettingsView control={props.settings} profiles={props.profiles}>
         {parts}
-        {props.data && <DataCard control={props.data} />}
+        {props.data && (
+          <DataCard control={props.data} persistence={props.storage?.persistence.value ?? null} />
+        )}
       </SettingsView>
     </>
   );

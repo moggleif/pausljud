@@ -1,4 +1,6 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
+import { hasSound, placedButtons } from '../model/sides';
+import type { AppData } from '../model/types';
 import type { KeyValueStore } from '../platform/store';
 
 /** Så många dagar efter senaste säkerhetskopian påminner appen igen (#37). */
@@ -39,3 +41,7 @@ export function createBackupStatus({
     },
   };
 }
+
+/** Någon knapp i någon profil har en låt, så det finns något att spara (#177). */
+export const hasSomethingToSave = (data: AppData): boolean =>
+  data.profiles.some((profile) => placedButtons(profile.buttons).some((p) => hasSound(p.sound)));
