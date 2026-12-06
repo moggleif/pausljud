@@ -377,6 +377,25 @@ footer {
   margin: 0;
 }
 
+/* Enhetsvalet i matchvyn (#189). */
+.device-select.compact {
+  flex: 0 1 auto;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.device-select.compact .row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.device-select.compact select {
+  max-width: 14rem;
+}
+
 .now-playing {
   flex: 1 1 240px;
   margin: 0;
@@ -639,7 +658,8 @@ button.danger {
 }
 
 .match-empty {
-  margin: 0 0 12px;
+  flex: 1 1 240px;
+  margin: 0;
 }
 
 label.inline {

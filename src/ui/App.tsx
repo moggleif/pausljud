@@ -17,6 +17,7 @@ import type { SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
 import type { Profile } from '../model/types';
+import { DeviceSelect } from './DeviceSelect';
 import { StopBar } from './StopBar';
 import { useHotkeys } from './hotkeys/useHotkeys';
 import { StorageNotice } from './StorageNotice';
@@ -87,9 +88,11 @@ interface MatchSectionProps {
   go: Go;
   /** Lagnamnen ändras direkt i matchvyn (#187). */
   settings?: SettingsControl;
+  /** Enheten väljs också i matchvyn (#189). */
+  spotify: LoadedSpotify | null;
 }
 
-function MatchSection({ match, profiles, go, settings }: MatchSectionProps) {
+function MatchSection({ match, profiles, go, settings, spotify }: MatchSectionProps) {
   if (!match) return null;
   return (
     <>
@@ -111,6 +114,9 @@ function MatchSection({ match, profiles, go, settings }: MatchSectionProps) {
             onStart={match.mode.start}
             onOpenSettings={() => go('settings', 'spotify')}
           />
+        )}
+        {spotify?.session.loggedIn.value && (
+          <DeviceSelect session={spotify.session} web={spotify.web} id="match-device" compact />
         )}
       </MatchView>
     </>
@@ -147,6 +153,7 @@ function ViewContent({ view, props, target, go }: ViewContentProps) {
         profiles={props.profiles}
         go={go}
         settings={props.settings}
+        spotify={props.spotify.value}
       />
     );
   if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
