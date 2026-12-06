@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { SpotifyErrorCode } from '../spotify/errors';
 import { errorMessageKey } from './errorText';
 import { useI18n } from './i18nContext';
-import { ClientIdForm, SpotifyGuide } from './SpotifySetup';
+import { ClientIdForm, CopyRow, SpotifyGuide } from './SpotifySetup';
 
 export interface SpotifyCardSession {
   loggedIn: Signal<boolean>;
@@ -22,6 +22,33 @@ interface Props {
   scrollIntoView?: boolean;
 }
 
+/** Fel som oftast beror på att adressen inte finns under Redirect URIs hos Spotify (#252). */
+const REDIRECT_ERRORS: readonly SpotifyErrorCode[] = ['notReturned', 'authFailed', 'invalidClient'];
+
+/** Felet vid inloggningen, med adressen att lägga in hos Spotify när den kan vara orsaken. */
+function AuthError({
+  error,
+  redirectUri,
+  copyText,
+}: { error: SpotifyErrorCode } & Pick<Props, 'redirectUri' | 'copyText'>) {
+  const { t } = useI18n();
+  return (
+    <div class="message error" role="alert">
+      <p>{t(errorMessageKey(error))}</p>
+      {REDIRECT_ERRORS.includes(error) && (
+        <>
+          <p class="redirect-tip">{t('spotify.redirectTip')}</p>
+          <CopyRow
+            text={redirectUri}
+            buttonLabel={t('spotify.redirectTip.copy')}
+            copyText={copyText}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
 export function SpotifyCard({ session, clientId, redirectUri, copyText, scrollIntoView }: Props) {
   const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
@@ -35,11 +62,7 @@ export function SpotifyCard({ session, clientId, redirectUri, copyText, scrollIn
   return (
     <section class="card" ref={ref}>
       <h2>{t('spotify.title')}</h2>
-      {error && (
-        <p class="message error" role="alert">
-          {t(errorMessageKey(error))}
-        </p>
-      )}
+      {error && <AuthError error={error} redirectUri={redirectUri} copyText={copyText} />}
       {session.loggedIn.value ? (
         <>
           <p class="status supported">

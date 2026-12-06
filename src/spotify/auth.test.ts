@@ -281,3 +281,15 @@ describe('#9 tokenhantering', () => {
     expect(s.auth.isLoggedIn()).toBe(false);
   });
 });
+
+describe('#252 en inloggning som inte kom tillbaka', () => {
+  it('#252 en påbörjad inloggning utan svar från Spotify ger notReturned och städas bort', async () => {
+    const s = setup();
+    await startLogin(s);
+    const result = await s.auth.completeLogin(PAGE);
+    expect(result).toEqual({ kind: 'error', error: 'notReturned', cleanUrl: PAGE });
+    expect(s.store.get(STORAGE_KEYS.verifier)).toBeNull();
+    expect(s.store.get(STORAGE_KEYS.state)).toBeNull();
+    expect(await s.auth.completeLogin(PAGE)).toEqual({ kind: 'none' });
+  });
+});

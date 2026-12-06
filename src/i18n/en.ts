@@ -45,6 +45,9 @@ export const en: Record<MessageKey, string> = {
   'spotify.guide.copyDescription': 'Copy the description',
   'spotify.guide.copyWebsite': 'Copy the website',
   'spotify.guide.step3': 'Paste this address under "Redirect URIs" and press "Add":',
+  'spotify.redirectTip':
+    'Add exactly this address under Redirect URIs in your app in the Spotify Dashboard, save and try again.',
+  'spotify.redirectTip.copy': 'Copy the address',
   'spotify.guide.copy': 'Copy the address',
   'spotify.guide.copied': 'Copied.',
   'spotify.guide.copyFailed': 'Could not copy. Select the text and copy it yourself.',
@@ -70,6 +73,8 @@ export const en: Record<MessageKey, string> = {
   'error.denied': 'The login was cancelled.',
   'error.authFailed':
     'The login failed. Check that the redirect address in your Spotify app is exactly the same as here and try again.',
+  'error.notReturned':
+    'The login did not come back from Spotify. Usually Spotify does not accept the address.',
   'error.stateMismatch': 'The login could not be verified. Try again.',
   'error.invalidClient':
     'Spotify does not accept your Client ID. Check the Client ID and that the redirect address in your Spotify app is exactly the same as here.',

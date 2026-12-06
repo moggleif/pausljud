@@ -43,6 +43,9 @@ export const sv = {
   'spotify.guide.copyDescription': 'Kopiera beskrivningen',
   'spotify.guide.copyWebsite': 'Kopiera webbadressen',
   'spotify.guide.step3': 'Klistra in den här adressen under "Redirect URIs" och tryck "Add":',
+  'spotify.redirectTip':
+    'Lägg in exakt den här adressen under Redirect URIs i din app i Spotify Dashboard, spara och försök igen.',
+  'spotify.redirectTip.copy': 'Kopiera adressen',
   'spotify.guide.copy': 'Kopiera adressen',
   'spotify.guide.copied': 'Kopierat.',
   'spotify.guide.copyFailed': 'Kunde inte kopiera. Markera texten och kopiera den själv.',
@@ -69,6 +72,8 @@ export const sv = {
   'error.denied': 'Inloggningen avbröts.',
   'error.authFailed':
     'Inloggningen misslyckades. Kontrollera att redirect-adressen i Spotify-appen är exakt densamma som här och försök igen.',
+  'error.notReturned':
+    'Inloggningen kom inte tillbaka från Spotify. Oftast godtar Spotify inte adressen.',
   'error.stateMismatch': 'Inloggningen kunde inte verifieras. Försök igen.',
   'error.invalidClient':
     'Spotify godtar inte ditt Client ID. Kontrollera Client ID och att redirect-adressen i Spotify-appen är exakt densamma som här.',

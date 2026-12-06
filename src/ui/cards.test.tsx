@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderWithI18n } from '../test/renderWithI18n';
 import { signal } from '@preact/signals';
-import { cleanup, fireEvent, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
 import type { Device } from '../spotify/devices';
@@ -132,5 +132,46 @@ describe('#181 egna ljudfiler som alternativ', () => {
       />,
     );
     expect(screen.queryByText(sv['spotify.localAlternative'])).toBeNull();
+  });
+});
+
+describe('#252 tips när Spotify inte godtar adressen', () => {
+  it.each(['notReturned', 'authFailed', 'invalidClient'] as const)(
+    '#252 felet %s visar adressen med en kopieringsknapp',
+    (code) => {
+      const session = spotifySession(false);
+      session.authError.value = code;
+      const copyText = vi.fn(async () => {});
+      wrap(
+        <SpotifyCard session={session} clientId="" redirectUri={REDIRECT} copyText={copyText} />,
+      );
+      const alert = screen.getByRole('alert');
+      expect(within(alert).getByText(sv['spotify.redirectTip'])).toBeTruthy();
+      expect(within(alert).getByText(REDIRECT)).toBeTruthy();
+      fireEvent.click(within(alert).getByRole('button', { name: sv['spotify.redirectTip.copy'] }));
+      expect(copyText).toHaveBeenCalledWith(REDIRECT);
+    },
+  );
+
+  it('#252 när inloggningen inte kom tillbaka säger felet det', () => {
+    const session = spotifySession(false);
+    session.authError.value = 'notReturned';
+    wrap(<SpotifyCard session={session} clientId="" redirectUri={REDIRECT} copyText={vi.fn()} />);
+    expect(within(screen.getByRole('alert')).getByText(sv['error.notReturned'])).toBeTruthy();
+  });
+
+  it('#252 ett fel som inte beror på adressen visar inget tips', () => {
+    const session = spotifySession(false);
+    session.authError.value = 'denied';
+    wrap(<SpotifyCard session={session} clientId="" redirectUri={REDIRECT} copyText={vi.fn()} />);
+    expect(screen.queryByText(sv['spotify.redirectTip'])).toBeNull();
+  });
+
+  it('#252 tipset försvinner när en ny inloggning startar', async () => {
+    const session = spotifySession(false);
+    session.authError.value = 'notReturned';
+    wrap(<SpotifyCard session={session} clientId="" redirectUri={REDIRECT} copyText={vi.fn()} />);
+    session.authError.value = null;
+    await waitFor(() => expect(screen.queryByText(sv['spotify.redirectTip'])).toBeNull());
   });
 });

@@ -30,3 +30,10 @@ describe('#105 när Spotify-delen behövs direkt vid start', () => {
     expect(savedClientId(memoryStore())).toBe('');
   });
 });
+
+describe('#252 en inloggning som inte kom tillbaka', () => {
+  it('#252 en påbörjad inloggning laddar Spotify-delen, så att den kan kontrolleras', () => {
+    const store = memoryStore({ [STORAGE_KEYS.verifier]: 'V', [STORAGE_KEYS.state]: 'S' });
+    expect(hasSpotifyLogin(store, PAGE)).toBe(true);
+  });
+});

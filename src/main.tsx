@@ -24,7 +24,7 @@ import { openIndexedDb } from './storage/documents';
 import { requestPersistence } from './storage/persist';
 import { createLocalStore } from './platform/localStore';
 import type { KeyValueStore } from './platform/store';
-import { hasSpotifyLogin, redirectUriFor, savedClientId } from './spotify/loginHint';
+import { hasSpotifyLogin, redirectUriFor, savedClientId, STORAGE_KEYS } from './spotify/loginHint';
 import { App } from './ui/App';
 import { I18nContext } from './ui/i18nContext';
 import type { DataControl, ImportResult } from './ui/data/DataCard';
@@ -62,6 +62,11 @@ function createSpotify(win: Window, store: KeyValueStore) {
     load: () => import('./spotifyParts').then((m) => m.createSpotifyParts(win, store)),
   });
   if (hasSpotifyLogin(store, win.location.href)) void loader.ensure();
+  // Med Tillbaka från Spotifys felsida kan sidan komma ur webbläsarens cache utan att
+  // laddas om. En omladdning visar då att inloggningen inte kom tillbaka (#252).
+  win.addEventListener('pageshow', (event) => {
+    if (event.persisted && store.get(STORAGE_KEYS.state) !== null) win.location.reload();
+  });
   return { loader, pending: createPendingSession(loader) };
 }
 

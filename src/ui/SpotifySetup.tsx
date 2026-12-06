@@ -12,7 +12,7 @@ const websiteFor = (redirectUri: string) => redirectUri.replace(/\/$/, '');
 type CopyText = (text: string) => Promise<void>;
 
 /** En text att klistra in hos Spotify, med en egen kopieringsknapp och bekräftelse. */
-function CopyRow({
+export function CopyRow({
   label,
   text,
   buttonLabel,
