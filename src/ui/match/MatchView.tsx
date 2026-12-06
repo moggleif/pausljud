@@ -179,9 +179,12 @@ export function MatchView(props: MatchViewProps) {
     <div class="match">
       <div class="match-head">
         {props.children}
-        <NowPlaying profile={profile} playing={props.playing} now={props.now} />
+        {anySound ? (
+          <NowPlaying profile={profile} playing={props.playing} now={props.now} />
+        ) : (
+          <NoSounds onAddSounds={props.onAddSounds} />
+        )}
       </div>
-      {!anySound && <NoSounds onAddSounds={props.onAddSounds} />}
       <span id={NO_SOUND_ID} hidden>
         {t('match.noSound')}
       </span>

@@ -21,6 +21,13 @@ interface Props {
   web: PanelWeb;
 }
 
+interface SelectProps extends Props {
+  /** Fältets id, så att valet kan finnas både i inställningarna och i matchvyn (#189). */
+  id?: string;
+  /** Utan tipset under, i matchvyn (#189). */
+  compact?: boolean;
+}
+
 function DeviceOptions({ session, web }: Props) {
   const { t } = useI18n();
   const target = session.target.value;
@@ -48,15 +55,15 @@ function DeviceOptions({ session, web }: Props) {
 }
 
 /** Val av enhet: webbläsaren eller en Spotify Connect-enhet. */
-export function DeviceSelect({ session, web }: Props) {
+export function DeviceSelect({ session, web, id = 'device', compact = false }: SelectProps) {
   const { t } = useI18n();
   const target = session.target.value;
   return (
-    <div class="field">
-      <label for="device">{t('panel.device')}</label>
+    <div class={compact ? 'field device-select compact' : 'field device-select'}>
+      <label for={id}>{t('panel.device')}</label>
       <div class="row">
         <select
-          id="device"
+          id={id}
           value={target.kind === 'web' ? WEB_OPTION : target.deviceId}
           onChange={(e) => {
             session.selectTarget(targetFor(e.currentTarget.value));
@@ -67,14 +74,15 @@ export function DeviceSelect({ session, web }: Props) {
         <button
           type="button"
           class="secondary"
+          aria-label={compact ? t('panel.device.refresh') : undefined}
           onClick={() => {
             void session.refreshDevices();
           }}
         >
-          {t('panel.device.refresh')}
+          {compact ? <span aria-hidden="true">↻</span> : t('panel.device.refresh')}
         </button>
       </div>
-      <p class="hint">{t('panel.device.hint')}</p>
+      {!compact && <p class="hint">{t('panel.device.hint')}</p>}
     </div>
   );
 }

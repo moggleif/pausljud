@@ -367,3 +367,50 @@ describe('#187 lagnamn i matchvyn', () => {
     expect(onPress).toHaveBeenCalledOnce();
   });
 });
+
+describe('#189 välj Spotify-enhet från matchvyn', () => {
+  function renderLoggedInMatch(spotify: LoadedSpotify | null) {
+    const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(spotify)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://moggleif.github.io/pausljud/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        match={{
+          profile: signal(data.profiles[0]!),
+          playing: signal(null),
+          now: signal(0),
+          onPress: vi.fn(),
+        }}
+        initialView="match"
+      />,
+    );
+  }
+
+  it('#189 inloggad visar matchvyn vald enhet, och byte och uppdatering går till sessionen', () => {
+    const spotify = loadedSpotify();
+    const selectTarget = vi.fn();
+    const refreshDevices = vi.fn(async () => {});
+    spotify.session.selectTarget = selectTarget;
+    spotify.session.refreshDevices = refreshDevices;
+    spotify.session.devices.value = [
+      { id: 'tel', name: 'Annas telefon', type: 'Smartphone', active: false, restricted: false },
+    ];
+    renderLoggedInMatch(spotify);
+    const select = screen.getByLabelText<HTMLSelectElement>(sv['panel.device']);
+    expect(select.selectedOptions[0]?.textContent).toContain(sv['panel.device.web']);
+    fireEvent.change(select, { target: { value: 'tel' } });
+    expect(selectTarget).toHaveBeenCalledWith({ kind: 'connect', deviceId: 'tel' });
+    fireEvent.click(screen.getByRole('button', { name: sv['panel.device.refresh'] }));
+    expect(refreshDevices).toHaveBeenCalledOnce();
+  });
+
+  it('#189 utan inloggning visas inget enhetsval i matchvyn', () => {
+    renderLoggedInMatch(null);
+    expect(screen.queryByLabelText(sv['panel.device'])).toBeNull();
+  });
+});
