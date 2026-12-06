@@ -8,7 +8,7 @@ import { DataCard } from './DataCard';
 afterEach(cleanup);
 
 function show() {
-  const control = { backup: vi.fn(async () => {}) };
+  const control = { backup: vi.fn(async () => {}), share: vi.fn(async () => {}) };
   renderWithI18n(<DataCard control={control} />);
   return control;
 }
@@ -29,5 +29,13 @@ describe('#24 säkerhetskopia i inställningarna', () => {
     expect(await screen.findByText(sv['data.includeLogin.warning'])).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: sv['data.backup'] }));
     expect(control.backup).toHaveBeenCalledWith(true);
+  });
+});
+
+describe('#25 dela knappar och låtar', () => {
+  it('#25 delningen skickas vidare', () => {
+    const control = show();
+    fireEvent.click(screen.getByRole('button', { name: sv['data.share'] }));
+    expect(control.share).toHaveBeenCalledOnce();
   });
 });

@@ -22,7 +22,14 @@ import { hasSpotifyLogin, redirectUriFor, savedClientId } from './spotify/loginH
 import { App } from './ui/App';
 import { I18nContext } from './ui/i18nContext';
 import type { DataControl } from './ui/data/DataCard';
-import { createBackup, deliverFile, exportFileName, type FileTarget } from './io/backup';
+import {
+  createBackup,
+  deliverFile,
+  exportFileName,
+  type ExportKind,
+  type FileTarget,
+} from './io/backup';
+import { createShare } from './io/share';
 import './ui/styles.css';
 
 /** Vissa webbläsare kastar fel redan när localStorage läses. */
@@ -167,14 +174,21 @@ function browserFileTarget(win: Window): FileTarget {
   };
 }
 
-/** Säkerhetskopian och de andra sätten att flytta data (#24). */
+/** Säkerhetskopian (#24) och delningen (#25). */
 function createData(win: Window, appStore: AppStore, store: KeyValueStore): DataControl {
+  const deliver = async (kind: ExportKind, file: object, now: Date) => {
+    const text = JSON.stringify(file, null, 2);
+    await deliverFile({ name: exportFileName(kind, now), text }, browserFileTarget(win));
+  };
   return {
     async backup(includeLogin) {
       const now = new Date();
-      const file = createBackup({ data: appStore.data.value, store, includeLogin, now });
-      const text = JSON.stringify(file, null, 2);
-      await deliverFile({ name: exportFileName('backup', now), text }, browserFileTarget(win));
+      const data = appStore.data.value;
+      await deliver('backup', createBackup({ data, store, includeLogin, now }), now);
+    },
+    async share() {
+      const now = new Date();
+      await deliver('share', createShare({ data: appStore.data.value, now }), now);
     },
   };
 }
