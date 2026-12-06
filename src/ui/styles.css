@@ -88,6 +88,19 @@ h2 {
   color: var(--muted);
 }
 
+/* Påminnelsen med sin spara-knapp (#195). */
+.notice.reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.notice.reminder p {
+  margin: 0;
+}
+
 .notice {
   margin: 16px 0;
   padding: 10px 14px;

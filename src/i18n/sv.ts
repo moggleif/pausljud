@@ -256,8 +256,8 @@ export const sv = {
   'data.backup': 'Spara säkerhetskopia',
   'data.backup.never': 'Du har inte sparat någon säkerhetskopia än.',
   'data.backup.last': 'Senaste säkerhetskopian: {date}',
-  'data.reminder':
-    'Spara gärna en ny säkerhetskopia under Data längre ner, så finns knapparna kvar om webbläsaren rensar.',
+  'data.reminder': 'Dags för en säkerhetskopia, så finns knapparna kvar om webbläsaren rensar.',
+  'data.reminder.save': 'Spara nu',
   'data.share.hint':
     'Ge någon annan samma knappar och låtar. Filen innehåller inga Spotify-uppgifter.',
   'data.share': 'Dela knappar och låtar',
