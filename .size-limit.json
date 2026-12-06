@@ -2,7 +2,7 @@
   {
     "name": "JavaScript vid start",
     "path": "dist/assets/index-*.js",
-    "limit": "36 kB",
+    "limit": "34 kB",
     "gzip": true
   },
   {
@@ -15,6 +15,12 @@
     "name": "Knappredigeraren, laddas när vyn öppnas (#146)",
     "path": ["dist/assets/ButtonEditor-*.js", "dist/assets/search-*.js"],
     "limit": "6 kB",
+    "gzip": true
+  },
+  {
+    "name": "Inställningarna, laddas när vyn öppnas (#171)",
+    "path": "dist/assets/SettingsPage-*.js",
+    "limit": "5 kB",
     "gzip": true
   },
   {

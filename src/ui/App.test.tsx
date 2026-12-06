@@ -59,9 +59,9 @@ function renderApp(spotify: Signal<LoadedSpotify | null>) {
 afterEach(cleanup);
 
 describe('#105 sidan innan Spotify-delen laddats', () => {
-  it('#105 kortet visar Anslut och ingen testpanel innan Spotify-delen finns', () => {
+  it('#105 kortet visar Anslut och ingen testpanel innan Spotify-delen finns', async () => {
     renderApp(signal<LoadedSpotify | null>(null));
-    expect(screen.getByRole('button', { name: sv['spotify.connect'] })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: sv['spotify.connect'] })).toBeTruthy();
     expect(screen.queryByText(sv['spotify.loggedInAs'].replace('{name}', 'Anna'))).toBeNull();
   });
 
@@ -77,15 +77,16 @@ describe('#105 sidan innan Spotify-delen laddats', () => {
 });
 
 describe('#83 inställningarna utan testsidan', () => {
-  it('#83 inloggad visas valet av enhet men ingen testpanel', () => {
+  it('#83 inloggad visas valet av enhet men ingen testpanel', async () => {
     renderApp(signal<LoadedSpotify | null>(loadedSpotify()));
-    expect(screen.getByLabelText(sv['panel.device'])).toBeTruthy();
+    expect(await screen.findByLabelText(sv['panel.device'])).toBeTruthy();
     expect(screen.queryByText('Testa uppspelning')).toBeNull();
     expect(screen.queryByLabelText('Låtlänk från Spotify')).toBeNull();
   });
 
-  it('#83 texten om testversion är borttagen', () => {
+  it('#83 texten om testversion är borttagen', async () => {
     renderApp(signal<LoadedSpotify | null>(loadedSpotify()));
+    await screen.findByLabelText(sv['panel.device']);
     expect(screen.queryByText(/testversion/)).toBeNull();
   });
 });
@@ -200,10 +201,10 @@ describe('#179 matchvyn leder rätt', () => {
     );
   }
 
-  it('#179 knappen i varningen öppnar Inställningar vid Spotify-kortet', () => {
+  it('#179 knappen i varningen öppnar Inställningar vid Spotify-kortet', async () => {
     renderMatchApp();
     fireEvent.click(screen.getByRole('button', { name: sv['matchMode.openSettings'] }));
-    expect(screen.getByRole('heading', { name: sv['spotify.title'] })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: sv['spotify.title'] })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: sv['nav.settings'] }).getAttribute('aria-current'),
     ).toBe('page');

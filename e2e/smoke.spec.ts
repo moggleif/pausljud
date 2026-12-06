@@ -264,3 +264,21 @@ test.describe('#185 hemma och borta bredvid varandra på mobilen', () => {
     expect(Math.max(...bottoms)).toBeLessThanOrEqual(stopTop);
   });
 });
+
+/** Inställningsvyns egen fil i bygget (#171). */
+const isSettingsChunk = (url: string) => /\/assets\/SettingsPage-[^/]+\.js$/.test(url);
+
+test.describe('#171 inställningarna laddas först när de öppnas', () => {
+  test('#171 med matchvyn först hämtas inställningarna när vyn öppnas', async ({ page }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    const scripts = localScripts(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(scripts.filter(isSettingsChunk)).toEqual([]);
+    await openSettings(page);
+    await expect(page.getByLabel(sv['settings.fade'])).toBeVisible();
+    expect(scripts.filter(isSettingsChunk)).toHaveLength(1);
+  });
+});
