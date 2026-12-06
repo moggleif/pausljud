@@ -22,6 +22,7 @@ export const ERROR_CODES = [
   'sdkAuth',
   'playback',
   'notReady',
+  'playlistDenied',
   'unknown',
 ] as const;
 

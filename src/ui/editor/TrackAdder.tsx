@@ -3,6 +3,7 @@ import type { MessageKey } from '../../i18n';
 import type { Track } from '../../model/types';
 import { errorCodeOf } from '../../spotify/errors';
 import { createSearch, type Search, type SearchFn } from '../../spotify/search';
+import { parsePlaylistId } from '../../spotify/playlist';
 import { parseTrackId } from '../../spotify/tracks';
 import { errorMessageKey } from '../errorText';
 import { useI18n } from '../i18nContext';
@@ -29,12 +30,18 @@ const NO_SEARCH: SearchModelTracks = () => Promise.resolve([]);
 export interface TrackSearch {
   search?: SearchModelTracks;
   previewTrack?: (track: Track) => void;
+  /** Hämtar låtarna i en spellista (#35). */
+  loadPlaylist?: (id: string) => Promise<Track[]>;
 }
 
 interface Props extends TrackSearch {
   loadTrack: LoadModelTrack;
   onAdd: (track: Track) => void;
+  /** Flera låtar på en gång, från en spellista (#35). */
+  onAddMany?: (tracks: Track[]) => void;
 }
+
+type Message = { key: MessageKey; count?: number; warn: boolean } | null;
 
 /** Träfflistan under sökfältet. */
 function SearchHits({
@@ -84,31 +91,50 @@ function SearchHits({
   );
 }
 
-/** Lägg till en låt genom att söka eller klistra in en Spotify-länk. */
-export function TrackAdder({ loadTrack, onAdd, search = NO_SEARCH, previewTrack }: Props) {
-  const { t } = useI18n();
+/** Fältets logik: sökning medan man skriver, och länkar till låtar eller spellistor. */
+function useTrackAdder({
+  loadTrack,
+  onAdd,
+  onAddMany,
+  search = NO_SEARCH,
+  loadPlaylist,
+}: Omit<Props, 'previewTrack'>) {
   const [link, setLink] = useState('');
-  const [error, setError] = useState<MessageKey | null>(null);
+  const [message, setMessage] = useState<Message>(null);
   const finder = useMemo(() => createSearch(search), [search]);
-
+  const failed = (e: unknown) => setMessage({ key: errorMessageKey(errorCodeOf(e)), warn: true });
   const type = (text: string) => {
     setLink(text);
-    finder.query(parseTrackId(text) ? '' : text);
+    finder.query(parseTrackId(text) || parsePlaylistId(text) ? '' : text);
   };
   const added = (track: Track) => {
     onAdd(modelTrack(track));
     type('');
   };
-  const add = () => {
-    const id = parseTrackId(link);
-    if (!id) {
-      setError('editor.trackLink.invalid');
-      return;
-    }
-    setError(null);
-    loadTrack(id).then(added, (e: unknown) => setError(errorMessageKey(errorCodeOf(e))));
+  const addPlaylist = (id: string) => {
+    if (!loadPlaylist || !onAddMany) return false;
+    loadPlaylist(id).then((tracks) => {
+      onAddMany(tracks.map(modelTrack));
+      setMessage({ key: 'playlist.added', count: tracks.length, warn: false });
+      type('');
+    }, failed);
+    return true;
   };
+  const add = () => {
+    setMessage(null);
+    const playlist = parsePlaylistId(link);
+    if (playlist && addPlaylist(playlist)) return;
+    const id = parseTrackId(link);
+    if (id) loadTrack(id).then(added, failed);
+    else setMessage({ key: 'editor.trackLink.invalid', warn: true });
+  };
+  return { link, message, finder, type, added, add };
+}
 
+/** Lägg till en låt genom att söka eller klistra in en Spotify-länk eller spellista. */
+export function TrackAdder(props: Props) {
+  const { t } = useI18n();
+  const { link, message, finder, type, added, add } = useTrackAdder(props);
   return (
     <div class="field">
       <label for="track-link">{t('editor.trackLink')}</label>
@@ -124,12 +150,12 @@ export function TrackAdder({ loadTrack, onAdd, search = NO_SEARCH, previewTrack 
           {t('editor.addTrack')}
         </button>
       </div>
-      {error && (
-        <p class="hint warn" role="alert">
-          {t(error)}
+      {message && (
+        <p class={message.warn ? 'hint warn' : 'hint'} role={message.warn ? 'alert' : 'status'}>
+          {t(message.key, { count: message.count ?? 0 })}
         </p>
       )}
-      <SearchHits search={finder} onAdd={added} previewTrack={previewTrack} />
+      <SearchHits search={finder} onAdd={added} previewTrack={props.previewTrack} />
     </div>
   );
 }
