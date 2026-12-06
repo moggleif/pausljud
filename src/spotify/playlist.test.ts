@@ -7,6 +7,7 @@ import { fakeFetch } from '../test/fakeFetch';
 import { API_URL, createSpotifyApi } from './api';
 import { SpotifyError } from './errors';
 import { getPlaylistTracks, parsePlaylistId } from './playlist';
+import { withoutPresetSongs } from '../test/withoutPresetSongs';
 
 const PLAYLIST = '37i9dQZF1DXcBWIGoYBM5M';
 const ITEMS = `${API_URL}/playlists/${PLAYLIST}/items`;
@@ -140,7 +141,7 @@ describe('#35 spellistans kantfall', () => {
 describe('#35 spellistan läggs till utan dubbletter', () => {
   it('#35 spellistans låtar läggs i biblioteket och på knappen utan dubbletter', () => {
     const data = signal<AppData>(
-      withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION })),
+      withoutPresetSongs(withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION }))),
     );
     const store = {
       data,

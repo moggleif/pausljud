@@ -10,6 +10,7 @@ import { createArchive } from './archive';
 import { createBackup } from './backup';
 import { createImporter } from './import';
 import { createShare } from './share';
+import { withoutPresetSongs } from '../test/withoutPresetSongs';
 
 const TRACK = {
   uri: 'spotify:track:4cOdK2wGLETKBW3PvgPWqT',
@@ -24,7 +25,9 @@ const OTHER_CLIENT = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 const NOW = new Date(2026, 11, 5);
 
 function sourceData(): AppData {
-  const data = withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION }));
+  const data = withoutPresetSongs(
+    withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION })),
+  );
   const profile = data.profiles[0]!;
   return {
     ...data,

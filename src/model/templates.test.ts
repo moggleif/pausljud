@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
 import { sv } from '../i18n/sv';
 import { parseProfile, SCHEMA_VERSION } from './model';
-import { SPORTS, templateButtons } from './templates';
+import { presetTracks, SPORTS, templateButtons } from './templates';
 
 describe('#33 mallar per sport', () => {
   it('#33 det finns mallar för bandy, innebandy, basket och ishockey', () => {
@@ -11,7 +11,8 @@ describe('#33 mallar per sport', () => {
 
   it.each(SPORTS)('#33 mallen %s går igenom valideringen', (sport) => {
     const buttons = templateButtons(sport);
-    const parsed = parseProfile({ schemaVersion: SCHEMA_VERSION, id: 'p', buttons });
+    const tracks = presetTracks(buttons);
+    const parsed = parseProfile({ schemaVersion: SCHEMA_VERSION, id: 'p', buttons, tracks });
     expect(parsed.buttons).toEqual(buttons);
   });
 

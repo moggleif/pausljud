@@ -4,6 +4,7 @@ import { parseAppData, SCHEMA_VERSION } from '../model/model';
 import type { AppData } from '../model/types';
 import { exportFileName } from './backup';
 import { createShare } from './share';
+import { withoutPresetSongs } from '../test/withoutPresetSongs';
 
 const TRACK = {
   uri: 'spotify:track:4cOdK2wGLETKBW3PvgPWqT',
@@ -16,7 +17,9 @@ const TRACK = {
 const NOW = new Date(2026, 11, 5, 21, 30);
 
 function appData(): AppData {
-  const data = withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION }));
+  const data = withoutPresetSongs(
+    withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION })),
+  );
   const profile = data.profiles[0]!;
   const [goal, ...rest] = profile.buttons;
   const clip = { trackUri: TRACK.uri, startMs: 12_000, endMs: 30_000 };
