@@ -572,6 +572,29 @@ button.danger {
   color: #fff;
 }
 
+/* Namnet och ljudet i knapplistan (#193). */
+.editor-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.editor-summary {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.editor-summary.warn {
+  color: var(--warn);
+}
+
+.looks summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
 .editor-form {
   margin-top: 16px;
   padding-top: 12px;
