@@ -291,15 +291,23 @@ function createInstall(win: Window, store: KeyValueStore) {
   );
 }
 
+/** Sant när något redan var sparat, null medan datan läses in (#247). */
+const savedBefore = (appStore: AppStore) =>
+  computed(() => {
+    const status = appStore.status.value;
+    if (status === 'loading') return null;
+    return status === 'ready' && !appStore.fresh.value;
+  });
+
 /** Webbläsarkontrollen, erbjudandet att installera, introt och guiden (#40, #224, #239, #241). */
-function browserParts(win: Window, store: KeyValueStore) {
+function browserParts(win: Window, store: KeyValueStore, appStore: AppStore) {
   const guide = createGuide(store);
   const firstVisit = !hasSpotifyLogin(store, win.location.href);
   return {
     report: checkInBackground(win),
     install: createInstall(win, store),
     guide,
-    intro: createIntro(store, { firstVisit, onStart: guide.open }),
+    intro: createIntro(store, { firstVisit, onStart: guide.open, saved: savedBefore(appStore) }),
   };
 }
 
@@ -456,7 +464,7 @@ function startApp(win: Window, root: HTMLElement) {
   render(
     <I18nContext.Provider value={i18n}>
       <App
-        {...browserParts(win, store)}
+        {...browserParts(win, store, appStore)}
         spotify={loader.parts}
         pendingSession={pending}
         clientId={() => savedClientId(store)}

@@ -436,6 +436,26 @@ test.describe('#224 installera som app', () => {
   });
 });
 
+test.describe('#247 inget intro när något redan är sparat', () => {
+  test('#247 med sparade inställningar visas inget intro, även utan inloggning', async ({
+    page,
+  }) => {
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto('./');
+    const intro = page.getByRole('dialog', { name: sv['intro.title'] });
+    await intro.getByRole('button', { name: sv['intro.later'] }).click();
+    await openSettings(page);
+    await page.getByLabel(sv['settings.homeTeam']).fill('Tigrarna');
+    // Sparandet sker med en kort fördröjning.
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => localStorage.removeItem('pausljud.intro.seen'));
+    await page.reload();
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await page.waitForTimeout(300);
+    await expect(intro).toHaveCount(0);
+  });
+});
+
 test.describe('#239 intro vid första besöket', () => {
   test('#239 första besöket visar introt, och efter Titta runt först kommer det inte igen', async ({
     page,
