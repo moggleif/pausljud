@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { en } from '../i18n/en';
+import { sv } from '../i18n/sv';
+import { parseProfile, SCHEMA_VERSION } from './model';
+import { SPORTS, templateButtons } from './templates';
+
+describe('#33 mallar per sport', () => {
+  it('#33 det finns mallar för bandy, innebandy, basket och ishockey', () => {
+    expect([...SPORTS].sort()).toEqual(['bandy', 'basketball', 'floorball', 'icehockey']);
+  });
+
+  it.each(SPORTS)('#33 mallen %s går igenom valideringen', (sport) => {
+    const buttons = templateButtons(sport);
+    const parsed = parseProfile({ schemaVersion: SCHEMA_VERSION, id: 'p', buttons });
+    expect(parsed.buttons).toEqual(buttons);
+  });
+
+  it.each(SPORTS)('#33 mallen %s har knappar men inga låtar', (sport) => {
+    const buttons = templateButtons(sport);
+    expect(buttons.length).toBeGreaterThanOrEqual(4);
+    for (const b of buttons) {
+      expect(b.clips).toEqual([]);
+      expect(b.intro).toBeNull();
+    }
+  });
+
+  it.each(SPORTS)('#33 mallen %s har olika snabbtangenter och id', (sport) => {
+    const buttons = templateButtons(sport);
+    const keys = buttons.map((b) => b.hotkey).filter((k) => k !== null);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(new Set(buttons.map((b) => b.id)).size).toBe(buttons.length);
+  });
+
+  it.each(SPORTS)('#33 mallen %s har namn på båda språken', (sport) => {
+    expect(sv[`template.${sport}`]).toBeTruthy();
+    expect(en[`template.${sport}`]).toBeTruthy();
+    for (const b of templateButtons(sport)) {
+      expect(b.builtIn).not.toBeNull();
+      expect(sv[`button.builtIn.${b.builtIn!}`]).toBeTruthy();
+      expect(en[`button.builtIn.${b.builtIn!}`]).toBeTruthy();
+    }
+  });
+
+  it('#33 varje anrop ger en egen kopia', () => {
+    const first = templateButtons('bandy');
+    first[0]!.name = 'ändrad';
+    expect(templateButtons('bandy')[0]!.name).toBe('');
+  });
+});

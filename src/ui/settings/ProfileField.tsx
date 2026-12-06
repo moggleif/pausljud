@@ -1,5 +1,6 @@
 import type { ReadonlySignal } from '@preact/signals';
 import { useState } from 'preact/hooks';
+import { SPORTS, type Sport } from '../../model/templates';
 import { useI18n } from '../i18nContext';
 
 interface ProfileRef {
@@ -11,7 +12,7 @@ interface ProfileRef {
 export interface ProfilesControl {
   profiles: ReadonlySignal<ProfileRef[]>;
   active: ReadonlySignal<ProfileRef>;
-  add(name: string): void;
+  add(name: string, sport: Sport | null): void;
   rename(name: string): void;
   copy(name: string): void;
   remove(): void;
@@ -72,6 +73,38 @@ export function ProfileSelect({ control, id }: { control: ProfilesControl; id: s
   );
 }
 
+/** Ny profil, med standardknapparna eller en sports mall (#33). */
+function NewProfile({ control }: { control: ProfilesControl }) {
+  const { t } = useI18n();
+  const [sport, setSport] = useState<Sport | null>(null);
+  return (
+    <>
+      <div class="field">
+        <label for="profile-template">{t('profile.template')}</label>
+        <select
+          id="profile-template"
+          value={sport ?? ''}
+          onChange={(e) => setSport(SPORTS.find((s) => s === e.currentTarget.value) ?? null)}
+        >
+          <option value="">{t('profile.template.default')}</option>
+          {SPORTS.map((s) => (
+            <option key={s} value={s}>
+              {t(`template.${s}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <button
+        type="button"
+        class="secondary"
+        onClick={() => control.add(sport ? t(`template.${sport}`) : t('profile.new'), sport)}
+      >
+        {t('profile.add')}
+      </button>
+    </>
+  );
+}
+
 /** Välj, skapa, byt namn på, kopiera och ta bort profiler. */
 export function ProfileField({ control }: { control: ProfilesControl }) {
   const { t } = useI18n();
@@ -89,9 +122,7 @@ export function ProfileField({ control }: { control: ProfilesControl }) {
         />
       </div>
       <div class="row">
-        <button type="button" class="secondary" onClick={() => control.add(t('profile.new'))}>
-          {t('profile.add')}
-        </button>
+        <NewProfile control={control} />
         <button
           type="button"
           class="secondary"
