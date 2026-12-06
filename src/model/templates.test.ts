@@ -15,13 +15,11 @@ describe('#33 mallar per sport', () => {
     expect(parsed.buttons).toEqual(buttons);
   });
 
-  it.each(SPORTS)('#33 mallen %s har knappar men inga låtar', (sport) => {
+  // Mallarna har förvalda låtar sedan #211, men inget intro.
+  it.each(SPORTS)('#33 mallen %s har knappar utan intro', (sport) => {
     const buttons = templateButtons(sport);
     expect(buttons.length).toBeGreaterThanOrEqual(4);
-    for (const b of buttons) {
-      expect(b.clips).toEqual([]);
-      expect(b.intro).toBeNull();
-    }
+    for (const b of buttons) expect(b.intro).toBeNull();
   });
 
   it.each(SPORTS)('#33 mallen %s har olika snabbtangenter och id', (sport) => {
