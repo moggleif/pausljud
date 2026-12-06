@@ -282,6 +282,10 @@ code.redirect {
   color: var(--error);
   font-weight: 600;
 }
+.redirect-tip {
+  color: var(--text);
+  font-weight: 400;
+}
 
 .field {
   display: grid;

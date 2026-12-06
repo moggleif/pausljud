@@ -18,10 +18,18 @@ export function redirectUriFor(pageUrl: string): string {
   return url.origin + url.pathname.replace(/index\.html$/, '');
 }
 
-/** Sant när det finns en sparad inloggning eller när Spotify just skickat tillbaka användaren. */
+/**
+ * Sant när det finns en sparad inloggning, när Spotify just skickat tillbaka användaren,
+ * eller när en inloggning startats men aldrig kom tillbaka (#252).
+ */
 export function hasSpotifyLogin(store: KeyValueStore, pageUrl: string): boolean {
   const params = new URL(pageUrl).searchParams;
-  return store.get(STORAGE_KEYS.tokens) !== null || params.has('code') || params.has('error');
+  return (
+    store.get(STORAGE_KEYS.tokens) !== null ||
+    store.get(STORAGE_KEYS.state) !== null ||
+    params.has('code') ||
+    params.has('error')
+  );
 }
 
 /** Det sparade Client ID:t, eller tom sträng. */

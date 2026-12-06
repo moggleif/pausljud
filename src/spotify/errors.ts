@@ -8,6 +8,8 @@ export const ERROR_CODES = [
   'denied',
   'authFailed',
   'stateMismatch',
+  // Inloggningen startades men Spotify skickade aldrig tillbaka användaren (#252).
+  'notReturned',
   'invalidClient',
   'expired',
   'notLoggedIn',

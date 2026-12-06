@@ -83,6 +83,8 @@ function tokenStorage(store: KeyValueStore) {
       store.remove(STORAGE_KEYS.verifier);
       return { state, verifier };
     },
+    /** Sant när en inloggning har startats men inte tagits emot (#252). */
+    loginPending: () => store.get(STORAGE_KEYS.state) !== null,
     clear: () => {
       store.remove(STORAGE_KEYS.tokens);
       store.remove(STORAGE_KEYS.verifier);
@@ -196,6 +198,16 @@ function checkCallback(
   return { ok: true, code, verifier };
 }
 
+/**
+ * Sidan öppnades utan svar från Spotify. Var en inloggning påbörjad kom den aldrig
+ * tillbaka, oftast för att Spotify inte godtar adressen (#252).
+ */
+function notReturned(storage: TokenStorage, cleanUrl: string): LoginResult {
+  if (!storage.loginPending()) return { kind: 'none' };
+  storage.takeLoginState();
+  return { kind: 'error', error: 'notReturned', cleanUrl };
+}
+
 /** Inloggning med PKCE: adressen till Spotify och mottagandet när användaren kommer tillbaka. */
 function createLogin(storage: TokenStorage, tokens: Tokens) {
   /** Skapar adressen till Spotifys inloggning och sparar det som behövs när användaren kommer tillbaka. */
@@ -225,8 +237,8 @@ function createLogin(storage: TokenStorage, tokens: Tokens) {
       error: params.get('error'),
       state: params.get('state'),
     };
-    if (!callback.code && !callback.error) return { kind: 'none' };
     const cleanUrl = redirectUriFor(pageUrl);
+    if (!callback.code && !callback.error) return notReturned(storage, cleanUrl);
     const check = checkCallback(callback, storage.takeLoginState());
     if (!check.ok) return { kind: 'error', error: check.error, cleanUrl };
     try {
