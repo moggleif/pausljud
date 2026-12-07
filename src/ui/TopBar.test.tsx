@@ -259,6 +259,13 @@ describe('#290 Installera som liten grön knapp i toppraden', () => {
     expect(await screen.findByText(sv['install.hint'])).toBeTruthy();
   });
 
+  it('#290 knappen är en ikon utan synlig text, med namnet Installera', () => {
+    showInstall('match', 'prompt');
+    const button = screen.getByRole('button', { name: sv['install.button'] });
+    expect(button.querySelector('svg')).not.toBeNull();
+    expect(button.textContent.trim()).toBe('');
+  });
+
   it('#290 utan något att erbjuda finns ingen knapp', () => {
     showInstall('match', null);
     expect(screen.queryByRole('button', { name: sv['install.button'] })).toBeNull();
