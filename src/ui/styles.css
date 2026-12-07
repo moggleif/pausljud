@@ -43,7 +43,6 @@ a {
 
 .topbar {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
@@ -160,6 +159,7 @@ h2 {
 .topbar.compact .identity,
 .topbar.compact .identity-button {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
 }
