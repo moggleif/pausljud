@@ -118,29 +118,36 @@ describe('#218 helskärm i matchläget', () => {
   });
 });
 
-describe('#175 inställningar i den ordning man behöver dem', () => {
+// Ordningen från #175 ersattes av #269: ett kort per sak, med profilen före matchen.
+describe('#269 inställningarna i ordning, ett kort per sak', () => {
   const cardOf = (el: Element) => el.closest('section')?.querySelector('h2')?.textContent;
 
-  it('#175 korten kommer i ordningen Spotify, Matchen, Ljud, Profiler, Språk', async () => {
+  it('#269 korten kommer i ordningen Spotify, Profiler, Matchen, Ljud, Allmänt', async () => {
     await renderSettings();
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     const order = [
       sv['spotify.title'],
+      sv['profile.title'],
       sv['settings.match'],
       sv['settings.sound'],
-      sv['profile.title'],
-      sv['settings.language'],
+      sv['settings.general'],
     ];
     expect(headings.filter((h) => order.includes(h))).toEqual(order);
   });
 
-  it('#175 matchkortet har profilval och lagnamn, profilhanteringen har ett eget kort', async () => {
+  it('#269 profilvalet finns bara i profilkortet, och matchkortet har lagen', async () => {
     await renderSettings();
-    expect(cardOf(screen.getByLabelText(sv['settings.homeTeam']))).toBe(sv['settings.match']);
-    expect(cardOf(screen.getByLabelText(sv['profile.name']))).toBe(sv['profile.title']);
-    expect(cardOf(screen.getByRole('button', { name: sv['profile.add'] }))).toBe(
-      sv['profile.title'],
-    );
     expect(screen.getAllByLabelText(sv['profile.select'])).toHaveLength(1);
+    expect(cardOf(screen.getByLabelText(sv['profile.select']))).toBe(sv['profile.title']);
+    expect(cardOf(screen.getByLabelText(sv['guide.sport']))).toBe(sv['profile.title']);
+    expect(cardOf(screen.getByLabelText(sv['profile.name']))).toBe(sv['profile.title']);
+    expect(cardOf(screen.getByLabelText(sv['settings.homeTeam']))).toBe(sv['settings.match']);
+    expect(cardOf(screen.getByLabelText(sv['settings.awayTeam']))).toBe(sv['settings.match']);
+  });
+
+  it('#269 språket ligger i kortet Allmänt', async () => {
+    await renderSettings();
+    expect(cardOf(screen.getByLabelText(sv['settings.language']))).toBe(sv['settings.general']);
+    expect(en['settings.general']).toBeTruthy();
   });
 });

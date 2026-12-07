@@ -162,6 +162,7 @@ export const en: Record<MessageKey, string> = {
   'settings.match': 'The match',
   'settings.homeTeam': 'Home team',
   'settings.awayTeam': 'Away team',
+  'settings.general': 'General',
   'settings.language': 'Language',
   'settings.sound': 'Sound',
   'settings.volume': 'Volume',

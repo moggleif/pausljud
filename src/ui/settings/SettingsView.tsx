@@ -4,7 +4,7 @@ import type { SettingsControl } from '../../app/settings';
 import type { Lang } from '../../i18n';
 import { useI18n } from '../i18nContext';
 import { ProfileField } from './ProfileField';
-import { ProfileSelect, type ProfilesControl } from './ProfileSelect';
+import type { ProfilesControl } from './ProfileSelect';
 
 const MS_PER_S = 1_000;
 
@@ -120,7 +120,10 @@ export function TeamField({ control, side }: { control: SettingsControl; side: '
   );
 }
 
-/** Det som ställs in före matchen (#81). Spotify-delarna kommer som barn, först (#175). */
+/**
+ * Det som ställs in före matchen (#81), ett kort per sak (#269): Spotify-delarna som barn först
+ * (#175), sedan profilen, matchen, ljudet och Allmänt.
+ */
 export function SettingsView({
   control,
   profiles,
@@ -135,22 +138,21 @@ export function SettingsView({
   return (
     <>
       {children}
+      {profiles && (
+        <section class="card">
+          <h2>{t('profile.title')}</h2>
+          <ProfileField control={profiles} />
+        </section>
+      )}
       <section class="card">
         <h2>{t('settings.match')}</h2>
-        {profiles && <ProfileSelect control={profiles} id="profile" />}
         <TeamField control={control} side="home" />
         <TeamField control={control} side="away" />
         <FullscreenField control={control} />
       </section>
       <SoundCard control={control} />
-      {profiles && (
-        <section class="card">
-          <h2>{t('profile.title')}</h2>
-          <ProfileField control={profiles} withSelect={false} />
-        </section>
-      )}
       <section class="card">
-        <h2>{t('settings.language')}</h2>
+        <h2>{t('settings.general')}</h2>
         <LanguageField />
       </section>
     </>

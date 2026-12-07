@@ -161,6 +161,7 @@ export const sv = {
   'settings.match': 'Matchen',
   'settings.homeTeam': 'Hemmalag',
   'settings.awayTeam': 'Bortalag',
+  'settings.general': 'Allmänt',
   'settings.language': 'Språk',
   'settings.sound': 'Ljud',
   'settings.volume': 'Volym',

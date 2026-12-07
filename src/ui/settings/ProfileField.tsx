@@ -38,19 +38,12 @@ function RemoveProfile({ control }: { control: ProfilesControl }) {
 }
 
 /** Välj, skapa, byt namn på, kopiera och ta bort profiler. */
-export function ProfileField({
-  control,
-  withSelect = true,
-}: {
-  control: ProfilesControl;
-  /** Utan profilvalet, när det redan står i matchkortet (#175). */
-  withSelect?: boolean;
-}) {
+export function ProfileField({ control }: { control: ProfilesControl }) {
   const { t } = useI18n();
   const active = control.active.value;
   return (
     <>
-      {withSelect && <ProfileSelect control={control} id="profile" />}
+      <ProfileSelect control={control} id="profile" />
       <div class="field">
         <label for="profile-name">{t('profile.name')}</label>
         <input
