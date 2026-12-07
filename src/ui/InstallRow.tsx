@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { InstallControl } from '../app/install';
 import { useI18n } from './i18nContext';
 
-/** Raden under rubriken som erbjuder att installera Pausljud som app (#224). */
+/** Raden under rubriken som erbjuder att installera Pausljud som app (#224), utan ✕ (#284). */
 export function InstallRow({ control }: { control: InstallControl }) {
   const { t } = useI18n();
   const [hint, setHint] = useState(false);
@@ -18,14 +18,6 @@ export function InstallRow({ control }: { control: InstallControl }) {
         }}
       >
         {t('install.button')}
-      </button>
-      <button
-        type="button"
-        class="secondary close-view"
-        aria-label={t('install.dismiss')}
-        onClick={() => control.dismiss()}
-      >
-        <span aria-hidden="true">✕</span>
       </button>
       {hint && <p class="hint install-hint">{t('install.hint')}</p>}
     </div>

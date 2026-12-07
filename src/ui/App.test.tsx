@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { signal, type Signal } from '@preact/signals';
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
 import type { Device } from '../spotify/devices';
@@ -491,6 +491,39 @@ describe('#243 Visa introduktionen och inget Kom igång-kort', () => {
     openView('settings');
     await screen.findByLabelText(sv['settings.fade']);
     expect(screen.queryByRole('heading', { name: 'Kom igång' })).toBeNull();
+  });
+});
+
+describe('#284 raden Installera döljs medan guiden är öppen', () => {
+  it('#284 raden syns inte medan guiden är öppen, och syns när den stängts', async () => {
+    const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
+    const store = { data: signal(data), update: vi.fn() };
+    const guide = createGuide(memoryStore());
+    guide.open();
+    renderWithI18n(
+      <App
+        report={signal(null)}
+        spotify={signal<LoadedSpotify | null>(null)}
+        pendingSession={cardSession(false, null)}
+        clientId={() => ''}
+        redirectUri="https://pausljud.se/"
+        copyText={vi.fn(async () => {})}
+        onStop={vi.fn()}
+        settings={createSettingsControl(store)}
+        profiles={createProfilesControl(store, () => 'ny')}
+        guide={guide}
+        install={{
+          kind: signal('prompt'),
+          visible: signal(true),
+          install: vi.fn(() => 'prompt' as const),
+        }}
+        initialView="match"
+      />,
+    );
+    expect(await screen.findByRole('dialog', { name: sv['guide.title'] })).toBeTruthy();
+    expect(screen.queryByText(sv['install.text'])).toBeNull();
+    await act(() => guide.close());
+    expect(await screen.findByText(sv['install.text'])).toBeTruthy();
   });
 });
 

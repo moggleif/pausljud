@@ -13,7 +13,13 @@ import type { Button, Clip, Profile, Settings, Track } from './model/types';
 import { needsSpotifyWarning } from './app/sources';
 import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
-import { browserEnvFromWindow, checkBrowser, isIos, type BrowserReport } from './browser/check';
+import {
+  browserEnvFromWindow,
+  checkBrowser,
+  isIos,
+  isMobile,
+  type BrowserReport,
+} from './browser/check';
 import { createInstallOffer } from './app/install';
 import { appUrl, shareApp } from './app/shareApp';
 import { createIntro } from './app/intro';
@@ -298,6 +304,7 @@ function createInstall(win: Window, store: KeyValueStore) {
       addEventListener: (type, listener) => win.addEventListener(type, listener),
       standalone: win.matchMedia('(display-mode: standalone)').matches || nav.standalone === true,
       ios: isIos(browserEnvFromWindow(win)),
+      mobile: isMobile(browserEnvFromWindow(win)),
     },
     store,
   );

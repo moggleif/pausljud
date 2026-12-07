@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { computed, signal } from '@preact/signals';
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
+import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InstallKind } from '../app/install';
 import { en } from '../i18n/en';
@@ -12,14 +12,10 @@ afterEach(cleanup);
 
 function control(start: InstallKind | null) {
   const kind = signal<InstallKind | null>(start);
-  const dismissed = signal(false);
   return {
     kind,
-    visible: computed(() => kind.value !== null && !dismissed.value),
+    visible: computed(() => kind.value !== null),
     install: vi.fn(() => kind.value),
-    dismiss: vi.fn(() => {
-      dismissed.value = true;
-    }),
   };
 }
 
@@ -44,12 +40,11 @@ describe('#224 raden för att installera', () => {
     expect(screen.getByText(sv['install.hint'])).toBeTruthy();
   });
 
-  it('#224 ✕ döljer raden', async () => {
-    const c = control('prompt');
-    renderWithI18n(<InstallRow control={c} />);
-    fireEvent.click(screen.getByRole('button', { name: sv['install.dismiss'] }));
-    expect(c.dismiss).toHaveBeenCalledOnce();
-    await waitFor(() => expect(screen.queryByText(sv['install.text'])).toBeNull());
+  // ✕ togs bort i #284.
+  it('#284 raden har inget kryss', () => {
+    renderWithI18n(<InstallRow control={control('prompt')} />);
+    expect(screen.getByText(sv['install.text'])).toBeTruthy();
+    expect(screen.queryByRole('button', { name: sv['install.dismiss'] })).toBeNull();
   });
 
   it('#224 texterna finns på svenska och engelska', () => {
