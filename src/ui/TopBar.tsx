@@ -65,7 +65,7 @@ function ShareButton({ share }: { share: NonNullable<TopBarProps['share']> }) {
   );
 }
 
-/** Installera, när det går. På iOS visar knappen hjälpen om Lägg till på hemskärmen (#290). */
+/** Installera, en ikon med en pil ner i en bricka, när det går. På iOS visar knappen hjälpen om Lägg till på hemskärmen (#290). */
 function InstallButton({ install }: { install: NonNullable<TopBarProps['install']> }) {
   const { t } = useI18n();
   const [hint, setHint] = useState(false);
@@ -75,11 +75,22 @@ function InstallButton({ install }: { install: NonNullable<TopBarProps['install'
       <button
         type="button"
         class="primary install-button"
+        aria-label={t('install.button')}
+        title={t('install.button')}
         onClick={() => {
           if (install.install() === 'hint') setHint(!hint);
         }}
       >
-        {t('install.button')}
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M12 4v11m-5-5 5 5 5-5M5 16v3h14v-3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </button>
       {hint && (
         <p class="update-message" role="status">
