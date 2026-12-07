@@ -384,6 +384,32 @@ test.describe('#272 lagnamnen på egen rad', () => {
   });
 });
 
+test.describe('#280 dela Pausljud', () => {
+  test('#280 dela-knappen finns i alla vyer och kopierar appens adress', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.addInitScript(() => {
+      // Som en dator utan delningsmeny, så att adressen kopieras.
+      Object.defineProperty(navigator, 'share', { value: undefined });
+    });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    const share = page.getByRole('button', { name: sv['share.app'] });
+    await expect(share).toBeVisible();
+    await share.click();
+    await expect(page.getByText(sv['share.copied'])).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      new URL('./', baseURL).href,
+    );
+    await openSettings(page);
+    await expect(page.getByRole('button', { name: sv['share.app'] })).toBeVisible();
+  });
+});
+
 test.describe('#260 avsluta matchläge', () => {
   test('#260 matchläget startas och avslutas i matchvyn', async ({ page }) => {
     await fakeSpotify(page);

@@ -162,3 +162,48 @@ describe('#243 Visa introduktionen i menyn', () => {
     expect(en['nav.intro']).toBeTruthy();
   });
 });
+
+describe('#280 dela Pausljud från toppraden', () => {
+  function showShare(view: 'match' | 'settings', outcome: 'shared' | 'copied' | 'shown') {
+    const share = vi.fn(async () => outcome);
+    renderWithI18n(
+      <TopBar
+        view={view}
+        onNavigate={() => undefined}
+        version="0.4.0"
+        share={{ share, url: 'https://pausljud.se/' }}
+      />,
+    );
+    return share;
+  }
+  const shareButton = () => screen.getByRole('button', { name: sv['share.app'] });
+
+  it.each(['match', 'settings'] as const)(
+    '#280 knappen står direkt efter namnet i vyn %s',
+    (view) => {
+      showShare(view, 'shared');
+      const identity = screen.getByRole('heading', { level: 1 });
+      expect(identity.nextElementSibling?.contains(shareButton()) ?? false).toBe(true);
+    },
+  );
+
+  it('#280 en kopierad länk bekräftas i en ruta', async () => {
+    const share = showShare('match', 'copied');
+    fireEvent.click(shareButton());
+    expect(share).toHaveBeenCalledOnce();
+    expect(await screen.findByText(sv['share.copied'])).toBeTruthy();
+  });
+
+  it('#280 utan urklipp visar rutan adressen', async () => {
+    showShare('match', 'shown');
+    fireEvent.click(shareButton());
+    expect(await screen.findByText('https://pausljud.se/')).toBeTruthy();
+  });
+
+  it('#280 texterna finns på svenska och engelska', () => {
+    for (const key of ['share.app', 'share.text', 'share.copied'] as const) {
+      expect(sv[key]).toBeTruthy();
+      expect(en[key]).toBeTruthy();
+    }
+  });
+});
