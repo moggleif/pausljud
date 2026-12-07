@@ -33,6 +33,10 @@ async function offerInstall(page: Page) {
   });
 }
 
+/** Den gröna knappen Installera i toppraden, som ersatte raden (#290). */
+const installButton = (page: Page) =>
+  page.getByRole('banner').getByRole('button', { name: sv['install.button'], exact: true });
+
 async function accessibilityViolations(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(WCAG_AA).analyze();
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
@@ -568,7 +572,7 @@ test.describe('#224 installera som app', () => {
     await loggedIn(page);
     await page.goto('./');
     await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
-    await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+    await expect(installButton(page)).toHaveCount(0);
     await page.evaluate(() => {
       const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
         prompt: () => {
@@ -578,13 +582,50 @@ test.describe('#224 installera som app', () => {
       });
       window.dispatchEvent(event);
     });
-    await expect(page.getByText(sv['install.text'])).toBeVisible();
+    await expect(installButton(page)).toBeVisible();
     expect(await accessibilityViolations(page)).toEqual([]);
     await page.getByRole('button', { name: sv['install.button'], exact: true }).click();
     await expect
       .poll(() => page.evaluate(() => (window as { __prompted?: boolean }).__prompted))
       .toBe(true);
+    await expect(installButton(page)).toHaveCount(0);
+  });
+});
+
+test.describe('#290 Installera som liten grön knapp i toppraden', () => {
+  test.use(ANDROID);
+
+  test('#290 knappen är grön och står mellan dela och menyn, och raden finns inte', async ({
+    page,
+  }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    await offerInstall(page);
+    const install = installButton(page);
+    await expect(install).toBeVisible();
     await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+    const left = async (name: string) =>
+      (await page.getByRole('button', { name, exact: true }).boundingBox())!.x;
+    const share = await left(sv['share.app']);
+    const menu = await left(sv['nav.menu']);
+    const own = (await install.boundingBox())!;
+    expect(own.x).toBeGreaterThan(share);
+    expect(own.x).toBeLessThan(menu);
+    const banner = (await page.getByRole('banner').boundingBox())!;
+    expect(own.y + own.height).toBeLessThanOrEqual(banner.y + banner.height);
+    const green = await install.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const accent = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.backgroundColor = 'var(--accent)';
+      document.body.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    });
+    expect(green).toBe(accent);
+    expect(await accessibilityViolations(page)).toEqual([]);
   });
 });
 
@@ -602,7 +643,7 @@ test.describe('#284 Installera bara på mobilen, vid varje besök', () => {
     await dialog.getByRole('button', { name: sv['intro.later'] }).click();
     await offerInstall(page);
     await page.waitForTimeout(300);
-    await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+    await expect(installButton(page)).toHaveCount(0);
   });
 
   test.describe('på mobilen', () => {
@@ -619,13 +660,13 @@ test.describe('#284 Installera bara på mobilen, vid varje besök', () => {
       await expect(
         dialog.getByRole('button', { name: sv['install.button'], exact: true }),
       ).toBeVisible();
-      await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+      await expect(installButton(page)).toHaveCount(0);
       await dialog.getByRole('button', { name: sv['intro.later'] }).click();
-      await expect(page.getByText(sv['install.text'])).toBeVisible();
+      await expect(installButton(page)).toBeVisible();
       await expect(page.getByRole('button', { name: sv['install.dismiss'] })).toHaveCount(0);
       await page.reload();
       await offerInstall(page);
-      await expect(page.getByText(sv['install.text'])).toBeVisible();
+      await expect(installButton(page)).toBeVisible();
     });
   });
 });
@@ -726,7 +767,7 @@ test.describe('#239 intro vid första besöket', () => {
         .poll(() => page.evaluate(() => (window as { __prompts?: number }).__prompts))
         .toBe(1);
       await dialog.getByRole('button', { name: sv['intro.later'] }).click();
-      await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+      await expect(installButton(page)).toHaveCount(0);
     });
   });
 });
