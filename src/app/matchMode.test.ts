@@ -7,17 +7,29 @@ import {
 } from './matchMode';
 
 function fakeDocument() {
-  const listeners: (() => void)[] = [];
+  const listeners: { type: string; cb: () => void }[] = [];
+  const emit = (type: string) => listeners.filter((l) => l.type === type).forEach((l) => l.cb());
   return {
     visibilityState: 'visible' as DocumentVisibilityState,
-    addEventListener: (_: 'visibilitychange', cb: () => void) => listeners.push(cb),
+    fullscreenElement: null as object | null,
+    addEventListener: (type: 'visibilitychange' | 'fullscreenchange', cb: () => void) =>
+      listeners.push({ type, cb }),
     becomeVisible() {
       this.visibilityState = 'visible';
-      listeners.forEach((cb) => cb());
+      emit('visibilitychange');
     },
     hide() {
       this.visibilityState = 'hidden';
-      listeners.forEach((cb) => cb());
+      emit('visibilitychange');
+    },
+    enterFullscreen() {
+      this.fullscreenElement = {};
+      emit('fullscreenchange');
+    },
+    /** Escape, krysset eller annat sätt i webbläsaren (#286). */
+    leaveFullscreen() {
+      this.fullscreenElement = null;
+      emit('fullscreenchange');
     },
   };
 }
@@ -38,7 +50,7 @@ function setup(over: Partial<Parameters<typeof createMatchMode>[0]> = {}) {
   const doc = fakeDocument();
   const wake = fakeWakeLock();
   const activateAudio = vi.fn(async () => {});
-  const enterFullscreen = vi.fn(async () => {});
+  const enterFullscreen = vi.fn(async () => doc.enterFullscreen());
   const mode = createMatchMode({
     activateAudio,
     wakeLock: wake.lock,
@@ -176,5 +188,33 @@ describe('#260 avsluta matchläge', () => {
     await s.mode.start({ fullscreen: true });
     await s.mode.stop();
     expect(s.mode.active.value).toBe(false);
+  });
+});
+
+describe('#286 helskärm som lämnas i webbläsaren avslutar matchläget', () => {
+  it('#286 Escape ur helskärm avslutar matchläget och släpper skärmlåset', async () => {
+    const s = setup();
+    await s.mode.start({ fullscreen: true });
+    s.doc.leaveFullscreen();
+    await vi.waitFor(() => expect(s.mode.active.value).toBe(false));
+    expect(s.mode.awake.value).toBe(false);
+    expect(s.wake.released).toEqual([1]);
+  });
+
+  it('#286 matchläge utan helskärm ligger kvar vid fullscreenchange', async () => {
+    const s = setup();
+    await s.mode.start({ fullscreen: false });
+    s.doc.leaveFullscreen();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.mode.active.value).toBe(true);
+    expect(s.wake.released).toEqual([]);
+  });
+
+  it('#286 när helskärm nekas avslutas matchläget inte', async () => {
+    const s = setup({ enterFullscreen: () => Promise.reject(new Error('nej')) });
+    await s.mode.start({ fullscreen: true });
+    s.doc.leaveFullscreen();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.mode.active.value).toBe(true);
   });
 });

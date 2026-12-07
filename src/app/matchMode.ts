@@ -7,7 +7,8 @@ export interface WakeLockLike {
 
 interface DocumentLike {
   visibilityState: DocumentVisibilityState;
-  addEventListener(type: 'visibilitychange', listener: () => void): void;
+  fullscreenElement: unknown;
+  addEventListener(type: 'visibilitychange' | 'fullscreenchange', listener: () => void): void;
 }
 
 export interface MatchModeDeps {
@@ -33,6 +34,8 @@ const quietly = async (action?: () => Promise<unknown>) => {
 /**
  * Ett klick som förbereder webbläsaren inför matchen: ljud, vaken skärm och valfri
  * helskärm (#21). Skärmlåset släpps när fliken göms och begärs igen när den syns.
+ * Lämnas helskärmen med Escape, krysset eller annat sätt i webbläsaren avslutas ett
+ * matchläge som startades i helskärm (#286).
  */
 export function createMatchMode({
   activateAudio,
@@ -44,6 +47,7 @@ export function createMatchMode({
   const active = signal(false);
   const awake = signal(false);
   let lock: { release(): Promise<void> } | null = null;
+  let fullscreenMatch = false;
 
   const keepAwake = async () => {
     awake.value = await quietly(
@@ -58,6 +62,20 @@ export function createMatchMode({
     if (active.value && doc.visibilityState === 'visible') void keepAwake();
   });
 
+  const stop = async () => {
+    active.value = false;
+    fullscreenMatch = false;
+    awake.value = false;
+    const held = lock;
+    lock = null;
+    await quietly(held ? () => held.release() : undefined);
+    await quietly(exitFullscreen);
+  };
+
+  doc.addEventListener('fullscreenchange', () => {
+    if (fullscreenMatch && active.value && !doc.fullscreenElement) void stop();
+  });
+
   return {
     active,
     awake,
@@ -65,17 +83,10 @@ export function createMatchMode({
       active.value = true;
       await quietly(activateAudio);
       await keepAwake();
-      if (fullscreen) await quietly(enterFullscreen);
+      if (fullscreen && (await quietly(enterFullscreen))) fullscreenMatch = true;
     },
     /** Släpper den vakna skärmen och lämnar helskärm (#260). */
-    async stop() {
-      active.value = false;
-      awake.value = false;
-      const held = lock;
-      lock = null;
-      await quietly(held ? () => held.release() : undefined);
-      await quietly(exitFullscreen);
-    },
+    stop,
   };
 }
 
