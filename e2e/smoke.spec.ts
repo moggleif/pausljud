@@ -231,6 +231,23 @@ test.describe('#34 installera och använd offline', () => {
     const manifest = (await (await page.request.get(href!)).json()) as { display: string };
     expect(manifest.display).toBe('standalone');
   });
+  test('#278 manifestets PNG-ikoner går att hämta och har rätt storlek', async ({ page }) => {
+    await page.goto('./');
+    const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+    const manifest = (await (await page.request.get(href!)).json()) as {
+      icons: { src: string; sizes: string; type: string }[];
+    };
+    const png = manifest.icons.filter((icon) => icon.type === 'image/png');
+    expect(png.length).toBeGreaterThanOrEqual(3);
+    for (const icon of png) {
+      const response = await page.request.get(icon.src);
+      expect(response.ok()).toBe(true);
+      const bytes = await response.body();
+      // PNG-signaturen, och bredd och höjd i IHDR-blocket.
+      expect(bytes.subarray(1, 4).toString('latin1')).toBe('PNG');
+      expect(`${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`).toBe(icon.sizes);
+    }
+  });
 
   test('#34 appen startar utan internet efter första besöket', async ({ page, context }) => {
     await fakeSpotify(page);
