@@ -73,3 +73,18 @@ describe('#169 mallarnas lagknappar', () => {
     expect(goal?.away.hotkey).not.toBe(goal?.hotkey);
   });
 });
+
+describe('#263 bandy får timeout', () => {
+  it('#263 bandymallen har en timeout-knapp före paus', () => {
+    const ids = templateButtons('bandy').map((b) => b.builtIn);
+    expect(ids).toContain('timeout');
+    expect(ids.indexOf('timeout')).toBe(ids.indexOf('break') - 1);
+  });
+
+  it('#263 en sparad bandyprofil utan timeout ändras inte', () => {
+    const buttons = templateButtons('bandy').filter((b) => b.builtIn !== 'timeout');
+    const tracks = presetTracks(buttons);
+    const parsed = parseProfile({ schemaVersion: SCHEMA_VERSION, id: 'p', buttons, tracks });
+    expect(parsed.buttons.map((b) => b.builtIn)).not.toContain('timeout');
+  });
+});

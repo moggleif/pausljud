@@ -123,6 +123,7 @@ const TEMPLATES: Record<Sport, readonly Template[]> = {
     second('corner', { icon: '🚩', hotkey: 'h' }, PRESET_CORNER),
     penalty,
     win,
+    timeout,
     pause,
   ]),
   floorball: aroundMatch([{ ...goal, icon: '🏑' }, penalty, win, timeout, pause]),
