@@ -1,4 +1,5 @@
 import type { ReadonlySignal } from '@preact/signals';
+import type { SportNames } from '../../app/profiles';
 import type { Sport } from '../../model/templates';
 import { useI18n } from '../i18nContext';
 
@@ -10,8 +11,10 @@ interface ProfileRef {
 /** Det som profilvalet behöver (#32). */
 export interface ProfilesControl {
   profiles: ReadonlySignal<ProfileRef[]>;
-  active: ReadonlySignal<ProfileRef>;
-  add(name: string, sport: Sport | null): void;
+  active: ReadonlySignal<ProfileRef & { sport?: Sport }>;
+  add(name: string): void;
+  /** Sporten i profilkortet, som i guiden (#267). */
+  useSport(sport: Sport | null, names: SportNames): void;
   rename(name: string): void;
   copy(name: string): void;
   remove(): void;

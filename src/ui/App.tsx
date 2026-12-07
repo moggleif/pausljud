@@ -17,7 +17,6 @@ import { LazyGuide } from './guide/LazyGuide';
 import type { GuideControl } from '../app/guide';
 import type { IncomingShareControl } from '../app/incomingShare';
 import { LazyIncomingShare } from './LazyIncomingShare';
-import type { Sport } from '../model/templates';
 import type { IntroControl } from '../app/intro';
 import type { InstallControl } from '../app/install';
 import type { LoadedSpotify } from './panelTypes';
@@ -75,7 +74,7 @@ export interface AppProps {
   /** Leta efter en ny version från namnet (#228). */
   update?: { check: () => void; message: ReadonlySignal<UpdateMessage | null> };
   /** Profilerna (#32), och sporten från guiden (#241). */
-  profiles?: ProfilesControl & { useSport(sport: Sport, name: string): void };
+  profiles?: ProfilesControl;
   /** Erbjudandet att installera som app (#224). */
   install?: InstallControl;
   /** Introt vid första besöket (#239). */

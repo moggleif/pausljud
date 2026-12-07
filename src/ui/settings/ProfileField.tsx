@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
-import { SPORTS, type Sport } from '../../model/templates';
 import { useI18n } from '../i18nContext';
 import { ProfileSelect, type ProfilesControl } from './ProfileSelect';
+import { sportNames } from './sportNames';
+import { SportField } from './SportField';
 
 function RemoveProfile({ control }: { control: ProfilesControl }) {
   const { t } = useI18n();
@@ -36,38 +37,6 @@ function RemoveProfile({ control }: { control: ProfilesControl }) {
   );
 }
 
-/** Ny profil, med standardknapparna eller en sports mall (#33). */
-function NewProfile({ control }: { control: ProfilesControl }) {
-  const { t } = useI18n();
-  const [sport, setSport] = useState<Sport | null>(null);
-  return (
-    <>
-      <div class="field">
-        <label for="profile-template">{t('profile.template')}</label>
-        <select
-          id="profile-template"
-          value={sport ?? ''}
-          onChange={(e) => setSport(SPORTS.find((s) => s === e.currentTarget.value) ?? null)}
-        >
-          <option value="">{t('profile.template.default')}</option>
-          {SPORTS.map((s) => (
-            <option key={s} value={s}>
-              {t(`template.${s}`)}
-            </option>
-          ))}
-        </select>
-      </div>
-      <button
-        type="button"
-        class="secondary"
-        onClick={() => control.add(sport ? t(`template.${sport}`) : t('profile.new'), sport)}
-      >
-        {t('profile.add')}
-      </button>
-    </>
-  );
-}
-
 /** Välj, skapa, byt namn på, kopiera och ta bort profiler. */
 export function ProfileField({
   control,
@@ -91,8 +60,15 @@ export function ProfileField({
           onInput={(e) => control.rename(e.currentTarget.value)}
         />
       </div>
+      <SportField
+        id="profile-sport"
+        sport={active.sport ?? null}
+        onChange={(sport) => control.useSport(sport, sportNames(t))}
+      />
       <div class="row">
-        <NewProfile control={control} />
+        <button type="button" class="secondary" onClick={() => control.add(t('profile.new'))}>
+          {t('profile.add')}
+        </button>
         <button
           type="button"
           class="secondary"

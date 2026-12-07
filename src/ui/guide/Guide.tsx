@@ -3,18 +3,21 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GuideControl, GuideStep } from '../../app/guide';
 import type { SettingsControl } from '../../app/settings';
-import { SPORTS, type Sport } from '../../model/templates';
+import type { SportNames } from '../../app/profiles';
+import type { Sport } from '../../model/templates';
 import { useI18n } from '../i18nContext';
 import type { LoadedSpotify } from '../panelTypes';
 import { PlaybackCard } from '../PlaybackCard';
 import { SpotifyCard, type SpotifyCardSession } from '../SpotifyCard';
 import { FadeField, LanguageField, TeamField, VolumeField } from '../settings/SettingsView';
+import { SportField } from '../settings/SportField';
+import { sportNames } from '../settings/sportNames';
 
 export interface GuideProps {
   guide: GuideControl;
   settings: SettingsControl;
   /** Sporten byter knapparna (#241). */
-  profiles: { useSport(sport: Sport, name: string): void };
+  profiles: { useSport(sport: Sport | null, names: SportNames): void };
   spotify: Signal<LoadedSpotify | null>;
   pendingSession: SpotifyCardSession;
   clientId: () => string;
@@ -61,33 +64,6 @@ function SpotifyStep(props: GuideProps) {
   );
 }
 
-function SportField({
-  sport,
-  onChange,
-}: {
-  sport: Sport | null;
-  onChange: (s: Sport | null) => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <div class="field">
-      <label for="guide-sport">{t('guide.sport')}</label>
-      <select
-        id="guide-sport"
-        value={sport ?? ''}
-        onChange={(e) => onChange(SPORTS.find((s) => s === e.currentTarget.value) ?? null)}
-      >
-        <option value="">{t('profile.template.default')}</option>
-        {SPORTS.map((s) => (
-          <option key={s} value={s}>
-            {t(`template.${s}`)}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 function ReadingStep() {
   const { t } = useI18n();
   return (
@@ -116,7 +92,7 @@ function StepContent({ step, props, sport, setSport }: StepProps) {
     source: () => <SourceStep guide={props.guide} />,
     spotify: () => <SpotifyStep {...props} />,
     local: () => <p>{t('guide.local.text')}</p>,
-    sport: () => <SportField sport={sport} onChange={setSport} />,
+    sport: () => <SportField id="guide-sport" sport={sport} onChange={setSport} />,
     teams: () => (
       <>
         <TeamField control={settings} side="home" />
@@ -203,9 +179,7 @@ export function Guide(props: GuideProps) {
   useEffect(() => heading.current?.focus(), [step]);
   const note = NOTES[step];
   const onSave =
-    step === 'sport' && sport
-      ? () => props.profiles.useSport(sport, t(`template.${sport}`))
-      : undefined;
+    step === 'sport' && sport ? () => props.profiles.useSport(sport, sportNames(t)) : undefined;
   return (
     <div class="guide" role="dialog" aria-modal="true" aria-label={t('guide.title')}>
       <div class="guide-head">
