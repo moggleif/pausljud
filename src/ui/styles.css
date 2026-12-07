@@ -1016,26 +1016,10 @@ label.inline {
 }
 
 /* Raden som erbjuder att installera som app (#224). */
-.install-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 12px 0 0;
-  padding: 8px 12px;
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
-}
-
-.install-text {
-  flex: 1 1 12rem;
-  margin: 0;
-}
-
-.install-hint {
-  flex-basis: 100%;
-  margin: 0;
+/* Installera, en liten grön knapp mellan dela och menyn (#290). */
+.install-button {
+  padding: 6px 12px;
+  font-size: 0.9rem;
 }
 
 /* Introt vid första besöket, som i Libell (#239). */

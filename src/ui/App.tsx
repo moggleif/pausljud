@@ -12,7 +12,6 @@ import type { BrowserReport } from '../browser/check';
 import { AboutPage } from './AboutPage';
 import { Footer } from './Footer';
 import type { ShareOutcome } from '../app/shareApp';
-import { InstallRow } from './InstallRow';
 import { LazyIntro } from './LazyIntro';
 import { LazyGuide } from './guide/LazyGuide';
 import type { GuideControl } from '../app/guide';
@@ -233,7 +232,7 @@ function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
 }
 
 /** Introt hämtas bara när det ska visas (#239). */
-/** Introt eller guiden ligger över appen. Raden Installera väntar då, som i Libell (#284). */
+/** Introt eller guiden ligger över appen. Installera väntar då, som i Libell (#284). */
 const overlayOpen = ({ intro, guide }: Pick<AppProps, 'intro' | 'guide'>) =>
   intro?.open.value === true || guide?.isOpen.value === true;
 
@@ -295,8 +294,8 @@ export function App(props: AppProps) {
           update={props.update}
           intro={props.guide && { show: props.guide.open, done: props.guide.done.value }}
           share={props.share}
+          install={overlayOpen(props) ? undefined : props.install}
         />
-        {props.install && !overlayOpen(props) && <InstallRow control={props.install} />}
         <main>
           <StorageState storage={storage} />
           <ViewContent view={view} props={props} target={target} go={go} editing={editing} />

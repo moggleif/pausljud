@@ -1,6 +1,7 @@
 import type { ReadonlySignal } from '@preact/signals';
 import type { UpdateMessage } from '../app/appUpdate';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { InstallControl } from '../app/install';
 import type { ShareOutcome } from '../app/shareApp';
 import { useI18n } from './i18nContext';
 
@@ -18,6 +19,8 @@ interface TopBarProps {
   update?: { check: () => void; message: ReadonlySignal<UpdateMessage | null> };
   /** Visa introduktionen i menyn. Grön tills guiden gåtts igenom till slut (#243). */
   intro?: { show: () => void; done: boolean };
+  /** Installera som app, en liten grön knapp mellan dela och menyn (#290). */
+  install?: Pick<InstallControl, 'kind' | 'install'>;
   /** Dela Pausljud, som i Libell (#280). */
   share?: { share: () => Promise<ShareOutcome>; url: string };
 }
@@ -59,6 +62,31 @@ function ShareButton({ share }: { share: NonNullable<TopBarProps['share']> }) {
         {toast}
       </p>
     </div>
+  );
+}
+
+/** Installera, när det går. På iOS visar knappen hjälpen om Lägg till på hemskärmen (#290). */
+function InstallButton({ install }: { install: NonNullable<TopBarProps['install']> }) {
+  const { t } = useI18n();
+  const [hint, setHint] = useState(false);
+  if (install.kind.value === null) return null;
+  return (
+    <>
+      <button
+        type="button"
+        class="primary install-button"
+        onClick={() => {
+          if (install.install() === 'hint') setHint(!hint);
+        }}
+      >
+        {t('install.button')}
+      </button>
+      {hint && (
+        <p class="update-message" role="status">
+          {t('install.hint')}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -194,7 +222,8 @@ function CloseButton({ onNavigate }: Pick<TopBarProps, 'onNavigate'>) {
  * Namnet med versionen till vänster. I matchvyn en meny till höger, i de andra vyerna
  * ✕ tillbaka till matchen (#218). Språket väljs i Inställningar (#265).
  */
-export function TopBar({ view, onNavigate, version, update, intro, share }: TopBarProps) {
+export function TopBar(props: TopBarProps) {
+  const { view, onNavigate, version, update, intro, share, install } = props;
   const { t } = useI18n();
   // Under matchen behövs bara menyn, så att knapparna får plats (#183).
   const compact = view === 'match';
@@ -204,13 +233,14 @@ export function TopBar({ view, onNavigate, version, update, intro, share }: TopB
         <Identity version={version} update={update} share={share} />
         {!compact && <p class="tagline">{t('app.tagline')}</p>}
       </div>
-      {compact ? (
-        <Menu onNavigate={onNavigate} intro={intro} />
-      ) : (
-        <div class="topbar-actions">
+      <div class="topbar-actions">
+        {install && <InstallButton install={install} />}
+        {compact ? (
+          <Menu onNavigate={onNavigate} intro={intro} />
+        ) : (
           <CloseButton onNavigate={onNavigate} />
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 }
