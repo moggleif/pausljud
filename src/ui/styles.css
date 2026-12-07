@@ -508,9 +508,14 @@ footer {
   gap: 16px;
 }
 
-/* Ett långt lagnamn får inte göra kolumnen bredare (#257). */
+/* Ett långt lagnamn får inte göra kolumnen bredare (#257). Rubrikerna delar rad i rutnätet,
+   så att knapparna står i jämnhöjd även när ett namn radbryts (#272). */
 .match-group {
   min-width: 0;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
 }
 
 .match-group h2 {
@@ -519,7 +524,9 @@ footer {
   color: var(--muted);
   min-height: 2rem;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  align-self: start;
 }
 
 /* Rubriken med knappen som ändrar lagnamnet (#187). Alltid en rad, så att Hemma och
@@ -527,7 +534,8 @@ footer {
 .group-head {
   display: flex;
   flex-wrap: nowrap;
-  align-items: center;
+  align-items: flex-start;
+  align-self: start;
   gap: 4px 8px;
   margin: 0 0 8px;
 }
@@ -541,9 +549,15 @@ footer {
   display: block;
   line-height: 2rem;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+/* Lagnamnet på en egen rad, helt och radbrutet, och tomt där laget saknar namn (#272). */
+.team-name {
+  display: block;
+  min-height: 1.4em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--text);
 }
 
 .group-head .edit-team {
@@ -630,6 +644,10 @@ footer {
   .match-group-general {
     grid-column: 1 / -1;
     order: 1;
+  }
+
+  .match-group-general .team-name {
+    display: none;
   }
 
   .match-buttons {

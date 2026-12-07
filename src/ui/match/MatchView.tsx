@@ -98,6 +98,11 @@ function TeamEditor(props: TeamProps) {
   );
 }
 
+/** Lagnamnet på en egen rad under Hemma eller Borta, helt och hållet (#272). */
+function TeamName({ team }: { team: string }) {
+  return <span class="team-name">{team}</span>;
+}
+
 interface GroupHeadingProps {
   group: Column;
   profile: Profile;
@@ -107,8 +112,16 @@ interface GroupHeadingProps {
 function GroupHeading({ group, profile, onTeamChange }: GroupHeadingProps) {
   const { t } = useI18n();
   const team = { home: profile.homeTeam, general: '', away: profile.awayTeam }[group];
+  // En rad för lagnamnen när något lag har namn, tom där namnet saknas, så att knapparna
+  // står i jämnhöjd (#272).
+  const nameLine = profile.homeTeam !== '' || profile.awayTeam !== '';
   const label = t(`match.group.${group}`);
-  const heading = <h2 id={`group-${group}`}>{team ? `${label} · ${team}` : label}</h2>;
+  const heading = (
+    <h2 id={`group-${group}`} aria-label={team ? `${label} · ${team}` : undefined}>
+      {label}
+      {nameLine && <TeamName team={team} />}
+    </h2>
+  );
   if (group === 'general' || !onTeamChange) return heading;
   return (
     <div class="group-head">
