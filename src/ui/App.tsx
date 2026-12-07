@@ -233,6 +233,10 @@ function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
 }
 
 /** Introt hämtas bara när det ska visas (#239). */
+/** Introt eller guiden ligger över appen. Raden Installera väntar då, som i Libell (#284). */
+const overlayOpen = ({ intro, guide }: Pick<AppProps, 'intro' | 'guide'>) =>
+  intro?.open.value === true || guide?.isOpen.value === true;
+
 function FirstVisit({
   intro,
   install,
@@ -292,7 +296,7 @@ export function App(props: AppProps) {
           intro={props.guide && { show: props.guide.open, done: props.guide.done.value }}
           share={props.share}
         />
-        {props.install && <InstallRow control={props.install} />}
+        {props.install && !overlayOpen(props) && <InstallRow control={props.install} />}
         <main>
           <StorageState storage={storage} />
           <ViewContent view={view} props={props} target={target} go={go} editing={editing} />

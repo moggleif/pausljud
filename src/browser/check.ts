@@ -115,7 +115,7 @@ export function isIos(env: BrowserEnv): boolean {
 }
 
 /** Mobil om webbläsaren säger det på något sätt, eftersom vissa låtsas vara datorer. */
-function isMobile(env: BrowserEnv): boolean {
+export function isMobile(env: BrowserEnv): boolean {
   return env.mobile === true || MOBILE_USER_AGENT.test(env.userAgent) || isIpad(env);
 }
 
