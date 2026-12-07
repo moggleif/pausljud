@@ -1,6 +1,7 @@
 import type { ReadonlySignal } from '@preact/signals';
 import type { UpdateMessage } from '../app/appUpdate';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ShareOutcome } from '../app/shareApp';
 import { useI18n } from './i18nContext';
 
 export type View = 'match' | 'buttons' | 'settings' | 'about';
@@ -17,10 +18,52 @@ interface TopBarProps {
   update?: { check: () => void; message: ReadonlySignal<UpdateMessage | null> };
   /** Visa introduktionen i menyn. Grön tills guiden gåtts igenom till slut (#243). */
   intro?: { show: () => void; done: boolean };
+  /** Dela Pausljud, som i Libell (#280). */
+  share?: { share: () => Promise<ShareOutcome>; url: string };
+}
+
+const TOAST_MS = 3_000;
+
+/** Dela-knappen efter namnet, och en kort ruta när länken kopierats eller ska visas (#280). */
+function ShareButton({ share }: { share: NonNullable<TopBarProps['share']> }) {
+  const { t } = useI18n();
+  const [toast, setToast] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const onClick = async () => {
+    const outcome = await share.share();
+    if (outcome === 'shared') return;
+    setToast(outcome === 'copied' ? t('share.copied') : share.url);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), TOAST_MS);
+  };
+  return (
+    <div class="share">
+      <button
+        type="button"
+        class="secondary share-button"
+        aria-label={t('share.app')}
+        title={t('share.app')}
+        onClick={() => void onClick()}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="18" cy="5" r="2.5" />
+            <circle cx="6" cy="12" r="2.5" />
+            <circle cx="18" cy="19" r="2.5" />
+            <path d="M8.2 10.7 15.8 6.3M8.2 13.3l7.6 4.4" />
+          </g>
+        </svg>
+      </button>
+      <p class="update-message" role="status">
+        {toast}
+      </p>
+    </div>
+  );
 }
 
 /** Namnet och versionen. Med uppdatering är de en knapp som letar efter en ny version (#228). */
-function Identity({ version, update }: Pick<TopBarProps, 'version' | 'update'>) {
+function Name({ version, update }: Pick<TopBarProps, 'version' | 'update'>) {
   const { t } = useI18n();
   const versionLine = version && <span class="version">{version}</span>;
   if (!update) {
@@ -31,19 +74,32 @@ function Identity({ version, update }: Pick<TopBarProps, 'version' | 'update'>) 
       </h1>
     );
   }
-  const message = update.message.value;
   // Det synliga namnet och versionen ingår i knappens namn, så att röststyrning hittar den.
   return (
+    <h1 class="identity">
+      <button type="button" class="identity-button" onClick={update.check}>
+        <span class="name">{t('app.title')}</span> {versionLine}
+        <span class="visually-hidden"> {t('update.check')}</span>
+      </button>
+    </h1>
+  );
+}
+
+/** Namnet, med dela-knappen direkt efter (#280), och meddelandet om uppdateringen under. */
+function Identity({ version, update, share }: Pick<TopBarProps, 'version' | 'update' | 'share'>) {
+  const { t } = useI18n();
+  const message = update?.message.value;
+  return (
     <>
-      <h1 class="identity">
-        <button type="button" class="identity-button" onClick={update.check}>
-          <span class="name">{t('app.title')}</span> {versionLine}
-          <span class="visually-hidden"> {t('update.check')}</span>
-        </button>
-      </h1>
-      <p role="status" class="update-message">
-        {message && t(`update.${message}`)}
-      </p>
+      <div class="identity-row">
+        <Name version={version} update={update} />
+        {share && <ShareButton share={share} />}
+      </div>
+      {update && (
+        <p role="status" class="update-message">
+          {message && t(`update.${message}`)}
+        </p>
+      )}
     </>
   );
 }
@@ -138,14 +194,14 @@ function CloseButton({ onNavigate }: Pick<TopBarProps, 'onNavigate'>) {
  * Namnet med versionen till vänster. I matchvyn en meny till höger, i de andra vyerna
  * ✕ tillbaka till matchen (#218). Språket väljs i Inställningar (#265).
  */
-export function TopBar({ view, onNavigate, version, update, intro }: TopBarProps) {
+export function TopBar({ view, onNavigate, version, update, intro, share }: TopBarProps) {
   const { t } = useI18n();
   // Under matchen behövs bara menyn, så att knapparna får plats (#183).
   const compact = view === 'match';
   return (
     <header class={compact ? 'topbar compact' : 'topbar'}>
       <div>
-        <Identity version={version} update={update} />
+        <Identity version={version} update={update} share={share} />
         {!compact && <p class="tagline">{t('app.tagline')}</p>}
       </div>
       {compact ? (

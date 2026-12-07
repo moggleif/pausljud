@@ -15,6 +15,7 @@ import { notReadyBackend } from './audio/notReady';
 import { createSelector } from './audio/selection';
 import { browserEnvFromWindow, checkBrowser, isIos, type BrowserReport } from './browser/check';
 import { createInstallOffer } from './app/install';
+import { appUrl, shareApp } from './app/shareApp';
 import { createIntro } from './app/intro';
 import { createIncomingShare } from './app/incomingShare';
 import { shareCodeIn } from './io/shareCode';
@@ -351,7 +352,7 @@ function browserParts(win: Window, store: KeyValueStore, appStore: AppStore) {
 function browserFileTarget(win: Window): FileTarget {
   const nav = win.navigator;
   return {
-    share: typeof nav.share === 'function' ? (data) => nav.share(data) : undefined,
+    share: canShare(nav) ? (data) => nav.share(data) : undefined,
     canShare: typeof nav.canShare === 'function' ? (data) => nav.canShare(data) : undefined,
     download: (name, blob) => {
       const link = win.document.createElement('a');
@@ -437,7 +438,7 @@ async function shareProfileLink(win: Window, appStore: AppStore) {
   const link = await encodeShareLink(win.location.href, file);
   const nav = win.navigator;
   return deliverLink(link, {
-    share: typeof nav.share === 'function' ? (data) => nav.share(data) : undefined,
+    share: canShare(nav) ? (data) => nav.share(data) : undefined,
     copy: (text) => nav.clipboard.writeText(text),
   });
 }
@@ -499,6 +500,26 @@ async function spotifyParts(loader: Loader) {
   return parts;
 }
 
+/** Web Share finns, vilket det oftast inte gör på datorn (#280). */
+const canShare = (nav: Navigator) => typeof (nav as { share?: unknown }).share === 'function';
+
+/** Dela Pausljud med telefonens delningsmeny eller urklippet (#280). */
+function createAppShare(win: Window, t: I18n['t']) {
+  const nav = win.navigator;
+  const url = appUrl(win.location.href);
+  return {
+    url,
+    share: () =>
+      shareApp(
+        {
+          share: canShare(nav) ? (data) => nav.share(data) : undefined,
+          writeText: 'clipboard' in nav ? (text) => nav.clipboard.writeText(text) : undefined,
+        },
+        { title: t('app.title'), text: t('share.text'), url },
+      ),
+  };
+}
+
 /** Kopplar ihop hela appen och visar den i `root`. */
 function startApp(win: Window, root: HTMLElement) {
   const store = createLocalStore(browserStorage(win));
@@ -521,6 +542,7 @@ function startApp(win: Window, root: HTMLElement) {
         redirectUri={redirectUriFor(win.location.href)}
         {...identity(win, { engine, enginePlaying, mode: match.mode })}
         copyText={(text) => win.navigator.clipboard.writeText(text)}
+        share={createAppShare(win, i18n.t)}
         storage={appStore}
         match={match}
         settings={createSettingsControl(appStore)}

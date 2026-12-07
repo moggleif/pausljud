@@ -11,6 +11,7 @@ import type { UpdateMessage } from '../app/appUpdate';
 import type { BrowserReport } from '../browser/check';
 import { AboutPage } from './AboutPage';
 import { Footer } from './Footer';
+import type { ShareOutcome } from '../app/shareApp';
 import { InstallRow } from './InstallRow';
 import { LazyIntro } from './LazyIntro';
 import { LazyGuide } from './guide/LazyGuide';
@@ -40,6 +41,8 @@ import type { Persistence } from '../storage/persist';
 export type { LoadedSpotify } from './panelTypes';
 
 export interface AppProps {
+  /** Dela Pausljud från toppraden (#280). */
+  share?: { share: () => Promise<ShareOutcome>; url: string };
   report: Signal<BrowserReport | null>;
   /** Spotify-delen, eller null innan den laddats. */
   spotify: Signal<LoadedSpotify | null>;
@@ -287,6 +290,7 @@ export function App(props: AppProps) {
           version={props.version ?? ''}
           update={props.update}
           intro={props.guide && { show: props.guide.open, done: props.guide.done.value }}
+          share={props.share}
         />
         {props.install && <InstallRow control={props.install} />}
         <main>

@@ -125,6 +125,18 @@ h2 {
   flex-direction: column;
 }
 
+/* Dela-knappen direkt efter namnet, som i Libell (#280). */
+.identity-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-button {
+  display: inline-flex;
+  padding: 10px;
+}
+
 .identity-button {
   display: flex;
   flex-direction: column;
