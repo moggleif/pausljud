@@ -330,6 +330,43 @@ test.describe('#257 Hemma och Borta i jämnhöjd', () => {
   });
 });
 
+test.describe('#272 lagnamnen på egen rad', () => {
+  test('#272 ett långt lagnamn syns helt på en egen rad, och den andra sidan får en tom rad', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await openSettings(page);
+    const long = 'Frillesås-Sunvära IF Ungdom Pojkar 2014 Blå';
+    await page.getByLabel(sv['settings.homeTeam']).fill(long);
+    await page.getByRole('button', { name: sv['nav.close'] }).click();
+    const home = page.getByRole('region', { name: new RegExp(`^${sv['match.group.home']}`) });
+    const away = page.getByRole('region', { name: new RegExp(`^${sv['match.group.away']}`) });
+    const name = home.locator('.team-name');
+    await expect(name).toHaveText(new RegExp(long));
+    // Hela namnet syns: inget kortas av, och raden står under Hemma.
+    const box = await name.evaluate((el) => ({
+      clipped:
+        el.scrollWidth > el.clientWidth ||
+        el.closest('h2')!.scrollWidth > el.closest('h2')!.clientWidth,
+      below: el.getBoundingClientRect().top >= el.closest('h2')!.getBoundingClientRect().top + 8,
+    }));
+    expect(box).toEqual({ clipped: false, below: true });
+    // Borta har en tom rad, så att knapparna står i jämnhöjd.
+    await expect(away.locator('.team-name')).toHaveText('');
+    const top = async (region: typeof home) =>
+      Math.round(
+        await region
+          .locator('.match-button')
+          .first()
+          .evaluate((el) => el.getBoundingClientRect().top),
+      );
+    expect(await top(away)).toBe(await top(home));
+  });
+});
+
 test.describe('#260 avsluta matchläge', () => {
   test('#260 matchläget startas och avslutas i matchvyn', async ({ page }) => {
     await fakeSpotify(page);

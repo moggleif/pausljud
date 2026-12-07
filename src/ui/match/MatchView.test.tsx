@@ -275,3 +275,43 @@ describe('#187 byt lagnamn direkt i matchvyn', () => {
     ).toBeNull();
   });
 });
+
+describe('#272 lagnamnen på egen rad i matchvyn', () => {
+  function showTeams(homeTeam: string, awayTeam: string) {
+    renderWithI18n(
+      <MatchView
+        profile={{ ...profile(buttons), homeTeam, awayTeam }}
+        playing={null}
+        onPress={vi.fn()}
+      />,
+    );
+  }
+  const heading = (group: 'home' | 'general' | 'away') =>
+    region(group).getByRole('heading', { level: 2 });
+  /** Raden under Hemma, Allmänt eller Borta, där lagnamnet står. */
+  const nameLine = (group: 'home' | 'general' | 'away') =>
+    heading(group).querySelector<HTMLElement>('.team-name');
+
+  it('#272 lagnamnet står på en egen rad under Hemma, med hela namnet', () => {
+    const long = 'Frillesås-Sunvära IF Ungdom Pojkar 2014 Blå';
+    showTeams(long, 'Örnarna');
+    expect(heading('home').firstChild?.textContent).toBe(sv['match.group.home']);
+    expect(nameLine('home')?.textContent).toContain(long);
+    expect(nameLine('away')?.textContent).toContain('Örnarna');
+    expect(
+      screen.getByRole('heading', { name: `${sv['match.group.home']} · ${long}` }),
+    ).toBeTruthy();
+  });
+
+  it('#272 utan namn på ena sidan får den sidan en tom rad', () => {
+    showTeams('Vikingarna', '');
+    expect(nameLine('away')).not.toBeNull();
+    expect(nameLine('away')?.textContent).toBe('');
+    expect(screen.getByRole('heading', { name: sv['match.group.away'] })).toBeTruthy();
+  });
+
+  it('#272 utan namn på båda sidor finns ingen namnrad', () => {
+    showTeams('', '');
+    expect(document.querySelectorAll('.team-name')).toHaveLength(0);
+  });
+});
