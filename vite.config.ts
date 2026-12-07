@@ -3,7 +3,8 @@ import preact from '@preact/preset-vite';
 import type { Plugin } from 'vite';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { MANIFEST } from './src/pwa/manifest';
+import sharp from 'sharp';
+import { MANIFEST, PNG_ICONS } from './src/pwa/manifest';
 import { withCsp } from './src/security/csp';
 import { readFileSync } from 'node:fs';
 import { localVersion } from './scripts/version/version';
@@ -34,6 +35,20 @@ const SW_SOURCE = fileURLToPath(new URL('./src/pwa/sw.ts', import.meta.url));
 const SW_FILE = 'sw.js';
 const MANIFEST_FILE = 'manifest.webmanifest';
 const BUILD_PLACEHOLDER = '__PAUSLJUD_BUILD__';
+const ICON_SOURCE = fileURLToPath(new URL('./public/icon.svg', import.meta.url));
+
+/** En PNG-ikon ritad från icon.svg på appens bakgrund, så att repot förblir text (#278). */
+async function renderIcon(svg: Buffer, size: number, padding: number): Promise<Buffer> {
+  const inner = Math.round(size * (1 - 2 * padding));
+  const offset = Math.round((size - inner) / 2);
+  const art = await sharp(svg, { density: 384 }).resize(inner, inner).png().toBuffer();
+  return sharp({
+    create: { width: size, height: size, channels: 4, background: MANIFEST.background_color },
+  })
+    .composite([{ input: art, top: offset, left: offset }])
+    .png()
+    .toBuffer();
+}
 
 /**
  * Installerbar app som startar utan internet (#34): manifestet, länken till det och
@@ -42,8 +57,16 @@ const BUILD_PLACEHOLDER = '__PAUSLJUD_BUILD__';
 const progressiveWebApp = (): Plugin => ({
   name: 'pausljud-pwa',
   apply: 'build',
-  buildStart() {
+  async buildStart() {
     this.emitFile({ type: 'chunk', id: SW_SOURCE, fileName: SW_FILE });
+    const svg = readFileSync(ICON_SOURCE);
+    for (const { file, size, padding } of PNG_ICONS) {
+      this.emitFile({
+        type: 'asset',
+        fileName: file,
+        source: await renderIcon(svg, size, padding),
+      });
+    }
     this.emitFile({
       type: 'asset',
       fileName: MANIFEST_FILE,
