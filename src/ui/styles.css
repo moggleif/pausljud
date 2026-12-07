@@ -1018,8 +1018,8 @@ label.inline {
 /* Raden som erbjuder att installera som app (#224). */
 /* Installera, en liten grön knapp mellan dela och menyn (#290). */
 .install-button {
-  padding: 6px 12px;
-  font-size: 0.9rem;
+  display: inline-flex;
+  padding: 10px;
 }
 
 /* Introt vid första besöket, som i Libell (#239). */
