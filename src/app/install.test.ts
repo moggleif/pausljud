@@ -3,11 +3,12 @@ import { memoryStore } from '../test/memoryStore';
 import { createInstallOffer, type InstallEnv } from './install';
 
 /** Ett fönster i miniatyr som kan skicka webbläsarens installationshändelser. */
-function fakeEnv(over: Partial<Pick<InstallEnv, 'standalone' | 'ios'>> = {}) {
+function fakeEnv(over: Partial<Pick<InstallEnv, 'standalone' | 'ios' | 'mobile'>> = {}) {
   const listeners = new Map<string, ((event: Event) => void)[]>();
   const env: InstallEnv = {
     standalone: false,
     ios: false,
+    mobile: true,
     ...over,
     addEventListener: (type, listener) => {
       listeners.set(type, [...(listeners.get(type) ?? []), listener]);
@@ -64,12 +65,21 @@ describe('#224 installera som app', () => {
     expect(offer.visible.value).toBe(true);
   });
 
-  it('#224 ✕ döljer raden även efter omladdning', () => {
+  // ✕ togs bort i #284: raden visas vid varje besök tills appen är installerad.
+  it('#284 raden kan inte döljas och visas igen vid nästa besök', () => {
     const store = memoryStore();
     const offer = createInstallOffer(fakeEnv({ ios: true }).env, store);
-    offer.dismiss();
-    expect(offer.visible.value).toBe(false);
+    expect('dismiss' in offer).toBe(false);
+    expect(offer.visible.value).toBe(true);
     const reloaded = createInstallOffer(fakeEnv({ ios: true }).env, store);
-    expect(reloaded.visible.value).toBe(false);
+    expect(reloaded.visible.value).toBe(true);
+  });
+
+  it('#284 på datorn erbjuds ingen installation, även när webbläsaren erbjuder den', () => {
+    const desktop = fakeEnv({ mobile: false });
+    const offer = createInstallOffer(desktop.env, memoryStore());
+    desktop.offerPrompt();
+    expect(offer.kind.value).toBeNull();
+    expect(offer.visible.value).toBe(false);
   });
 });

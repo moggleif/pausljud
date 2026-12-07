@@ -12,6 +12,27 @@ import { collectErrors, fakeSpotify, loggedIn } from './fakeSpotify';
 /** WCAG 2.1 nivå A och AA, inklusive kontrast som inte kan mätas i jsdom (#93). */
 const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
+/** En Android-telefon, där Installera erbjuds (#284). */
+const ANDROID = {
+  userAgent:
+    'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+};
+
+/** Som när webbläsaren erbjuder installation. Räknar hur många gånger frågan visas. */
+async function offerInstall(page: Page) {
+  await page.evaluate(() => {
+    const w = window as { __prompts?: number };
+    w.__prompts ??= 0;
+    const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: () => {
+        w.__prompts! += 1;
+        return Promise.resolve();
+      },
+    });
+    window.dispatchEvent(event);
+  });
+}
+
 async function accessibilityViolations(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(WCAG_AA).analyze();
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
@@ -537,6 +558,9 @@ test.describe('#222 Om Pausljud', () => {
 });
 
 test.describe('#224 installera som app', () => {
+  // Installera erbjuds bara på mobilen sedan #284.
+  test.use(ANDROID);
+
   test('#224 när webbläsaren erbjuder installation visas raden, och Installera visar frågan', async ({
     page,
   }) => {
@@ -561,6 +585,48 @@ test.describe('#224 installera som app', () => {
       .poll(() => page.evaluate(() => (window as { __prompted?: boolean }).__prompted))
       .toBe(true);
     await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+  });
+});
+
+test.describe('#284 Installera bara på mobilen, vid varje besök', () => {
+  test('#284 på datorn visas ingen rad och inget Installera i introt', async ({ page }) => {
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto('./');
+    const dialog = page.getByRole('dialog', { name: sv['intro.title'] });
+    await expect(dialog).toBeVisible();
+    await offerInstall(page);
+    await page.waitForTimeout(300);
+    await expect(
+      dialog.getByRole('button', { name: sv['install.button'], exact: true }),
+    ).toHaveCount(0);
+    await dialog.getByRole('button', { name: sv['intro.later'] }).click();
+    await offerInstall(page);
+    await page.waitForTimeout(300);
+    await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+  });
+
+  test.describe('på mobilen', () => {
+    test.use(ANDROID);
+
+    test('#284 raden syns inte bakom introt, saknar kryss och kommer tillbaka vid nästa besök', async ({
+      page,
+    }) => {
+      await fakeSpotify(page, { firstVisit: true });
+      await page.goto('./');
+      const dialog = page.getByRole('dialog', { name: sv['intro.title'] });
+      await expect(dialog).toBeVisible();
+      await offerInstall(page);
+      await expect(
+        dialog.getByRole('button', { name: sv['install.button'], exact: true }),
+      ).toBeVisible();
+      await expect(page.getByText(sv['install.text'])).toHaveCount(0);
+      await dialog.getByRole('button', { name: sv['intro.later'] }).click();
+      await expect(page.getByText(sv['install.text'])).toBeVisible();
+      await expect(page.getByRole('button', { name: sv['install.dismiss'] })).toHaveCount(0);
+      await page.reload();
+      await offerInstall(page);
+      await expect(page.getByText(sv['install.text'])).toBeVisible();
+    });
   });
 });
 
@@ -635,29 +701,33 @@ test.describe('#239 intro vid första besöket', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('#239 Installera i introt visar webbläsarens fråga, och raden visar den inte igen', async ({
-    page,
-  }) => {
-    await fakeSpotify(page, { firstVisit: true });
-    await page.goto('./');
-    const dialog = page.getByRole('dialog', { name: sv['intro.title'] });
-    await expect(dialog).toBeVisible();
-    await page.evaluate(() => {
-      (window as { __prompts?: number }).__prompts = 0;
-      const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
-        prompt: () => {
-          (window as { __prompts?: number }).__prompts! += 1;
-          return Promise.resolve();
-        },
+  // Installera erbjuds bara på mobilen sedan #284.
+  test.describe('på mobilen', () => {
+    test.use(ANDROID);
+    test('#239 Installera i introt visar webbläsarens fråga, och raden visar den inte igen', async ({
+      page,
+    }) => {
+      await fakeSpotify(page, { firstVisit: true });
+      await page.goto('./');
+      const dialog = page.getByRole('dialog', { name: sv['intro.title'] });
+      await expect(dialog).toBeVisible();
+      await page.evaluate(() => {
+        (window as { __prompts?: number }).__prompts = 0;
+        const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+          prompt: () => {
+            (window as { __prompts?: number }).__prompts! += 1;
+            return Promise.resolve();
+          },
+        });
+        window.dispatchEvent(event);
       });
-      window.dispatchEvent(event);
+      await dialog.getByRole('button', { name: sv['install.button'], exact: true }).click();
+      await expect
+        .poll(() => page.evaluate(() => (window as { __prompts?: number }).__prompts))
+        .toBe(1);
+      await dialog.getByRole('button', { name: sv['intro.later'] }).click();
+      await expect(page.getByText(sv['install.text'])).toHaveCount(0);
     });
-    await dialog.getByRole('button', { name: sv['install.button'], exact: true }).click();
-    await expect
-      .poll(() => page.evaluate(() => (window as { __prompts?: number }).__prompts))
-      .toBe(1);
-    await dialog.getByRole('button', { name: sv['intro.later'] }).click();
-    await expect(page.getByText(sv['install.text'])).toHaveCount(0);
   });
 });
 
