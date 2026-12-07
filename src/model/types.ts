@@ -3,6 +3,10 @@
  * En allmän knapp står i mitten med ett ljud (#169).
  */
 export const GROUPS = ['team', 'general'] as const;
+
+/** Sporterna som har en färdig knappuppsättning (#33). */
+export const SPORTS = ['bandy', 'floorball', 'basketball', 'icehockey'] as const;
+export type Sport = (typeof SPORTS)[number];
 type Group = (typeof GROUPS)[number];
 
 /** Hemmalagets och bortalagets sida av en lagknapp (#169). */
@@ -82,6 +86,8 @@ export interface Profile {
   name: string;
   homeTeam: string;
   awayTeam: string;
+  /** Sporten som profilens knappar kommer från, eller ingen för standardknapparna (#267). */
+  sport?: Sport;
   tracks: Track[];
   buttons: Button[];
 }

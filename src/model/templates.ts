@@ -16,11 +16,9 @@ import {
   type PresetSound,
 } from './presetTracks';
 import { EMPTY_SOUND, placedButtons } from './sides';
-import type { Button, Track } from './types';
+import type { Button, Sport, Track } from './types';
 
-/** Sporterna som har en färdig knappuppsättning (#33). */
-export const SPORTS = ['bandy', 'floorball', 'basketball', 'icehockey'] as const;
-export type Sport = (typeof SPORTS)[number];
+export { SPORTS, type Sport } from './types';
 
 type Template = Pick<Button, 'builtIn' | 'group' | 'color' | 'icon' | 'hotkey'> & {
   /** Bortasidans tangent för en lagknapp (#169). */

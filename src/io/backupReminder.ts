@@ -1,7 +1,7 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { isPresetClip } from '../model/presetTracks';
 import { placedButtons } from '../model/sides';
-import type { AppData, Sound } from '../model/types';
+import type { AppData, Profile, Sound } from '../model/types';
 import type { KeyValueStore } from '../platform/store';
 
 /** Så många dagar efter senaste säkerhetskopian påminner appen igen (#37). */
@@ -47,9 +47,12 @@ export function createBackupStatus({
 const ownSound = (sound: Sound): boolean =>
   [sound.intro, ...sound.clips].some((clip) => clip !== null && !isPresetClip(clip));
 
+/** Någon knapp i profilen har en egen låt (#267). */
+export const hasOwnSound = (profile: Profile): boolean =>
+  placedButtons(profile.buttons).some((p) => ownSound(p.sound));
+
 /**
  * Någon knapp i någon profil har en egen låt, så det finns något att spara (#177).
  * De förvalda låtarna kommer tillbaka med mallen och räknas inte (#211).
  */
-export const hasSomethingToSave = (data: AppData): boolean =>
-  data.profiles.some((profile) => placedButtons(profile.buttons).some((p) => ownSound(p.sound)));
+export const hasSomethingToSave = (data: AppData): boolean => data.profiles.some(hasOwnSound);

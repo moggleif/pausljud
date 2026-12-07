@@ -412,3 +412,12 @@ describe('#216 längsta speltid per knapp', () => {
     expect(firstButton(p).maxMs).toBeUndefined();
   });
 });
+
+describe('#267 profilen minns sin sport', () => {
+  it('#267 sporten läses tillbaka, och en okänd sport tas bort', () => {
+    const base = { schemaVersion: SCHEMA_VERSION, id: 'p' };
+    expect(parseProfile({ ...base, sport: 'bandy' }).sport).toBe('bandy');
+    expect(parseProfile({ ...base, sport: 'curling' }).sport).toBeUndefined();
+    expect(parseProfile(base).sport).toBeUndefined();
+  });
+});

@@ -14,6 +14,7 @@ import {
   BUILT_IN_BUTTONS,
   GROUPS,
   PICK_MODES,
+  SPORTS,
   type AppData,
   type Button,
   type Clip,
@@ -120,12 +121,14 @@ function cleanProfile(p: Unknown): Profile {
   const buttons = asArray(p.buttons)
     .map((b) => parseButton(b, trackUris))
     .filter((b) => b !== null);
+  const sport = SPORTS.find((s) => s === p.sport);
   return {
     schemaVersion: SCHEMA_VERSION,
     id: matching(p.id, ID, 'profile').slice(0, MAX_ID),
     name: text(p.name, MAX_NAME),
     homeTeam: text(p.homeTeam, MAX_NAME),
     awayTeam: text(p.awayTeam, MAX_NAME),
+    ...(sport ? { sport } : {}),
     tracks,
     buttons: uniqueBy(buttons, (b) => b.id),
   };
