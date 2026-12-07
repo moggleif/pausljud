@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { signal, type Signal } from '@preact/signals';
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sv } from '../i18n/sv';
 import type { Device } from '../spotify/devices';
@@ -521,9 +521,12 @@ describe('#284 raden Installera döljs medan guiden är öppen', () => {
       />,
     );
     expect(await screen.findByRole('dialog', { name: sv['guide.title'] })).toBeTruthy();
-    expect(screen.queryByText(sv['install.text'])).toBeNull();
+    // Installera är en knapp i toppraden sedan #290.
+    const install = () =>
+      within(screen.getByRole('banner')).queryByRole('button', { name: sv['install.button'] });
+    expect(install()).toBeNull();
     await act(() => guide.close());
-    expect(await screen.findByText(sv['install.text'])).toBeTruthy();
+    await waitFor(() => expect(install()).not.toBeNull());
   });
 });
 

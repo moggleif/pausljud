@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { signal } from '@preact/signals';
-import { cleanup, fireEvent, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UpdateMessage } from '../app/appUpdate';
+import type { InstallKind } from '../app/install';
 import { en } from '../i18n/en';
 import { sv } from '../i18n/sv';
 import { renderWithI18n } from '../test/renderWithI18n';
@@ -202,6 +203,69 @@ describe('#280 dela Pausljud från toppraden', () => {
 
   it('#280 texterna finns på svenska och engelska', () => {
     for (const key of ['share.app', 'share.text', 'share.copied'] as const) {
+      expect(sv[key]).toBeTruthy();
+      expect(en[key]).toBeTruthy();
+    }
+  });
+});
+
+// Raden under toppraden (#224) blev en knapp i toppraden i #290.
+describe('#290 Installera som liten grön knapp i toppraden', () => {
+  function showInstall(view: 'match' | 'settings', kind: InstallKind | null) {
+    const install = { kind: signal(kind), install: vi.fn(() => kind) };
+    renderWithI18n(
+      <TopBar
+        view={view}
+        onNavigate={() => undefined}
+        version="0.4.0"
+        share={{ share: vi.fn(async () => 'shared' as const), url: 'https://pausljud.se/' }}
+        install={install}
+      />,
+    );
+    return install;
+  }
+  const buttonNames = () =>
+    within(screen.getByRole('banner'))
+      .getAllByRole('button')
+      .map((b) => b.getAttribute('aria-label') ?? b.textContent);
+
+  it('#290 i matchvyn står en grön Installera mellan dela och menyn', () => {
+    showInstall('match', 'prompt');
+    const names = buttonNames();
+    const at = (name: string) => names.indexOf(name);
+    expect(at(sv['install.button'])).toBeGreaterThan(at(sv['share.app']));
+    expect(at(sv['install.button'])).toBeLessThan(at(sv['nav.menu']));
+    const button = screen.getByRole('button', { name: sv['install.button'] });
+    expect(button.classList.contains('primary')).toBe(true);
+  });
+
+  it('#290 i de andra vyerna står Installera före ✕', () => {
+    showInstall('settings', 'prompt');
+    const names = buttonNames();
+    expect(names.indexOf(sv['install.button'])).toBeGreaterThanOrEqual(0);
+    expect(names.indexOf(sv['install.button'])).toBeLessThan(names.indexOf(sv['nav.close']));
+  });
+
+  it('#290 Installera visar webbläsarens fråga', () => {
+    const install = showInstall('match', 'prompt');
+    fireEvent.click(screen.getByRole('button', { name: sv['install.button'] }));
+    expect(install.install).toHaveBeenCalledOnce();
+    expect(screen.queryByText(sv['install.hint'])).toBeNull();
+  });
+
+  it('#290 på iOS visar knappen hjälpen', async () => {
+    showInstall('match', 'hint');
+    fireEvent.click(screen.getByRole('button', { name: sv['install.button'] }));
+    expect(await screen.findByText(sv['install.hint'])).toBeTruthy();
+  });
+
+  it('#290 utan något att erbjuda finns ingen knapp', () => {
+    showInstall('match', null);
+    expect(screen.queryByRole('button', { name: sv['install.button'] })).toBeNull();
+  });
+
+  it('#290 texterna finns på svenska och engelska', () => {
+    for (const key of ['install.button', 'install.hint'] as const) {
       expect(sv[key]).toBeTruthy();
       expect(en[key]).toBeTruthy();
     }
