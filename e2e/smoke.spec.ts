@@ -60,15 +60,16 @@ test.describe('#94 röktest av det byggda bygget', () => {
     expect(net.spotify).toEqual([]);
   });
 
+  // Språket väljs i Inställningar sedan #265, inte med en knapp i toppraden.
   test('#94 språkbyte växlar mellan svenska och engelska', async ({ page }) => {
     await fakeSpotify(page);
     await page.goto('./');
     await expect(page.locator('html')).toHaveAttribute('lang', 'sv');
     await openSettings(page);
-    await page.getByRole('button', { name: sv['lang.switchTo'] }).click();
+    await page.getByRole('combobox', { name: sv['settings.language'] }).selectOption('en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('button', { name: en['spotify.connect'] })).toBeVisible();
-    await page.getByRole('button', { name: en['lang.switchTo'] }).click();
+    await page.getByRole('combobox', { name: en['settings.language'] }).selectOption('sv');
     await expect(page.locator('html')).toHaveAttribute('lang', 'sv');
   });
 
@@ -260,14 +261,18 @@ test.describe('#183 kompakt matchvy', () => {
     expect(Math.max(...bottoms)).toBeLessThanOrEqual(await stopTop(page));
   });
 
-  test('#183 språkbytet finns i inställningarna men inte i matchvyn', async ({ page }) => {
+  // Språkknappen i toppraden togs bort i #265: språket finns bara i Inställningar.
+  test('#265 språket finns i inställningarna, men ingen språkknapp i någon vy', async ({
+    page,
+  }) => {
     await fakeSpotify(page);
     await loggedIn(page);
     await page.goto('./');
     await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
     await expect(page.getByRole('button', { name: sv['lang.switchTo'] })).toHaveCount(0);
     await openSettings(page);
-    await expect(page.getByRole('button', { name: sv['lang.switchTo'] })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: sv['settings.language'] })).toBeVisible();
+    await expect(page.getByRole('button', { name: sv['lang.switchTo'] })).toHaveCount(0);
   });
 });
 

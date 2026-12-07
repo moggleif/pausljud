@@ -170,11 +170,19 @@ describe('#183 kompakt matchvy', () => {
   });
 
   // Lagringsraden flyttades till Data-kortet i #177.
-  it('#183 inställningarna har kvar slogan och språkknapp', () => {
+  // Språkknappen i toppraden togs bort i #265: språket väljs i Inställningar, som i Libell.
+  it('#183 inställningarna har kvar slogan', () => {
     renderMatch();
     openView('settings');
     expect(screen.getByText(sv['app.tagline'])).toBeTruthy();
-    expect(screen.getByRole('button', { name: sv['lang.switchTo'] })).toBeTruthy();
+  });
+
+  // Att språket väljs i Inställningar visar smoketestet #265.
+  it('#265 toppraden i Inställningar har ingen språkknapp', async () => {
+    renderMatch();
+    openView('settings');
+    await screen.findByRole('heading', { name: sv['spotify.title'] });
+    expect(screen.queryByRole('button', { name: sv['lang.switchTo'] })).toBeNull();
   });
 
   it('#177 lagringsraden visas inte överst i inställningarna', async () => {

@@ -134,25 +134,9 @@ function CloseButton({ onNavigate }: Pick<TopBarProps, 'onNavigate'>) {
   );
 }
 
-/** Språkbytet, som bara visas utanför matchvyn (#183). */
-function LangButton() {
-  const i18n = useI18n();
-  const otherLang = i18n.lang.value === 'sv' ? 'en' : 'sv';
-  return (
-    <button
-      type="button"
-      class="secondary lang"
-      lang={otherLang}
-      onClick={() => i18n.setLang(otherLang)}
-    >
-      {i18n.t('lang.switchTo')}
-    </button>
-  );
-}
-
 /**
  * Namnet med versionen till vänster. I matchvyn en meny till höger, i de andra vyerna
- * språkbytet och ✕ tillbaka till matchen (#218).
+ * ✕ tillbaka till matchen (#218). Språket väljs i Inställningar (#265).
  */
 export function TopBar({ view, onNavigate, version, update, intro }: TopBarProps) {
   const { t } = useI18n();
@@ -168,7 +152,6 @@ export function TopBar({ view, onNavigate, version, update, intro }: TopBarProps
         <Menu onNavigate={onNavigate} intro={intro} />
       ) : (
         <div class="topbar-actions">
-          <LangButton />
           <CloseButton onNavigate={onNavigate} />
         </div>
       )}
