@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'preact/hooks';
 import type { MessageKey } from '../../i18n';
 import type { Track } from '../../model/types';
-import { errorCodeOf } from '../../spotify/errors';
+import { errorCodeOf, type SpotifyErrorCode } from '../../spotify/errors';
 import { createSearch, type Search, type SearchFn } from '../../spotify/search';
 import { parsePlaylistId } from '../../spotify/playlist';
 import { parseTrackId } from '../../spotify/tracks';
@@ -81,7 +81,11 @@ interface Props extends TrackSearch {
   onAddMany?: (tracks: Track[]) => void;
 }
 
-type Message = { key: MessageKey; count?: number; warn: boolean } | null;
+type Message = { key: MessageKey; params?: Record<string, string | number>; warn: boolean } | null;
+
+/** Utan inloggning säger sökningen var man loggar in (#301). */
+const searchErrorKey = (error: SpotifyErrorCode): MessageKey =>
+  error === 'notLoggedIn' ? 'editor.search.login' : errorMessageKey(error);
 
 /** Träfflistan under sökfältet. */
 function SearchHits({
@@ -99,7 +103,7 @@ function SearchHits({
     <>
       {error && (
         <p class="hint warn" role="alert">
-          {t(errorMessageKey(error))}
+          {t(searchErrorKey(error))}
         </p>
       )}
       <ul class="search-hits">
@@ -122,7 +126,7 @@ function SearchHits({
               aria-label={t('search.add', { name: hit.name })}
               onClick={() => onAdd(hit)}
             >
-              +
+              {t('editor.addTrack')}
             </button>
           </li>
         ))}
@@ -130,6 +134,9 @@ function SearchHits({
     </>
   );
 }
+
+/** Lägg till bredvid fältet behövs bara för en inklistrad länk, inte för en sökning (#301). */
+const looksLikeLink = (text: string) => /^\s*(https?:\/\/|spotify:)/i.test(text);
 
 /** Fältets logik: sökning medan man skriver, och länkar till låtar eller spellistor. */
 function useTrackAdder({
@@ -149,13 +156,14 @@ function useTrackAdder({
   };
   const added = (track: Track) => {
     onAdd(modelTrack(track));
+    setMessage({ key: 'search.added', warn: false });
     type('');
   };
   const addPlaylist = (id: string) => {
     if (!loadPlaylist || !onAddMany) return false;
     loadPlaylist(id).then((tracks) => {
       onAddMany(tracks.map(modelTrack));
-      setMessage({ key: 'playlist.added', count: tracks.length, warn: false });
+      setMessage({ key: 'playlist.added', params: { count: tracks.length }, warn: false });
       type('');
     }, failed);
     return true;
@@ -176,24 +184,31 @@ export function TrackAdder(props: Props) {
   const { t } = useI18n();
   const { link, message, finder, type, added, add } = useTrackAdder(props);
   const id = useId();
+  const hintId = `${id}-hint`;
   return (
     <div class="field">
       <label for={id}>{t('editor.trackLink')}</label>
       <div class="row">
         <input
           id={id}
+          type="search"
           value={link}
           autocomplete="off"
-          placeholder="https://open.spotify.com/track/…"
+          aria-describedby={hintId}
           onInput={(e) => type(e.currentTarget.value)}
         />
-        <button type="button" class="secondary" onClick={add}>
-          {t('editor.addTrack')}
-        </button>
+        {looksLikeLink(link) && (
+          <button type="button" class="secondary" onClick={add}>
+            {t('editor.addTrack')}
+          </button>
+        )}
       </div>
+      <p class="hint" id={hintId}>
+        {t('editor.search.hint')}
+      </p>
       {message && (
         <p class={message.warn ? 'hint warn' : 'hint'} role={message.warn ? 'alert' : 'status'}>
-          {t(message.key, { count: message.count ?? 0 })}
+          {t(message.key, message.params)}
         </p>
       )}
       <SearchHits search={finder} onAdd={added} previewTrack={props.previewTrack} />

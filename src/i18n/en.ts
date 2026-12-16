@@ -220,7 +220,11 @@ export const en: Record<MessageKey, string> = {
   'editor.noIntro': 'No intro',
   'editor.noClips': 'The button has no songs yet.',
   'editor.removeClip': 'Remove the song',
-  'editor.trackLink': 'Add a song: search, or paste a link to a song or playlist',
+  'editor.trackLink': 'Search for a song',
+  'editor.search.hint': 'You can also paste a link to a song or playlist from Spotify.',
+  'editor.search.login':
+    'Log in to Spotify under Settings to search. Your own audio files work without Spotify.',
+  'search.added': 'Added ✓',
   'search.preview': 'Preview {name}',
   'search.add': 'Add {name}',
   'editor.trackLink.invalid': 'That is not a link to a song on Spotify.',
