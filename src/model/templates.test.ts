@@ -16,6 +16,13 @@ describe('#33 mallar per sport', () => {
     expect(parsed.buttons).toEqual(buttons);
   });
 
+  it.each(SPORTS)('#329 mallen %s spelar knapparnas låtar i tur och ordning', (sport) => {
+    for (const b of templateButtons(sport)) {
+      expect(b.pick).toBe('sequence');
+      expect(b.away.pick).toBe('sequence');
+    }
+  });
+
   // Mallarna har förvalda låtar sedan #211. Bara inmarschen har ett intro (#214).
   it.each(SPORTS)('#33 mallen %s har knappar utan intro utom inmarschen', (sport) => {
     const buttons = templateButtons(sport);

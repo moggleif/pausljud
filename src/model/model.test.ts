@@ -97,7 +97,36 @@ describe('#6 validering av profilen', () => {
     expect(b.color).toMatch(/^#[0-9a-f]{6}$/i);
     expect(b.color).not.toBe('red; x');
     expect(b.group).toBe('general');
-    expect(b.pick).toBe('first');
+    expect(b.pick).toBe('sequence');
+  });
+
+  it('#329 ett ljud som saknar låtval får i tur och ordning', () => {
+    const { pick: _, ...withoutPick } = button();
+    const p = parseProfile(raw(profile({ buttons: [withoutPick as Button] })));
+    expect(firstButton(p).pick).toBe('sequence');
+  });
+
+  it('#329 sparad data från version 2 med alltid första läses som i tur och ordning', () => {
+    const away = { ...EMPTY_SOUND, pick: 'first' as const };
+    const stored = raw(profile({ buttons: [button({ pick: 'first', away })] })) as object;
+    const p = parseProfile({ ...stored, schemaVersion: 2 });
+    expect(firstButton(p).pick).toBe('sequence');
+    expect(firstButton(p).away.pick).toBe('sequence');
+    const data = parseAppData({ ...(raw(appData({ profiles: [p] })) as object), schemaVersion: 2 });
+    expect(data.schemaVersion).toBe(SCHEMA_VERSION);
+    const random = raw(profile({ buttons: [button({ pick: 'random' })] })) as object;
+    expect(firstButton(parseProfile({ ...random, schemaVersion: 2 })).pick).toBe('random');
+  });
+
+  it('#329 sparad appdata från version 2 med alltid första läses som i tur och ordning', () => {
+    const p = profile({ buttons: [button({ pick: 'first' })] });
+    const data = parseAppData({ ...(raw(appData({ profiles: [p] })) as object), schemaVersion: 2 });
+    expect(firstButton(data.profiles[0]!).pick).toBe('sequence');
+  });
+
+  it('#329 efter migreringen kan alltid första väljas och sparas', () => {
+    const p = parseProfile(raw(profile({ buttons: [button({ pick: 'first' })] })));
+    expect(firstButton(p).pick).toBe('first');
   });
 
   it('#6 tider utanför gränserna ersätts med standard', () => {

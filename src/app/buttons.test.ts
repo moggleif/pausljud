@@ -85,7 +85,7 @@ describe('#22 knappredigeraren', () => {
     expect(ids(s.control.buttons.value)).toEqual([b]);
   });
 
-  it('#22 #169 en ny knapp är en lagknapp och har inga låtar', async () => {
+  it('#22 #169 #329 en ny knapp är en lagknapp, har inga låtar och spelar i tur och ordning', async () => {
     const s = await setup();
     const id = s.control.add();
     expect(s.control.buttons.value[0]?.away).toEqual(EMPTY_SOUND);
@@ -94,7 +94,7 @@ describe('#22 knappredigeraren', () => {
       group: 'team',
       clips: [],
       intro: null,
-      pick: 'first',
+      pick: 'sequence',
       autoContinue: false,
     });
   });
@@ -120,7 +120,7 @@ describe('#22 knappredigeraren', () => {
       clips: [{ trackUri: TUTA.uri, startMs: 0, endMs: null }],
     });
     const saved = first.control.buttons.value[0];
-    expect(saved?.away).toMatchObject({ hotkey: 'b', pick: 'first' });
+    expect(saved?.away).toMatchObject({ hotkey: 'b', pick: 'sequence' });
     await first.store.flush();
     const again = await setup(first.factory);
     expect(again.control.buttons.value[0]).toEqual(saved);
@@ -134,7 +134,7 @@ describe('#22 knappredigeraren', () => {
     s.control.changeSound(id, 'home', { hotkey: 'n' });
     s.control.addTracks(id, [SONG], 'away');
     const [b] = s.control.buttons.value;
-    expect(b).toMatchObject({ hotkey: 'n', pick: 'first', autoContinue: false, clips: [] });
+    expect(b).toMatchObject({ hotkey: 'n', pick: 'sequence', autoContinue: false, clips: [] });
     expect(b?.away).toMatchObject({ hotkey: null, pick: 'random', autoContinue: true });
     expect(b?.away.clips.map((c) => c.trackUri)).toEqual([SONG.uri]);
     expect(s.control.tracks.value.map((t) => t.uri)).toEqual([SONG.uri]);
