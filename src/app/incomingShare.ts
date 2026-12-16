@@ -17,8 +17,11 @@ export interface SharePreview {
   localFiles: number;
 }
 
-/** Ingen länk, en förhandsvisning, eller en länk som inte gick att läsa. */
-export type IncomingState = SharePreview | 'invalid' | null;
+/**
+ * Ingen länk, en förhandsvisning, en länk som inte gick att läsa, eller nästa steg för en ny
+ * person efter Använd (#295).
+ */
+export type IncomingState = SharePreview | 'invalid' | 'next' | null;
 
 interface IncomingShareDeps {
   /** Koden ur adressens #-del, eller null. */
@@ -27,6 +30,8 @@ interface IncomingShareDeps {
   decode: (code: string) => Promise<string>;
   app: { data: ReadonlySignal<AppData>; update(change: (current: AppData) => AppData): void };
   newId: () => string;
+  /** Spotify är inte kopplat, så dialogen förklarar Pausljud och nästa steg (#295). */
+  newcomer?: boolean;
 }
 
 /** Läser en delningsfil. Allt annat än en delning ger fel. */
@@ -57,13 +62,20 @@ const previewOf = (profile: Profile): SharePreview => ({
  * En delad länk när appen öppnas, som i Libell (#249). Inget sparas förrän Använd. En ensam
  * orörd profil ersätts, annars blir länken en ny profil så att inget eget försvinner.
  */
-export function createIncomingShare({ code, decode, app, newId }: IncomingShareDeps) {
+export function createIncomingShare({
+  code,
+  decode,
+  app,
+  newId,
+  newcomer = false,
+}: IncomingShareDeps) {
   const state = signal<IncomingState>(null);
   let profile: Profile | null = null;
   return {
     state,
     /** Appen öppnades med en länk, så introt väntar (#249). */
     hasLink: code !== null,
+    newcomer,
     async load() {
       if (code === null) return;
       try {
@@ -81,7 +93,7 @@ export function createIncomingShare({ code, decode, app, newId }: IncomingShareD
           ? replaceProfile(d, d.activeProfileId, shared)
           : addSharedProfile(d, shared, newId()),
       );
-      state.value = null;
+      state.value = newcomer ? 'next' : null;
     },
     dismiss() {
       state.value = null;

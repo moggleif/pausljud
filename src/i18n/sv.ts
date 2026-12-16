@@ -362,6 +362,10 @@ export const sv = {
   'share.incoming.later': 'Inte nu',
   'share.incoming.invalid': 'Länken gick inte att läsa. Be om en ny länk.',
   'share.incoming.close': 'Stäng',
+  'share.incoming.next.title': 'Knapparna är sparade',
+  'share.incoming.next.text':
+    'Knapparna finns nu i matchvyn. För att spela behöver du Spotify Premium och en inloggning som tar ungefär fem minuter, eller egna ljudfiler.',
+  'share.incoming.next.spotify': 'Koppla Spotify',
   'data.import.summaryFiles':
     'Filen innehåller {buttons} knappar, {tracks} låtar och {files} ljudfiler.',
   'data.import': 'Importera en fil från Pausljud',
