@@ -49,8 +49,14 @@ a {
 }
 
 /* Menyn i matchvyn och ✕ i de andra vyerna ersätter flikraden (#218). */
-.menu {
+.menu,
+.topbar {
   position: relative;
+}
+
+/* Menyn med vad man delar öppnas under toppraden, i hela dess bredd (#324). */
+.share-menu {
+  left: 0;
 }
 
 .menu-button,
