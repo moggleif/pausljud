@@ -11,6 +11,8 @@ import { BackupReminder } from './BackupReminder';
 import type { Persistence } from '../../storage/persist';
 import type { ProfilesControl } from './ProfileSelect';
 import { SettingsView } from './SettingsView';
+import { ShareProfile } from './ShareProfile';
+import { isLocalUri } from '../../audio/local/formats';
 
 /** Ett kort som vyn ska rulla till när den öppnas (#179). */
 export type SettingsTarget = 'spotify';
@@ -71,6 +73,10 @@ function SpotifyParts(props: SettingsPageProps) {
   );
 }
 
+/** Om den valda profilen har egna ljudfiler, som inte följer med i en länk (#303). */
+const hasLocalFiles = (settings: SettingsControl) =>
+  settings.profile.value.tracks.some((track) => isLocalUri(track.uri));
+
 /** Vyn Inställningar (#81), i en egen fil som hämtas när den öppnas (#171). */
 export function SettingsPage(props: SettingsPageProps) {
   const parts = <SpotifyParts {...props} />;
@@ -81,7 +87,15 @@ export function SettingsPage(props: SettingsPageProps) {
         due={props.backupDue?.value === true}
         onBackup={props.data && (() => void props.data?.backup(false))}
       />
-      <SettingsView control={props.settings} profiles={props.profiles}>
+      <SettingsView
+        control={props.settings}
+        profiles={props.profiles}
+        share={
+          props.data && (
+            <ShareProfile control={props.data} hasLocalFiles={hasLocalFiles(props.settings)} />
+          )
+        }
+      >
         {parts}
       </SettingsView>
       {props.data && (

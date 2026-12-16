@@ -331,9 +331,16 @@ export const sv = {
   'profile.remove': 'Ta bort profilen',
   'profile.remove.question': 'Ta bort {name} med alla knappar och låtar?',
   'profile.remove.confirm': 'Ja, ta bort profilen',
+  'profile.share': 'Dela till en annan telefon',
+  'profile.share.hint':
+    'Skickar en länk med profilens knappar och låtar, till exempel i lagets chatt. Spotify-inloggningen följer inte med.',
+  'profile.share.copied': 'Länken är kopierad. Klistra in den där du vill skicka den.',
+  'profile.share.failed': 'Länken kunde inte delas eller kopieras.',
+  'profile.shareFile': 'Dela som fil, med egna ljudfiler',
+  'profile.shareFile.hint':
+    'Egna ljudfiler följer inte med i en länk. Filen blir en ZIP med ljudfilerna.',
   'data.title': 'Data',
   'data.backup.title': 'Säkerhetskopia',
-  'data.share.title': 'Dela',
   'data.import.title': 'Importera',
   'data.erase.title': 'Börja om',
   'data.backup.hint':
@@ -346,14 +353,6 @@ export const sv = {
   'data.backup.last': 'Senaste säkerhetskopian: {date}',
   'data.reminder': 'Dags för en säkerhetskopia, så finns knapparna kvar om webbläsaren rensar.',
   'data.reminder.save': 'Spara nu',
-  'data.share.hint':
-    'Ge någon annan samma knappar och låtar. Filen innehåller inga Spotify-uppgifter.',
-  'data.share': 'Dela knappar och låtar',
-  'data.shareLink.hint':
-    'En länk att skicka i ett sms eller en chatt. Egna ljudfiler och Spotify-uppgifter följer inte med.',
-  'data.shareLink': 'Dela länk till en annan telefon',
-  'data.shareLink.copied': 'Länken är kopierad. Klistra in den där du vill skicka den.',
-  'data.shareLink.failed': 'Länken kunde inte delas eller kopieras.',
   'share.incoming.title': 'Knappar från en länk',
   'share.incoming.summary':
     '{buttons} knappar och {tracks} låtar. Inget sparas förrän du trycker på Använd.',
@@ -363,7 +362,6 @@ export const sv = {
   'share.incoming.later': 'Inte nu',
   'share.incoming.invalid': 'Länken gick inte att läsa. Be om en ny länk.',
   'share.incoming.close': 'Stäng',
-  'data.share.includeAudio': 'Ta med egna ljudfiler (blir en ZIP-fil)',
   'data.import.summaryFiles':
     'Filen innehåller {buttons} knappar, {tracks} låtar och {files} ljudfiler.',
   'data.import': 'Importera en fil från Pausljud',

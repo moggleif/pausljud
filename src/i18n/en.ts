@@ -332,9 +332,16 @@ export const en: Record<MessageKey, string> = {
   'profile.remove': 'Remove the profile',
   'profile.remove.question': 'Remove {name} with all its buttons and songs?',
   'profile.remove.confirm': 'Yes, remove the profile',
+  'profile.share': 'Share to another phone',
+  'profile.share.hint':
+    "Sends a link with the profile's buttons and songs, for example in the team chat. Your Spotify login is not included.",
+  'profile.share.copied': 'The link is copied. Paste it where you want to send it.',
+  'profile.share.failed': 'The link could not be shared or copied.',
+  'profile.shareFile': 'Share as a file, with your own audio files',
+  'profile.shareFile.hint':
+    'Your own audio files are not included in a link. The file becomes a ZIP with the audio files.',
   'data.title': 'Data',
   'data.backup.title': 'Backup',
-  'data.share.title': 'Share',
   'data.import.title': 'Import',
   'data.erase.title': 'Start over',
   'data.backup.hint':
@@ -347,14 +354,6 @@ export const en: Record<MessageKey, string> = {
   'data.backup.last': 'Latest backup: {date}',
   'data.reminder': 'Time for a backup, so your buttons survive if the browser clears its storage.',
   'data.reminder.save': 'Save now',
-  'data.share.hint':
-    'Give someone else the same buttons and songs. The file holds no Spotify details.',
-  'data.share': 'Share buttons and songs',
-  'data.shareLink.hint':
-    'A link to send in a text or a chat. Your own sound files and Spotify details are not included.',
-  'data.shareLink': 'Share a link to another phone',
-  'data.shareLink.copied': 'The link is copied. Paste it where you want to send it.',
-  'data.shareLink.failed': 'The link could not be shared or copied.',
   'share.incoming.title': 'Buttons from a link',
   'share.incoming.summary':
     '{buttons} buttons and {tracks} songs. Nothing is saved until you tap Use.',
@@ -364,7 +363,6 @@ export const en: Record<MessageKey, string> = {
   'share.incoming.later': 'Not now',
   'share.incoming.invalid': 'The link could not be read. Ask for a new link.',
   'share.incoming.close': 'Close',
-  'data.share.includeAudio': 'Include your own audio files (makes a ZIP file)',
   'data.import.summaryFiles':
     'The file holds {buttons} buttons, {tracks} songs and {files} audio files.',
   'data.import': 'Import a file from Pausljud',
