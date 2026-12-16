@@ -43,6 +43,8 @@ interface Props {
   /** Var provlyssningen är, eller null när den inte spelar. */
   position: number | null;
   onChange: (clip: Clip) => void;
+  /** Ett tryck på linjen flyttar dit man är i låten (#315). */
+  onSeek?: (ms: number) => void;
 }
 
 const percent = (ms: number, durationMs: number) => `${String((ms / durationMs) * PERCENT)}%`;
@@ -53,7 +55,7 @@ function Handle({
   track,
   onChange,
   bar,
-}: Omit<Props, 'position'> & { edge: ClipEdge; bar: () => DOMRect | undefined }) {
+}: Omit<Props, 'position' | 'onSeek'> & { edge: ClipEdge; bar: () => DOMRect | undefined }) {
   const { t } = useI18n();
   const { durationMs } = track;
   const timeMs = edge === 'start' ? clip.startMs : (clip.endMs ?? durationMs);
@@ -97,14 +99,24 @@ function Handle({
 }
 
 /** Låten som en linje, med klippet markerat och start och slut som går att dra (#36). */
-export function Timeline({ clip, track, position, onChange }: Props) {
+export function Timeline({ clip, track, position, onChange, onSeek }: Props) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const bar = () => ref.current?.getBoundingClientRect();
   const { durationMs } = track;
   const endMs = clip.endMs ?? durationMs;
   return (
-    <div class="timeline" role="group" aria-label={t('timeline.label')} ref={ref}>
+    <div
+      class="timeline"
+      role="group"
+      aria-label={t('timeline.label')}
+      ref={ref}
+      onClick={(e) => {
+        const rect = bar();
+        if (!onSeek || !rect || e.target !== e.currentTarget) return;
+        onSeek(timeAtX(e.clientX, rect, durationMs));
+      }}
+    >
       <div
         class="timeline-clip"
         style={{

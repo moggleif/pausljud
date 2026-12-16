@@ -6,7 +6,11 @@ import { ClipEditor, type ClipPreview } from '../clip/ClipEditor';
 import { TrackAdder, type LoadModelTrack, type TrackSearch } from './TrackAdder';
 
 /** Utan ljudmotor, till exempel i tester av redigeraren, går det inte att provlyssna. */
-const NO_PREVIEW: ClipPreview = { play: () => undefined, position: () => Promise.resolve(null) };
+const NO_PREVIEW: ClipPreview = {
+  play: () => undefined,
+  stop: () => undefined,
+  position: () => Promise.resolve(null),
+};
 
 interface Props extends TrackSearch {
   button: Button;

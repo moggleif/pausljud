@@ -8,6 +8,8 @@ import { Timeline } from './Timeline';
 
 export interface ClipPreview {
   play: (clip: Clip) => void;
+  /** Stoppar provlyssningen, för Pausa (#315). */
+  stop: () => void;
   position: () => Promise<number | null>;
 }
 
@@ -114,49 +116,126 @@ function EdgeControls({ edge, clip, track, onChange, preview }: Props & { edge: 
 
 const POSITION_POLL_MS = 250;
 
-/** Läser provlyssningens position medan den spelar, så att tidslinjen kan visa den (#36). */
-function usePreviewPosition(preview: ClipPreview) {
+/**
+ * Var man är i låten, och om provlyssningen spelar (#36, #315). Medan den spelar följer
+ * platsen positionen, och när den stannar ligger platsen kvar där den var.
+ */
+function usePlayhead(preview: ClipPreview, initialMs: number) {
   const [listening, setListening] = useState(false);
-  const [position, setPosition] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [at, setAt] = useState(initialMs);
   useEffect(() => {
     if (!listening) return;
     let seen = false;
     const id = setInterval(() => {
       void preview.position().then((ms) => {
-        setPosition(ms);
-        if (ms !== null) seen = true;
-        else if (seen) setListening(false);
+        if (ms !== null) {
+          seen = true;
+          setAt(ms);
+          setPlaying(true);
+        } else if (seen) {
+          setListening(false);
+          setPlaying(false);
+        }
       });
     }, POSITION_POLL_MS);
     return () => clearInterval(id);
   }, [listening, preview]);
-  return { position, listen: () => setListening(true) };
+  const stop = () => {
+    preview.stop();
+    setListening(false);
+    setPlaying(false);
+  };
+  return { at, setAt, playing, listen: () => setListening(true), stop };
 }
 
-/** Välj exakt var ett klipp börjar och slutar, och provlyssna det (#23, #36). */
+/** Spela eller pausa där man är, och Start här och Slut här (#315). */
+function Transport({
+  clip,
+  track,
+  onChange,
+  preview,
+  playhead,
+}: Props & { playhead: ReturnType<typeof usePlayhead> }) {
+  const { t } = useI18n();
+  const [error, setError] = useState<MessageKey | null>(null);
+  const here = (edge: ClipEdge) => {
+    const result = setClipTime(clip, { edge, timeMs: playhead.at, durationMs: track.durationMs });
+    if (result.ok) onChange(result.clip);
+    setError(result.ok ? null : ERRORS[result.reason]);
+  };
+  const play = () => {
+    preview.play({ trackUri: clip.trackUri, startMs: playhead.at, endMs: null });
+    playhead.listen();
+  };
+  return (
+    <>
+      <div class="clip-transport">
+        <button
+          type="button"
+          class="primary clip-play"
+          onClick={playhead.playing ? playhead.stop : play}
+        >
+          <span aria-hidden="true">{playhead.playing ? '❚❚' : '▶'}</span>{' '}
+          {t(playhead.playing ? 'clip.pause' : 'clip.play')}
+        </button>
+        <span class="clip-at">{formatTime(playhead.at, t('settings.decimal'))}</span>
+      </div>
+      <div class="clip-here">
+        <button type="button" class="edge-start" onClick={() => here('start')}>
+          {t('clip.startHere')}
+        </button>
+        <button type="button" class="edge-end" onClick={() => here('end')}>
+          {t('clip.endHere')}
+        </button>
+      </div>
+      {error && (
+        <p class="hint warn" role="alert">
+          {t(error)}
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
+ * Hitta rätt ställe i låten (#315): tidslinjen, Spela och Pausa där man är, Start här och
+ * Slut här, och Provlyssna klippet. Stegen och tidsfälten ligger under Finjustera (#23, #36).
+ */
 export function ClipEditor(props: Props) {
   const { t } = useI18n();
-  const { position, listen } = usePreviewPosition(props.preview);
+  const playhead = usePlayhead(props.preview, props.clip.startMs);
+  const seek = (ms: number) => {
+    playhead.setAt(ms);
+    if (playhead.playing) {
+      props.preview.play({ trackUri: props.clip.trackUri, startMs: ms, endMs: null });
+    }
+  };
   return (
     <div class="clip-editor">
       <Timeline
         clip={props.clip}
         track={props.track}
-        position={position}
+        position={playhead.at}
         onChange={props.onChange}
+        onSeek={seek}
       />
-      <EdgeControls {...props} edge="start" />
-      <EdgeControls {...props} edge="end" />
+      <Transport {...props} playhead={playhead} />
       <button
         type="button"
-        class="primary"
+        class="secondary"
         onClick={() => {
           props.preview.play(props.clip);
-          listen();
+          playhead.listen();
         }}
       >
         {t('clip.preview')}
       </button>
+      <details class="clip-fine">
+        <summary>{t('clip.fineTune')}</summary>
+        <EdgeControls {...props} edge="start" />
+        <EdgeControls {...props} edge="end" />
+      </details>
     </div>
   );
 }
