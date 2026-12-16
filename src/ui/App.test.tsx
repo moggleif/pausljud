@@ -583,3 +583,17 @@ describe('#260 avsluta matchläge', () => {
     expect(en['matchMode.stop']).toBeTruthy();
   });
 });
+
+describe('#319 Spotify i ett kort', () => {
+  const cardOf = (el: Element) => el.closest('section')?.querySelector('h2')?.textContent;
+
+  it('#319 Spela på och webbläsarkontrollen ligger i Spotify-kortet', async () => {
+    renderApp(signal<LoadedSpotify | null>(loadedSpotify()));
+    const device = await screen.findByLabelText(sv['panel.device']);
+    expect(cardOf(device)).toBe(sv['spotify.title']);
+    expect(cardOf(screen.getByText(sv['browser.title']))).toBe(sv['spotify.title']);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).not.toContain(
+      sv['playback.title'],
+    );
+  });
+});

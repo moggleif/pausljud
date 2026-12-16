@@ -20,14 +20,14 @@ export function BrowserCheckCard({
 }) {
   const { t } = useI18n();
   return (
-    <section class="card browser-check">
+    <div class="card-part browser-check">
       <details open={open}>
         <summary>
-          <h2>{t('browser.title')}</h2>
+          <h3>{t('browser.title')}</h3>
         </summary>
         <BrowserCheckResult report={report} />
       </details>
-    </section>
+    </div>
   );
 }
 

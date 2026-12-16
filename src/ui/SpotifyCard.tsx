@@ -1,4 +1,5 @@
 import type { Signal } from '@preact/signals';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { SpotifyErrorCode } from '../spotify/errors';
 import { errorMessageKey } from './errorText';
@@ -20,6 +21,8 @@ interface Props {
   copyText: (text: string) => Promise<void>;
   /** Rulla till kortet när det visas, när man kommer från matchvyn (#179). */
   scrollIntoView?: boolean;
+  /** Spela på och webbläsarkontrollen, sist i samma kort (#319). */
+  children?: ComponentChildren;
 }
 
 /** Fel som oftast beror på att adressen inte finns under Redirect URIs hos Spotify (#252). */
@@ -49,7 +52,36 @@ function AuthError({
   );
 }
 
-export function SpotifyCard({ session, clientId, redirectUri, copyText, scrollIntoView }: Props) {
+/** Inloggad: vem, Koppla från och instruktionerna hopfällda. */
+function LoggedIn({ session, guide }: { session: SpotifyCardSession; guide: ComponentChildren }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <p class="status supported">
+        <span class="icon" aria-hidden="true">
+          ✓
+        </span>
+        <span>{t('spotify.loggedInAs', { name: session.userName.value ?? '…' })}</span>
+      </p>
+      <button type="button" class="secondary" onClick={() => session.disconnect()}>
+        {t('spotify.disconnect')}
+      </button>
+      <details class="guide-again">
+        <summary>{t('spotify.showGuide')}</summary>
+        {guide}
+      </details>
+    </>
+  );
+}
+
+export function SpotifyCard({
+  session,
+  clientId,
+  redirectUri,
+  copyText,
+  scrollIntoView,
+  children,
+}: Props) {
   const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -64,21 +96,7 @@ export function SpotifyCard({ session, clientId, redirectUri, copyText, scrollIn
       <h2>{t('spotify.title')}</h2>
       {error && <AuthError error={error} redirectUri={redirectUri} copyText={copyText} />}
       {session.loggedIn.value ? (
-        <>
-          <p class="status supported">
-            <span class="icon" aria-hidden="true">
-              ✓
-            </span>
-            <span>{t('spotify.loggedInAs', { name: session.userName.value ?? '…' })}</span>
-          </p>
-          <button type="button" class="secondary" onClick={() => session.disconnect()}>
-            {t('spotify.disconnect')}
-          </button>
-          <details class="guide-again">
-            <summary>{t('spotify.showGuide')}</summary>
-            {guide}
-          </details>
-        </>
+        <LoggedIn session={session} guide={guide} />
       ) : (
         <>
           <p>{t('spotify.intro')}</p>
@@ -92,6 +110,7 @@ export function SpotifyCard({ session, clientId, redirectUri, copyText, scrollIn
           />
         </>
       )}
+      {children}
     </section>
   );
 }
