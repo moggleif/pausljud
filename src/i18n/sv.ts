@@ -219,7 +219,11 @@ export const sv = {
   'editor.noIntro': 'Inget intro',
   'editor.noClips': 'Knappen har inga låtar än.',
   'editor.removeClip': 'Ta bort låten',
-  'editor.trackLink': 'Lägg till låt: sök, eller klistra in en länk till en låt eller spellista',
+  'editor.trackLink': 'Sök låt',
+  'editor.search.hint': 'Du kan också klistra in en länk till en låt eller spellista från Spotify.',
+  'editor.search.login':
+    'Logga in på Spotify under Inställningar för att söka. Egna ljudfiler fungerar utan Spotify.',
+  'search.added': 'Tillagd ✓',
   'search.preview': 'Provlyssna {name}',
   'search.add': 'Lägg till {name}',
   'editor.trackLink.invalid': 'Det där är ingen länk till en låt på Spotify.',

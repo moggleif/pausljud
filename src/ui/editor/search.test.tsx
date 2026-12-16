@@ -96,3 +96,56 @@ describe('#35 spellista i redigeraren', () => {
     expect(await screen.findByText(sv['error.playlistDenied'])).toBeTruthy();
   });
 });
+
+describe('#301 Sök låt: tydligt fält, Lägg till och Tillagd', () => {
+  const svText = sv as Record<string, string>;
+  function show(search = vi.fn(async () => [HIT])) {
+    const onAdd = vi.fn();
+    renderWithI18n(<TrackAdder loadTrack={vi.fn()} onAdd={onAdd} search={search} />);
+    return { onAdd, field: screen.getByLabelText('Sök låt') };
+  }
+
+  it('#301 fältet heter Sök låt och har en hjälptext om länkar till låtar och spellistor', () => {
+    const { field } = show();
+    expect(field.getAttribute('placeholder')).toBeNull();
+    const hint = document.getElementById(field.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toBe(svText['editor.search.hint']);
+    expect(hint?.textContent).toMatch(/länk/);
+    expect(hint?.textContent).toMatch(/spellista/);
+  });
+
+  it('#301 varje träff har en synlig knapp Lägg till', async () => {
+    const { field } = show();
+    fireEvent.input(field, { target: { value: 'seger' } });
+    const add = await screen.findByRole('button', {
+      name: sv['search.add'].replace('{name}', 'Segerlåten'),
+    });
+    expect(add.textContent).toBe(sv['editor.addTrack']);
+  });
+
+  it('#301 efter Lägg till står Tillagd', async () => {
+    const { field, onAdd } = show();
+    fireEvent.input(field, { target: { value: 'seger' } });
+    fireEvent.click(
+      await screen.findByRole('button', { name: sv['search.add'].replace('{name}', 'Segerlåten') }),
+    );
+    expect(onAdd).toHaveBeenCalledWith(HIT);
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toBe(svText['search.added']);
+  });
+
+  it('#301 utan inloggning står att man loggar in under Inställningar för att söka', async () => {
+    const { field } = show(vi.fn(() => Promise.reject(new SpotifyError('notLoggedIn'))));
+    fireEvent.input(field, { target: { value: 'seger' } });
+    expect(await screen.findByText(svText['editor.search.login'] ?? '—')).toBeTruthy();
+    expect(svText['editor.search.login']).toMatch(/Inställningar/);
+  });
+
+  it('#301 texterna finns på båda språken', async () => {
+    const { en } = await import('../../i18n/en');
+    for (const key of ['editor.search.hint', 'search.added', 'editor.search.login']) {
+      expect(svText[key], key).toBeTruthy();
+      expect((en as Record<string, string>)[key], key).toBeTruthy();
+    }
+  });
+});
