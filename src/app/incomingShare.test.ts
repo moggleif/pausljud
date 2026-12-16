@@ -22,7 +22,7 @@ function sharedText(tracks = [TRACK]) {
   return JSON.stringify(createShare({ data: { ...data, profiles: [profile] }, now: NOW }));
 }
 
-function setup(initial: AppData, text: string | Error = sharedText()) {
+function setup(initial: AppData, text: string | Error = sharedText(), newcomer?: boolean) {
   const data = signal(initial);
   const app = {
     data,
@@ -38,6 +38,7 @@ function setup(initial: AppData, text: string | Error = sharedText()) {
     },
     app,
     newId: () => 'ny',
+    ...(newcomer === undefined ? {} : { newcomer }),
   });
   return { incoming, data };
 }
@@ -128,5 +129,25 @@ describe('#249 en delad länk när appen öppnas', () => {
     const { incoming } = setup(used(), backup);
     await incoming.load();
     expect(incoming.state.value).toBe('invalid');
+  });
+});
+
+describe('#295 delad länk för en ny person', () => {
+  it('#295 utan Spotify visas nästa steg efter Använd, och det stängs', async () => {
+    const { incoming } = setup(empty(), sharedText(), true);
+    await incoming.load();
+    expect(incoming.newcomer).toBe(true);
+    incoming.use();
+    expect(incoming.state.value).toBe('next');
+    incoming.dismiss();
+    expect(incoming.state.value).toBeNull();
+  });
+
+  it('#295 med Spotify kopplat stängs dialogen direkt efter Använd', async () => {
+    const { incoming } = setup(empty(), sharedText(), false);
+    await incoming.load();
+    expect(incoming.newcomer).toBe(false);
+    incoming.use();
+    expect(incoming.state.value).toBeNull();
   });
 });

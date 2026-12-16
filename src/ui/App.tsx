@@ -247,9 +247,16 @@ function FirstVisit({
   intro,
   install,
   incomingShare,
-}: Pick<AppProps, 'intro' | 'install' | 'incomingShare'>) {
-  // En delad länk visas i stället för introt (#249).
-  if (incomingShare?.state.value) return <LazyIncomingShare control={incomingShare} />;
+  go,
+}: Pick<AppProps, 'intro' | 'install' | 'incomingShare'> & { go: Go }) {
+  // En delad länk visas i stället för introt (#249), och sedan nästa steg (#295).
+  if (incomingShare?.state.value) {
+    const openSpotify = () => {
+      incomingShare.dismiss();
+      go('settings', 'spotify');
+    };
+    return <LazyIncomingShare control={incomingShare} onOpenSpotify={openSpotify} />;
+  }
   if (!intro?.open.value) return null;
   return <LazyIntro control={intro} install={install} />;
 }
@@ -312,7 +319,12 @@ export function App(props: AppProps) {
         <Footer />
       </div>
       <StopArea {...props} />
-      <FirstVisit intro={props.intro} install={props.install} incomingShare={props.incomingShare} />
+      <FirstVisit
+        intro={props.intro}
+        install={props.install}
+        incomingShare={props.incomingShare}
+        go={go}
+      />
       <GuideLayer props={props} go={go} />
     </>
   );

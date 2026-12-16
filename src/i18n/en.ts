@@ -363,6 +363,10 @@ export const en: Record<MessageKey, string> = {
   'share.incoming.later': 'Not now',
   'share.incoming.invalid': 'The link could not be read. Ask for a new link.',
   'share.incoming.close': 'Close',
+  'share.incoming.next.title': 'The buttons are saved',
+  'share.incoming.next.text':
+    'The buttons are now in the match view. To play, you need Spotify Premium and a login that takes about five minutes, or your own audio files.',
+  'share.incoming.next.spotify': 'Connect Spotify',
   'data.import.summaryFiles':
     'The file holds {buttons} buttons, {tracks} songs and {files} audio files.',
   'data.import': 'Import a file from Pausljud',

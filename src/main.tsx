@@ -322,7 +322,7 @@ const savedBefore = (appStore: AppStore) =>
  * En delad länk i adressens #-del (#249). Länken tas bort ur adressen direkt, och
  * förhandsvisningen visas när sparad data har lästs in.
  */
-function createIncoming(win: Window, appStore: AppStore) {
+function createIncoming(win: Window, appStore: AppStore, newcomer: boolean) {
   const code = shareCodeIn(win.location.href);
   if (code !== null)
     win.history.replaceState(null, '', win.location.pathname + win.location.search);
@@ -331,6 +331,7 @@ function createIncoming(win: Window, appStore: AppStore) {
     decode: async (text) => (await import('./io/shareLink')).decodeShareCode(text),
     app: appStore,
     newId: () => win.crypto.randomUUID(),
+    newcomer,
   });
   void appStore.loaded.then(() => incoming.load());
   return incoming;
@@ -338,9 +339,9 @@ function createIncoming(win: Window, appStore: AppStore) {
 
 /** Webbläsarkontrollen, erbjudandet att installera, introt och guiden (#40, #224, #239, #241). */
 function browserParts(win: Window, store: KeyValueStore, appStore: AppStore) {
-  const incomingShare = createIncoming(win, appStore);
-  const guide = createGuide(store);
   const firstVisit = !hasSpotifyLogin(store, win.location.href);
+  const incomingShare = createIncoming(win, appStore, firstVisit);
+  const guide = createGuide(store);
   return {
     report: checkInBackground(win),
     install: createInstall(win, store),
