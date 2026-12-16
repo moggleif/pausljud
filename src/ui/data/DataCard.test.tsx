@@ -39,14 +39,6 @@ describe('#24 säkerhetskopia i inställningarna', () => {
   });
 });
 
-describe('#25 dela knappar och låtar', () => {
-  it('#25 delningen skickas vidare', () => {
-    const control = show();
-    fireEvent.click(screen.getByRole('button', { name: sv['data.share'] }));
-    expect(control.share).toHaveBeenCalledOnce();
-  });
-});
-
 describe('#26 import', () => {
   type Prepared = Exclude<ImportResult, string>;
 
@@ -168,19 +160,6 @@ describe('#31 ZIP med ljudfiler', () => {
     return control;
   }
 
-  it('#31 delningen tar med ljudfilerna som standard', () => {
-    const control = showWithAudio();
-    fireEvent.click(screen.getByRole('button', { name: sv['data.share'] }));
-    expect(control.share).toHaveBeenCalledWith(true);
-  });
-
-  it('#31 delningen kan lämna ljudfilerna', () => {
-    const control = showWithAudio();
-    fireEvent.click(screen.getByLabelText(sv['data.share.includeAudio']));
-    fireEvent.click(screen.getByRole('button', { name: sv['data.share'] }));
-    expect(control.share).toHaveBeenCalledWith(false);
-  });
-
   it('#31 en ZIP läses som arkiv och sammanfattningen visar ljudfilerna', async () => {
     const control = showWithAudio();
     const file = new File([new Uint8Array([0x50, 0x4b])], 'pausljud.zip', {
@@ -214,30 +193,5 @@ describe('#177 lagringsraden i Data-kortet', () => {
   it('#177 kortet säger om webbläsaren behåller data', () => {
     renderWithI18n(<DataCard control={control()} persistence="granted" />);
     expect(screen.getByText(sv['storage.persisted'])).toBeTruthy();
-  });
-});
-
-describe('#249 dela med en länk', () => {
-  it.each([
-    ['copied', 'data.shareLink.copied'],
-    ['failed', 'data.shareLink.failed'],
-  ] as const)('#249 knappen skapar länken och visar när den %s', async (result, key) => {
-    const shareLink = vi.fn(async () => result);
-    renderWithI18n(
-      <DataCard
-        control={{
-          backup: vi.fn(async () => {}),
-          share: vi.fn(async () => {}),
-          shareLink,
-          prepareImport: vi.fn(() => 'notPausljud' as const),
-          eraseAll: vi.fn(async () => {}),
-          lastBackup: signal<Date | null>(null),
-        }}
-      />,
-    );
-    expect(screen.getByText(sv['data.shareLink.hint'])).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: sv['data.shareLink'] }));
-    expect(shareLink).toHaveBeenCalledOnce();
-    expect(await screen.findByText(sv[key])).toBeTruthy();
   });
 });

@@ -13,8 +13,9 @@ import { openIndexedDb } from '../../storage/documents';
 import { renderWithI18n } from '../../test/renderWithI18n';
 import { openView } from '../../test/views';
 import { App } from '../App';
+import type { DataControl } from '../data/DataCard';
 
-async function renderSettings() {
+async function renderSettings(data?: DataControl) {
   const store = createAppStore({ open: () => openIndexedDb(new IDBFactory()) });
   await store.load();
   const settings = createSettingsControl(store);
@@ -37,6 +38,7 @@ async function renderSettings() {
       initialView="settings"
       settings={settings}
       profiles={createProfilesControl(store, () => 'ny')}
+      data={data}
       match={{
         profile: settings.profile,
         playing: signal(null),
@@ -149,5 +151,68 @@ describe('#269 inställningarna i ordning, ett kort per sak', () => {
     await renderSettings();
     expect(cardOf(screen.getByLabelText(sv['settings.language']))).toBe(sv['settings.general']);
     expect(en['settings.general']).toBeTruthy();
+  });
+});
+
+describe('#303 dela profilen från Profil-kortet', () => {
+  const svText = sv as Record<string, string>;
+  const cardOf = (el: Element) => el.closest('section')?.querySelector('h2')?.textContent;
+  const data = () => ({
+    backup: vi.fn(async () => {}),
+    share: vi.fn(async () => {}),
+    shareLink: vi.fn(async () => 'copied' as const),
+    prepareImport: vi.fn(() => 'notPausljud' as const),
+    eraseAll: vi.fn(async () => {}),
+    lastBackup: signal<Date | null>(null),
+  });
+
+  it('#303 Profil-kortet har Dela till en annan telefon, som delar länken till profilen', async () => {
+    const control = data();
+    await renderSettings(control);
+    const button = screen.getByRole('button', { name: svText['profile.share'] ?? '—' });
+    expect(cardOf(button)).toBe(sv['profile.title']);
+    fireEvent.click(button);
+    expect(control.shareLink).toHaveBeenCalledOnce();
+    expect(await screen.findByText(svText['profile.share.copied'] ?? '—')).toBeTruthy();
+  });
+
+  it('#303 Dela som fil finns bara när profilen har egna ljudfiler, och tar med dem', async () => {
+    const control = data();
+    const { store } = await renderSettings(control);
+    const fileButton = () =>
+      screen.queryByRole('button', { name: svText['profile.shareFile'] ?? '—' });
+    expect(fileButton()).toBeNull();
+    const local = { uri: 'local:tuta', name: 'Tuta', artists: '', durationMs: 1_000, image: '' };
+    store.update((d) => ({
+      ...d,
+      profiles: d.profiles.map((p) => ({ ...p, tracks: [...p.tracks, local] })),
+    }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: svText['profile.shareFile'] ?? '—' }),
+    );
+    expect(control.share).toHaveBeenCalledWith(true);
+    expect(cardOf(fileButton()!)).toBe(sv['profile.title']);
+  });
+
+  it('#303 Data-kortet har ingen Dela-del', async () => {
+    await renderSettings(data());
+    await screen.findByRole('heading', { name: sv['data.title'] });
+    expect(screen.queryByRole('heading', { name: 'Dela' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Dela knappar och låtar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Dela länk till en annan telefon' })).toBeNull();
+  });
+
+  it('#303 texterna finns på båda språken', () => {
+    for (const key of [
+      'profile.share',
+      'profile.share.hint',
+      'profile.share.copied',
+      'profile.share.failed',
+      'profile.shareFile',
+      'profile.shareFile.hint',
+    ]) {
+      expect(svText[key], key).toBeTruthy();
+      expect((en as Record<string, string>)[key], key).toBeTruthy();
+    }
   });
 });

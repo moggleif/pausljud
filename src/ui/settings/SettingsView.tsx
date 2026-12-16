@@ -128,11 +128,14 @@ export function SettingsView({
   control,
   profiles,
   children,
+  share,
 }: {
   control: SettingsControl;
   /** Profilerna (#32). */
   profiles?: ProfilesControl;
   children?: ComponentChildren;
+  /** Dela profilen, sist i Profil-kortet (#303). */
+  share?: ComponentChildren;
 }) {
   const { t } = useI18n();
   return (
@@ -142,6 +145,7 @@ export function SettingsView({
         <section class="card">
           <h2>{t('profile.title')}</h2>
           <ProfileField control={profiles} />
+          {share}
         </section>
       )}
       <section class="card">

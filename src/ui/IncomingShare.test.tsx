@@ -68,10 +68,6 @@ describe('#249 förhandsvisningen av en delad länk', () => {
       'share.incoming.later',
       'share.incoming.invalid',
       'share.incoming.close',
-      'data.shareLink',
-      'data.shareLink.hint',
-      'data.shareLink.copied',
-      'data.shareLink.failed',
     ] as const;
     for (const key of keys) {
       expect(sv[key]).toBeTruthy();

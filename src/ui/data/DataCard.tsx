@@ -164,58 +164,6 @@ function ImportField({ control }: { control: DataControl }) {
   );
 }
 
-function ShareField({ control }: { control: DataControl }) {
-  const { t } = useI18n();
-  const [includeAudio, setIncludeAudio] = useState(true);
-  const hasAudio = (control.audioBytes?.value ?? 0) > 0;
-  return (
-    <>
-      <p class="hint">{t('data.share.hint')}</p>
-      {hasAudio && (
-        <div class="field checkbox">
-          <input
-            id="share-audio"
-            type="checkbox"
-            checked={includeAudio}
-            onChange={(e) => setIncludeAudio(e.currentTarget.checked)}
-          />
-          <label for="share-audio">{t('data.share.includeAudio')}</label>
-        </div>
-      )}
-      <button
-        type="button"
-        class="secondary"
-        onClick={() => void control.share(hasAudio && includeAudio)}
-      >
-        {t('data.share')}
-      </button>
-    </>
-  );
-}
-
-function ShareLinkField({ shareLink }: { shareLink: () => Promise<ShareLinkResult> }) {
-  const { t } = useI18n();
-  const [result, setResult] = useState<ShareLinkResult | null>(null);
-  return (
-    <>
-      <p class="hint">{t('data.shareLink.hint')}</p>
-      <button
-        type="button"
-        class="secondary"
-        onClick={() => {
-          setResult(null);
-          void shareLink().then(setResult);
-        }}
-      >
-        {t('data.shareLink')}
-      </button>
-      <p role="status" class="hint">
-        {(result === 'copied' || result === 'failed') && t(`data.shareLink.${result}`)}
-      </p>
-    </>
-  );
-}
-
 function BackupField({ control }: { control: DataControl }) {
   const { t } = useI18n();
   const [includeLogin, setIncludeLogin] = useState(false);
@@ -261,9 +209,6 @@ export function DataCard({
       <h3>{t('data.backup.title')}</h3>
       <LastBackup date={control.lastBackup.value} />
       <BackupField control={control} />
-      <h3>{t('data.share.title')}</h3>
-      <ShareField control={control} />
-      {control.shareLink && <ShareLinkField shareLink={control.shareLink} />}
       <h3>{t('data.import.title')}</h3>
       <ImportField control={control} />
       <h3>{t('data.erase.title')}</h3>
