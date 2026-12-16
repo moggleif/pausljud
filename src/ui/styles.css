@@ -801,7 +801,8 @@ button.danger {
 }
 
 .looks summary,
-.more summary {
+.more summary,
+.clip-fine summary {
   cursor: pointer;
   font-weight: 700;
   margin: 8px 0;
@@ -966,6 +967,40 @@ label.inline {
   background: var(--accent);
   cursor: ew-resize;
 }
+/* Start grön och slut röd, på tidslinjen och på knapparna (#315). */
+.timeline-end,
+button.edge-end {
+  background: var(--stop);
+  color: #fff;
+}
+
+button.edge-start {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.clip-transport,
+.clip-here {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.clip-play {
+  font-size: 1.2rem;
+  min-width: 9rem;
+}
+
+.clip-at {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.clip-here button {
+  flex: 1;
+}
+
 .timeline-handle:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;

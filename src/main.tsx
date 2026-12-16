@@ -280,6 +280,7 @@ function createMatch(
     play: (clip: Clip) => {
       void loader.ensure().then(() => engine.play(previewRequest(clip, profile.value.tracks)));
     },
+    stop: () => void engine.stop(),
     position: () => engine.position(),
   };
   /** Provlyssning av en sökträff, hela låten från början (#12). */

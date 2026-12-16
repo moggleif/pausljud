@@ -43,7 +43,7 @@ function show(initial: Clip = { trackUri: TRACK.uri, startMs: 30_000, endMs: 60_
   const onChange = vi.fn((next: Clip) => {
     clip = next;
   });
-  const preview = { play: vi.fn(), position: vi.fn(async () => 42_300) };
+  const preview = { play: vi.fn(), stop: vi.fn(), position: vi.fn(async () => 42_300) };
   renderWithI18n(<Harness initial={initial} onChange={onChange} preview={preview} />);
   return { onChange, preview, current: () => clip };
 }
@@ -129,7 +129,7 @@ describe('#23 klippredigeraren', () => {
 
 describe('#36 provlyssningens position', () => {
   it('#36 uppspelningspositionen visas under provlyssning', async () => {
-    const preview = { play: vi.fn(), position: vi.fn(async () => 12_000) };
+    const preview = { play: vi.fn(), stop: vi.fn(), position: vi.fn(async () => 12_000) };
     renderWithI18n(
       <Harness
         initial={{ trackUri: TRACK.uri, startMs: 10_000, endMs: 30_000 }}
@@ -141,5 +141,89 @@ describe('#36 provlyssningens position', () => {
     expect(
       await screen.findByLabelText(sv['timeline.position'].replace('{time}', '0:12,0')),
     ).toBeTruthy();
+  });
+});
+
+describe('#315 hitta rätt ställe i låten', () => {
+  const svText = sv as Record<string, string>;
+  const button = (key: string) => screen.getByRole('button', { name: svText[key] ?? key });
+  const findButton = (key: string) => screen.findByRole('button', { name: svText[key] ?? key });
+
+  it('#315 Spela spelar låten från där du är, och knappen blir Pausa', async () => {
+    const s = show();
+    fireEvent.click(button('clip.play'));
+    expect(s.preview.play).toHaveBeenCalledWith({
+      trackUri: TRACK.uri,
+      startMs: 30_000,
+      endMs: null,
+    });
+    expect(await findButton('clip.pause')).toBeTruthy();
+  });
+
+  it('#315 Pausa stoppar, och Spela fortsätter där den pausade', async () => {
+    const s = show();
+    fireEvent.click(button('clip.play'));
+    fireEvent.click(await findButton('clip.pause'));
+    expect(s.preview.stop).toHaveBeenCalledOnce();
+    fireEvent.click(await findButton('clip.play'));
+    expect(s.preview.play).toHaveBeenLastCalledWith({
+      trackUri: TRACK.uri,
+      startMs: 42_300,
+      endMs: null,
+    });
+  });
+
+  it('#315 Start här och Slut här sätter start och slut där du är', async () => {
+    const s = show({ trackUri: TRACK.uri, startMs: 0, endMs: null });
+    fireEvent.click(button('clip.play'));
+    await findButton('clip.pause');
+    fireEvent.click(button('clip.endHere'));
+    expect(s.current().endMs).toBe(42_300);
+    cleanup();
+    const t = show({ trackUri: TRACK.uri, startMs: 0, endMs: null });
+    fireEvent.click(button('clip.play'));
+    await findButton('clip.pause');
+    fireEvent.click(button('clip.startHere'));
+    expect(t.current().startMs).toBe(42_300);
+  });
+
+  it('#315 ett tryck på tidslinjen flyttar dit du är', () => {
+    const s = show();
+    const bar = screen.getByRole('group', { name: sv['timeline.label'] });
+    bar.getBoundingClientRect = () => ({ left: 0, width: 1_000 }) as DOMRect;
+    fireEvent.click(bar, { clientX: 250 });
+    expect(screen.getByLabelText(sv['timeline.position'].replace('{time}', '0:50,0'))).toBeTruthy();
+    fireEvent.click(button('clip.startHere'));
+    expect(s.current().startMs).toBe(50_000);
+  });
+
+  it('#315 stegen och tidsfälten ligger under Finjustera, hopfällt', () => {
+    show();
+    for (const edge of ['clip.start', 'clip.end'] as const) {
+      const details = screen.getByRole('group', { name: sv[edge] }).closest('details');
+      expect(details, edge).not.toBeNull();
+      expect(details!.open).toBe(false);
+      expect(details!.querySelector('summary')?.textContent).toBe(svText['clip.fineTune']);
+    }
+  });
+
+  it('#315 start och slut har var sin färgklass på knapparna', () => {
+    show();
+    expect(button('clip.startHere').classList.contains('edge-start')).toBe(true);
+    expect(button('clip.endHere').classList.contains('edge-end')).toBe(true);
+  });
+
+  it('#315 texterna finns på båda språken', async () => {
+    const { en } = await import('../../i18n/en');
+    for (const key of [
+      'clip.play',
+      'clip.pause',
+      'clip.startHere',
+      'clip.endHere',
+      'clip.fineTune',
+    ]) {
+      expect(svText[key], key).toBeTruthy();
+      expect((en as Record<string, string>)[key], key).toBeTruthy();
+    }
   });
 });

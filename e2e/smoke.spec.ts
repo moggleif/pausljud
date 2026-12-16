@@ -567,6 +567,30 @@ test.describe('#313 STOPP över knappens blad', () => {
   });
 });
 
+test.describe('#315 start och slut med färg', () => {
+  test('#315 start är grön och slut röd, på tidslinjen och på knapparna', async ({ page }) => {
+    const text = sv as Record<string, string>;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fakeSpotify(page);
+    await page.goto('./');
+    await page.getByRole('banner').getByRole('button', { name: sv['match.editMode'] }).click();
+    await homeGoal(page).click();
+    const sheet = page.getByRole('dialog');
+    await sheet.getByText(sv['clip.edit']).first().click();
+    const color = (selector: string) =>
+      sheet
+        .locator(selector)
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+    const startHere = sheet.getByRole('button', { name: text['clip.startHere'] ?? '—' }).first();
+    await expect(startHere).toBeVisible();
+    expect(await color('.timeline-start')).not.toBe(await color('.timeline-end'));
+    expect(await color('.edge-start')).not.toBe(await color('.edge-end'));
+    expect(await color('.edge-start')).toBe(await color('.timeline-start'));
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
 test.describe('#222 Om Pausljud', () => {
   test('#222 Om-sidan nås från menyn, hämtar inget utifrån och stängs med ✕', async ({ page }) => {
     const errors = collectErrors(page);
