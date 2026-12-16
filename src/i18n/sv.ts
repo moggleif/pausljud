@@ -5,6 +5,8 @@ export const sv = {
   'lang.switchTo': 'English',
   'app.loading': 'Laddar …',
   'share.app': 'Dela Pausljud',
+  'share.menu': 'Dela',
+  'share.profile': 'Dela mina knappar och låtar',
   'share.text': 'Musik från sekretariatet på barnmatcher, med ett knapptryck.',
   'share.copied': 'Länken är kopierad!',
   'update.check': 'Leta efter ny version',

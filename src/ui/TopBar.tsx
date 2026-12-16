@@ -3,6 +3,7 @@ import type { UpdateMessage } from '../app/appUpdate';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { InstallControl } from '../app/install';
 import type { ShareOutcome } from '../app/shareApp';
+import type { ShareLinkResult } from '../io/shareLink';
 import { useI18n } from './i18nContext';
 
 export type View = 'match' | 'buttons' | 'settings' | 'about';
@@ -21,45 +22,141 @@ interface TopBarProps {
   intro?: { show: () => void; done: boolean };
   /** Installera som app, en liten grön knapp mellan dela och menyn (#290). */
   install?: Pick<InstallControl, 'kind' | 'install'>;
-  /** Dela Pausljud, som i Libell (#280). */
-  share?: { share: () => Promise<ShareOutcome>; url: string };
+  /** Dela Pausljud, som i Libell (#280), och med profilen en meny med vad man delar (#324). */
+  share?: ShareActions;
   /** Pennan som slår på och av ändra-läget i matchvyn (#297). */
   edit?: { active: boolean; toggle: () => void };
 }
 
+/** Dela appen, och den valda profilen med en länk eller en fil (#280, #324). */
+interface ShareActions {
+  share: () => Promise<ShareOutcome>;
+  url: string;
+  profile?: {
+    link: () => Promise<ShareLinkResult>;
+    /** Bara när profilen har egna ljudfiler, som inte följer med i en länk. */
+    file?: () => Promise<void>;
+  };
+}
+
 const TOAST_MS = 3_000;
 
-/** Dela-knappen efter namnet, och en kort ruta när länken kopierats eller ska visas (#280). */
-function ShareButton({ share }: { share: NonNullable<TopBarProps['share']> }) {
-  const { t } = useI18n();
+const SHARE_ICON = (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="18" cy="5" r="2.5" />
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="19" r="2.5" />
+      <path d="M8.2 10.7 15.8 6.3M8.2 13.3l7.6 4.4" />
+    </g>
+  </svg>
+);
+
+/** En kort ruta under knappen, som försvinner efter en stund. */
+function useToast() {
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const onClick = async () => {
-    const outcome = await share.share();
-    if (outcome === 'shared') return;
-    setToast(outcome === 'copied' ? t('share.copied') : share.url);
+  const show = (text: string | null) => {
+    setToast(text);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(null), TOAST_MS);
   };
+  return { toast, show };
+}
+
+/** Menyn med vad man vill dela: appen, profilen, och filen när den behövs (#324). */
+function ShareMenu({
+  share,
+  profile,
+  onPick,
+}: {
+  share: ShareActions;
+  profile: NonNullable<ShareActions['profile']>;
+  onPick: (action: () => Promise<string | null>) => void;
+}) {
+  const { t } = useI18n();
+  const appText = async () => {
+    const outcome = await share.share();
+    if (outcome === 'shared') return null;
+    return outcome === 'copied' ? t('share.copied') : share.url;
+  };
+  const linkText = async () => {
+    const result = await profile.link();
+    return result === 'copied' || result === 'failed' ? t(`profile.share.${result}`) : null;
+  };
+  const { file } = profile;
   return (
-    <div class="share">
+    <ul id={SHARE_MENU_ID} class="menu-list share-menu">
+      <li>
+        <button type="button" class="menu-item" onClick={() => onPick(appText)}>
+          {t('share.app')}
+        </button>
+      </li>
+      <li>
+        <button type="button" class="menu-item" onClick={() => onPick(linkText)}>
+          {t('share.profile')}
+        </button>
+      </li>
+      {file && (
+        <li>
+          <button
+            type="button"
+            class="menu-item"
+            onClick={() => onPick(async () => (await file(), null))}
+          >
+            {t('profile.shareFile')}
+          </button>
+        </li>
+      )}
+    </ul>
+  );
+}
+
+const SHARE_MENU_ID = 'share-menu';
+
+/**
+ * Dela-knappen efter namnet (#280). Med en profil öppnar den en meny med vad man delar
+ * (#324), annars delar den appen direkt. En kort ruta visar när något kopierats.
+ */
+function ShareButton({ share }: { share: ShareActions }) {
+  const { t } = useI18n();
+  const { toast, show } = useToast();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const pick = (action: () => Promise<string | null>) => {
+    setOpen(false);
+    void action().then((text) => text !== null && show(text));
+  };
+  const close = () => {
+    setOpen(false);
+    toggle.current?.focus();
+  };
+  const direct = async () => {
+    const outcome = await share.share();
+    if (outcome !== 'shared') show(outcome === 'copied' ? t('share.copied') : share.url);
+  };
+  const label = t(share.profile ? 'share.menu' : 'share.app');
+  return (
+    <div
+      class="share"
+      onKeyDown={(e) => {
+        if (open && e.key === 'Escape') close();
+      }}
+    >
       <button
+        ref={toggle}
         type="button"
         class="secondary share-button"
-        aria-label={t('share.app')}
-        title={t('share.app')}
-        onClick={() => void onClick()}
+        aria-label={label}
+        title={label}
+        aria-expanded={share.profile ? open : undefined}
+        aria-controls={share.profile ? SHARE_MENU_ID : undefined}
+        onClick={() => (share.profile ? setOpen(!open) : void direct())}
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="18" cy="5" r="2.5" />
-            <circle cx="6" cy="12" r="2.5" />
-            <circle cx="18" cy="19" r="2.5" />
-            <path d="M8.2 10.7 15.8 6.3M8.2 13.3l7.6 4.4" />
-          </g>
-        </svg>
+        {SHARE_ICON}
       </button>
+      {open && share.profile && <ShareMenu share={share} profile={share.profile} onPick={pick} />}
       <p class="update-message" role="status">
         {toast}
       </p>

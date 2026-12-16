@@ -7,6 +7,8 @@ export const en: Record<MessageKey, string> = {
   'lang.switchTo': 'Svenska',
   'app.loading': 'Loading …',
   'share.app': 'Share Pausljud',
+  'share.menu': 'Share',
+  'share.profile': 'Share my buttons and songs',
   'share.text': 'Music from the scorer’s table at youth games, at the press of a button.',
   'share.copied': 'Link copied!',
   'update.check': 'Check for a new version',
