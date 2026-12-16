@@ -682,7 +682,9 @@ test.describe('#249 dela med en länk', () => {
   test('#249 länken visar förhandsvisningen utan intro, och Använd ger knapparna', async ({
     page,
   }) => {
+    // Inloggad stängs dialogen direkt efter Använd. Utan Spotify visas nästa steg (#295).
     await fakeSpotify(page, { firstVisit: true });
+    await loggedIn(page);
     await page.goto(`./#dela=${await sharedCode()}`);
     const preview = page.getByRole('dialog', { name: sv['share.incoming.title'] });
     await expect(preview).toBeVisible();
@@ -694,6 +696,23 @@ test.describe('#249 dela med en länk', () => {
     await expect(preview).toHaveCount(0);
     await openSettings(page);
     await expect(page.getByLabel(sv['settings.homeTeam'])).toHaveValue('Tigrarna');
+  });
+
+  test('#295 utan Spotify förklarar länken Pausljud, och Koppla Spotify öppnar Inställningar', async ({
+    page,
+  }) => {
+    const text = sv as Record<string, string>;
+    await fakeSpotify(page, { firstVisit: true });
+    await page.goto(`./#dela=${await sharedCode()}`);
+    const preview = page.getByRole('dialog', { name: sv['share.incoming.title'] });
+    await expect(preview.getByText(sv['about.text'])).toBeVisible();
+    await preview.getByRole('button', { name: sv['share.incoming.use'], exact: true }).click();
+    const next = page.getByRole('dialog', { name: text['share.incoming.next.title'] ?? '—' });
+    await expect(next).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await next.getByRole('button', { name: text['share.incoming.next.spotify'] ?? '—' }).click();
+    await expect(next).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: sv['spotify.title'] })).toBeVisible();
   });
 
   test('#249 en trasig länk ger ett meddelande och inget intro', async ({ page }) => {
