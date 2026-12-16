@@ -526,7 +526,7 @@ test.describe('#220 pennan i matchvyn', () => {
     await fakeSpotify(page);
     await loggedIn(page);
     await page.goto('./');
-    const pencil = page.getByRole('button', { name: sv['match.editMode'] });
+    const pencil = page.getByRole('banner').getByRole('button', { name: sv['match.editMode'] });
     await pencil.click();
     await expect(pencil).toHaveAttribute('aria-pressed', 'true');
     await homeGoal(page).click();

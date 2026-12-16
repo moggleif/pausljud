@@ -3,6 +3,7 @@ import { computed, signal } from '@preact/signals';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createButtonsControl } from '../../app/buttons';
+import { createSettingsControl } from '../../app/settings';
 import { sv } from '../../i18n/sv';
 import { parseAppData, SCHEMA_VERSION } from '../../model/model';
 import { defaultButtons } from '../../model/templates';
@@ -44,6 +45,7 @@ function renderMatch(playing = false) {
       onStop={onStop}
       enginePlaying={signal(playing)}
       buttons={{ control, loadTrack: vi.fn() }}
+      settings={createSettingsControl(store)}
       match={{
         profile: computed(() => data.value.profiles[0]!),
         playing: signal(null),
@@ -152,14 +154,6 @@ describe('#220 pennan för att ändra i matchvyn', () => {
 });
 
 describe('#257 knapparna överst', () => {
-  it('#257 Ändra-läge ligger efter knapparna', () => {
-    renderMatch();
-    const after = (a: Node, b: Node) =>
-      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(after(region('general'), pencil())).toBe(true);
-    expect(after(region('home'), pencil())).toBe(true);
-  });
-
   it('#257 förklaringen till ändra-läget står överst, före knapparna', () => {
     renderMatch();
     fireEvent.click(pencil());
@@ -167,5 +161,42 @@ describe('#257 knapparna överst', () => {
     expect(
       !!(hint.compareDocumentPosition(region('home')) & Node.DOCUMENT_POSITION_FOLLOWING),
     ).toBe(true);
+  });
+});
+
+describe('#297 en penna för ändra-läget, i toppraden', () => {
+  const teamPencil = (side: 'home' | 'away') =>
+    screen.queryByRole('button', {
+      name: sv['match.editTeam'].replace('{team}', sv[`match.group.${side}`]),
+    });
+
+  it('#297 pennan för ändra-läget står i toppraden och inte under knapparna', () => {
+    renderMatch();
+    expect(
+      within(screen.getByRole('banner')).getByRole('button', { name: sv['match.editMode'] }),
+    ).toBe(pencil());
+    expect(
+      within(screen.getByRole('main')).queryByRole('button', {
+        name: new RegExp(sv['match.editMode']),
+      }),
+    ).toBeNull();
+  });
+
+  it('#297 pennan i toppraden slår på och av ändra-läget', async () => {
+    renderMatch();
+    const top = within(screen.getByRole('banner'));
+    fireEvent.click(top.getByRole('button', { name: sv['match.editMode'] }));
+    expect(pencil().getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(goal());
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  it('#297 lagnamnens pennor syns bara i ändra-läget', () => {
+    renderMatch();
+    expect(teamPencil('home')).toBeNull();
+    expect(teamPencil('away')).toBeNull();
+    fireEvent.click(pencil());
+    expect(teamPencil('home')).toBeTruthy();
+    expect(teamPencil('away')).toBeTruthy();
   });
 });

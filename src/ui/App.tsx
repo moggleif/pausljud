@@ -124,6 +124,9 @@ interface MatchSectionProps {
 
 type MatchEditing = ReturnType<typeof useMatchEdit>;
 
+/** Lagnamnens pennor syns i ändra-läget, eller alltid när det inte finns något ändra-läge (#297). */
+const teamsEditable = (editing: MatchEditing) => !editing.edit || editing.active;
+
 /** Spela på i matchvyn, bara när det finns mer än webbläsaren att välja (#189, #257). */
 function MatchDevice({ spotify }: { spotify: LoadedSpotify | null }) {
   if (!spotify?.session.loggedIn.value) return null;
@@ -156,7 +159,11 @@ function MatchSection({ match, profiles, go, settings, spotify, editing }: Match
         playing={match.playing.value}
         onPress={match.onPress}
         onAddSounds={() => go('buttons')}
-        onTeamChange={settings && ((side, name) => settings.setTeam(side, name))}
+        onTeamChange={
+          settings && teamsEditable(editing)
+            ? (side, name) => settings.setTeam(side, name)
+            : undefined
+        }
         edit={editing.edit}
         footer={
           <>
@@ -295,6 +302,7 @@ export function App(props: AppProps) {
           intro={props.guide && { show: props.guide.open, done: props.guide.done.value }}
           share={props.share}
           install={overlayOpen(props) ? undefined : props.install}
+          edit={editing.edit}
         />
         <main>
           <StorageState storage={storage} />
