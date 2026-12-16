@@ -260,7 +260,7 @@ export const sv = {
   'clip.startHere': 'Start här',
   'clip.endHere': 'Slut här',
   'clip.fineTune': 'Finjustera',
-  'clip.edit': 'Start och slut',
+  'clip.whole': 'Hela låten',
   'timeline.label': 'Tidslinje för klippet',
   'timeline.position': 'Du är här: {time}',
   'clip.invalidTime': 'Skriv tiden som m:ss, m:ss,s eller sekunder, till exempel 1:23,5.',

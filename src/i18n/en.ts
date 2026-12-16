@@ -263,7 +263,7 @@ export const en: Record<MessageKey, string> = {
   'clip.startHere': 'Start here',
   'clip.endHere': 'End here',
   'clip.fineTune': 'Fine-tune',
-  'clip.edit': 'Start and end',
+  'clip.whole': 'The whole song',
   'clip.invalidTime': 'Enter the time as m:ss, m:ss.s or seconds, for example 1:23.5.',
   'clip.startAfterEnd': 'The start must come before the end.',
   'clip.outsideTrack': 'The time is outside the song.',
