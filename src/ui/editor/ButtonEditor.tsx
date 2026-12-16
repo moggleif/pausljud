@@ -133,7 +133,10 @@ function ButtonList({
   );
 }
 
-/** Skapa, ändra, sortera och ta bort knappar (#22), lagknappar och allmänna var för sig (#169). */
+/**
+ * Skapa, ändra, sortera och ta bort knappar (#22), lagknappar och allmänna var för sig (#169).
+ * Ändra och Ny knapp öppnar samma blad som i matchvyn (#305).
+ */
 export function ButtonEditor({
   control,
   loadTrack,
@@ -168,14 +171,14 @@ export function ButtonEditor({
         {t('editor.add')}
       </button>
       {current && (
-        <ButtonForm
-          button={current}
+        <ButtonSheet
+          buttonId={current.id}
           control={control}
           loadTrack={loadTrack}
           preview={preview}
           {...finder}
           isNew={current.id === created}
-          onDone={() => setEditing(null)}
+          onClose={() => setEditing(null)}
         />
       )}
     </section>
