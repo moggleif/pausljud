@@ -1,5 +1,6 @@
 import { ModelError } from './errors';
 import { isObject } from './sanitize';
+import { toSequencePick } from './sequencePick';
 import { toTeamButtons } from './teamButtons';
 
 /** Gör om data från versionen i nyckeln till nästa version. */
@@ -8,6 +9,7 @@ export type Migrations = Readonly<Record<number, (doc: Record<string, unknown>) 
 /** En ny version lägger till sin migrering här. */
 const MIGRATIONS: Migrations = {
   1: toTeamButtons,
+  2: toSequencePick,
 };
 
 type Versioned = Record<string, unknown> & { schemaVersion: number };
