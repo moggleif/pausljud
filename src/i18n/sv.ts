@@ -232,6 +232,7 @@ export const sv = {
   'editor.maxSeconds': 'Spela högst (sekunder)',
   'editor.maxSeconds.hint': 'Tomt betyder ingen gräns. Ljudet tonas ut när tiden är slut.',
   'editor.done': 'Klar',
+  'editor.more': 'Mer',
   'matchMode.start': 'Starta matchläge',
   'matchMode.stop': 'Avsluta matchläge',
   'matchMode.active': 'Matchläge på: ljudet är aktiverat och skärmen hålls vaken.',

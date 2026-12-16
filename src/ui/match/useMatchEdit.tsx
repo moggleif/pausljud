@@ -4,6 +4,7 @@ import type { ButtonsControl } from '../../app/buttons';
 import type { ClipPreview } from '../clip/ClipEditor';
 import type { LoadModelTrack, TrackSearch } from '../editor/TrackAdder';
 import { LazyButtonSheet } from '../editor/LazyButtonEditor';
+import type { Side } from '../../model/types';
 import type { MatchEdit } from './MatchView';
 
 export type MatchButtons = TrackSearch & {
@@ -18,7 +19,7 @@ export type MatchButtons = TrackSearch & {
  */
 export function useMatchEdit(buttons?: MatchButtons) {
   const [active, setActive] = useState(false);
-  const [open, setOpen] = useState<{ id: string; isNew: boolean } | null>(null);
+  const [open, setOpen] = useState<{ id: string; isNew: boolean; side?: Side } | null>(null);
   if (!buttons) return { active: false, edit: undefined, sheet: null };
   const { control } = buttons;
   const edit: MatchEdit = {
@@ -27,7 +28,7 @@ export function useMatchEdit(buttons?: MatchButtons) {
       setActive(!active);
       setOpen(null);
     },
-    onEdit: (id) => setOpen({ id, isNew: false }),
+    onEdit: (id, side) => setOpen({ id, isNew: false, side }),
     onAdd: (group) => {
       const id = control.add({ group, hotkey: suggestHotkey(control.buttons.value) });
       setOpen({ id, isNew: true });
@@ -38,6 +39,7 @@ export function useMatchEdit(buttons?: MatchButtons) {
       {...buttons}
       buttonId={open.id}
       isNew={open.isNew}
+      side={open.side}
       onClose={() => setOpen(null)}
     />
   );

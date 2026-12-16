@@ -7,7 +7,7 @@ import type { Button, Side, Sound } from '../../model/types';
 import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 import type { ClipPreview } from '../clip/ClipEditor';
-import { ClipList } from './ClipList';
+import { ClipList, IntroField } from './ClipList';
 import type { LoadModelTrack, TrackSearch } from './TrackAdder';
 
 export type { LoadModelTrack } from './TrackAdder';
@@ -212,17 +212,28 @@ function useLegend({ button, side, control }: SideProps): string {
   return team ? `${label} · ${team}` : label;
 }
 
-/** Tangent, låtar och låtval för en sida av knappen. */
+/** Låtarna först för en sida av knappen, och tangent, intro och låtval under Mer (#299). */
 function SoundFields(props: SoundProps) {
+  const { t } = useI18n();
   const { button, side, control, ...rest } = props;
   return (
     <fieldset class="sound">
       <legend>{useLegend(props)}</legend>
-      <HotkeyField button={button} side={side} control={control} />
       <ClipList button={button} side={side} control={control} {...rest} />
-      <PlayFields button={button} side={side} control={control} />
+      <details class="more">
+        <summary>{t('editor.more')}</summary>
+        <HotkeyField button={button} side={side} control={control} />
+        <IntroField button={button} side={side} control={control} preview={rest.preview} />
+        <PlayFields button={button} side={side} control={control} />
+      </details>
     </fieldset>
   );
+}
+
+/** En lagknapp från matchvyn visar sidan man tryckte på, en ny knapp båda (#299). */
+function sidesToShow(button: Button, isNew: boolean, side?: Side): Side[] {
+  if (button.group === 'general') return ['home'];
+  return side && !isNew ? [side] : ['home', 'away'];
 }
 
 /** Formuläret för en knapp: utseende, grupp, och ljud för varje sida (#169). */
@@ -236,13 +247,15 @@ export function ButtonForm({
     preview?: ClipPreview;
     /** En ny knapp visar utseendet öppet (#193). */
     isNew?: boolean;
+    /** Bara den här sidan av en lagknapp (#299). */
+    side?: Side;
   }) {
   const { t } = useI18n();
-  const { button, control, isNew = false } = props;
+  const { button, control, isNew = false, side, ...rest } = props;
   const heading = useRef<HTMLHeadingElement>(null);
   // Fokus, och därmed rullning, till formuläret när en knapp öppnas (#193).
   useEffect(() => heading.current?.focus(), [button.id]);
-  const sides: Side[] = button.group === 'team' ? ['home', 'away'] : ['home'];
+  const sides = sidesToShow(button, isNew, side);
   return (
     <form
       class="editor-form"
@@ -254,8 +267,8 @@ export function ButtonForm({
       <h3 ref={heading} tabIndex={-1}>
         {buttonLabel(button, t) || t('editor.unnamed')}
       </h3>
-      {sides.map((side) => (
-        <SoundFields key={side} side={side} {...props} />
+      {sides.map((s) => (
+        <SoundFields key={s} side={s} button={button} control={control} {...rest} />
       ))}
       <details class="looks" open={isNew}>
         <summary>{t('editor.looks')}</summary>

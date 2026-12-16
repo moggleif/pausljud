@@ -51,16 +51,15 @@ const trackText = (tracks: readonly Track[], uri: string) => {
   return track ? trackName(track) : uri;
 };
 
-interface SoundProps {
-  sound: Sound;
-  side: Side;
-  tracks: readonly Track[];
-  change: (patch: Partial<Sound>) => void;
-  preview: ClipPreview;
-}
-
-function IntroField({ sound, side, tracks, change, preview }: SoundProps) {
+/** Intro, spelas först, för en sida av knappen (#299: under Mer). */
+export function IntroField({
+  button,
+  side,
+  control,
+  preview = NO_PREVIEW,
+}: Pick<Props, 'button' | 'side' | 'control' | 'preview'>) {
   const { t } = useI18n();
+  const { tracks, sound, change } = useSideClips(button, side, control);
   const id = `button-intro-${side}`;
   return (
     <div class="field">
@@ -103,7 +102,7 @@ function useSideClips(button: Button, side: Side, control: ButtonsControl) {
   return { tracks: control.tracks.value, sound, change, addClip };
 }
 
-/** Intro och låtar för en sida av knappen, och fält för att lägga till fler. */
+/** Fältet för att lägga till låtar först, sedan låtarna för en sida av knappen (#299). */
 export function ClipList({
   button,
   side,
@@ -117,7 +116,12 @@ export function ClipList({
   return (
     <fieldset class="clips">
       <legend>{t('editor.clips')}</legend>
-      <IntroField sound={sound} side={side} tracks={tracks} change={change} preview={preview} />
+      <TrackAdder
+        loadTrack={loadTrack}
+        onAdd={addClip}
+        onAddMany={(tracks) => control.addTracks(button.id, tracks, side)}
+        {...finder}
+      />
       {sound.clips.length === 0 && <p class="hint">{t('editor.noClips')}</p>}
       <ol class="clip-list">
         {sound.clips.map((clip, index) => (
@@ -125,10 +129,12 @@ export function ClipList({
             <span>{trackText(tracks, clip.trackUri)}</span>
             <button
               type="button"
-              class="secondary"
+              class="secondary remove-clip"
+              aria-label={t('editor.removeClip')}
+              title={t('editor.removeClip')}
               onClick={() => change({ clips: sound.clips.filter((_, i) => i !== index) })}
             >
-              {t('editor.removeClip')}
+              ✕
             </button>
             <ClipTimes
               clip={clip}
@@ -141,12 +147,6 @@ export function ClipList({
           </li>
         ))}
       </ol>
-      <TrackAdder
-        loadTrack={loadTrack}
-        onAdd={addClip}
-        onAddMany={(tracks) => control.addTracks(button.id, tracks, side)}
-        {...finder}
-      />
     </fieldset>
   );
 }
