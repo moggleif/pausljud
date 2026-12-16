@@ -576,7 +576,7 @@ test.describe('#315 start och slut med färg', () => {
     await page.getByRole('banner').getByRole('button', { name: sv['match.editMode'] }).click();
     await homeGoal(page).click();
     const sheet = page.getByRole('dialog');
-    await sheet.getByText(sv['clip.edit']).first().click();
+    await sheet.locator('.clip-times summary').first().click();
     const color = (selector: string) =>
       sheet
         .locator(selector)
