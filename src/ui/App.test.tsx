@@ -597,3 +597,19 @@ describe('#319 Spotify i ett kort', () => {
     );
   });
 });
+
+describe('#321 färg och form i Spotify-kortet', () => {
+  it('#321 ansluten visas med grön ✓, och Koppla från är röd', async () => {
+    renderApp(signal<LoadedSpotify | null>(loadedSpotify()));
+    const status = (
+      await screen.findByText(sv['spotify.loggedInAs'].replace('{name}', 'Anna'))
+    ).closest('.status');
+    expect(status?.classList.contains('supported')).toBe(true);
+    expect(status?.querySelector('.icon')?.textContent).toBe('✓');
+    expect(
+      screen
+        .getByRole('button', { name: sv['spotify.disconnect'] })
+        .classList.contains('destructive'),
+    ).toBe(true);
+  });
+});
