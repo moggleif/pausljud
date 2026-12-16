@@ -135,8 +135,8 @@ function GroupHeading({ group, profile, onTeamChange }: GroupHeadingProps) {
 export interface MatchEdit {
   active: boolean;
   toggle: () => void;
-  /** Öppnar formuläret för knappen med detta id. */
-  onEdit: (id: string) => void;
+  /** Öppnar formuläret för knappen med detta id, med sidan man tryckte på (#299). */
+  onEdit: (id: string, side?: Side) => void;
   /** Skapar en knapp i kolumnens grupp. */
   onAdd: (group: Button['group']) => void;
 }
@@ -146,7 +146,7 @@ interface MatchButtonProps {
   playing: boolean;
   onPress: (key: string) => void;
   /** I ändra-läget öppnar knappen sitt formulär, även utan ljud (#220). */
-  onEdit?: (id: string) => void;
+  onEdit?: MatchEdit['onEdit'];
 }
 
 /** Tangenten, eller en penna i ändra-läget (#220). */
@@ -161,6 +161,10 @@ function ButtonMarker({ editing, hotkey }: { editing: boolean; hotkey: string | 
   return hotkey ? <kbd class="match-key">{hotkey.toUpperCase()}</kbd> : null;
 }
 
+/** Lagknappens sida, eller ingen för en allmän knapp (#299). */
+const sideOf = (placed: Placed): Side | undefined =>
+  placed.column === 'general' ? undefined : placed.column;
+
 function MatchButton({ placed, playing, onPress, onEdit }: MatchButtonProps) {
   const { t } = useI18n();
   const { button, sound } = placed;
@@ -174,7 +178,7 @@ function MatchButton({ placed, playing, onPress, onEdit }: MatchButtonProps) {
       disabled={silent}
       title={silent ? t('match.noSound') : undefined}
       aria-describedby={silent ? NO_SOUND_ID : undefined}
-      onClick={() => (onEdit ? onEdit(button.id) : onPress(placed.key))}
+      onClick={() => (onEdit ? onEdit(button.id, sideOf(placed)) : onPress(placed.key))}
     >
       {button.icon && (
         <span class="match-icon" aria-hidden="true">

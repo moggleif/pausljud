@@ -794,7 +794,8 @@ button.danger {
   color: var(--warn);
 }
 
-.looks summary {
+.looks summary,
+.more summary {
   cursor: pointer;
   font-weight: 700;
   margin: 8px 0;
@@ -830,13 +831,22 @@ button.danger {
   padding: 8px 12px;
 }
 
+.clip-list {
+  padding: 0;
+  list-style: none;
+}
+
+/* Låten och ✕ på samma rad, Start och slut under (#299). */
 .clip-list li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   padding: 4px 0;
+}
+
+.clip-list li > span {
+  flex: 1 1 0;
 }
 
 .field.checkbox {

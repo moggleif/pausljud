@@ -233,6 +233,7 @@ export const en: Record<MessageKey, string> = {
   'editor.maxSeconds': 'Play at most (seconds)',
   'editor.maxSeconds.hint': 'Empty means no limit. The sound fades out when the time is up.',
   'editor.done': 'Done',
+  'editor.more': 'More',
   'matchMode.openSettings': 'Set up Spotify',
   'matchMode.start': 'Start match mode',
   'matchMode.stop': 'End match mode',

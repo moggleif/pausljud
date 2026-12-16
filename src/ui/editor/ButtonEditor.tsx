@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { ButtonsControl } from '../../app/buttons';
-import { GROUPS, type Button } from '../../model/types';
+import { GROUPS, type Button, type Side } from '../../model/types';
 import { suggestHotkey } from '../../app/hotkeys';
 import { soundCounts } from '../../app/soundSummary';
 import { buttonLabel } from '../buttonLabel';
@@ -188,6 +188,8 @@ type SheetProps = TrackSearch & {
   preview?: ClipPreview;
   buttonId: string;
   isNew: boolean;
+  /** Sidan man tryckte på i matchvyn (#299). */
+  side?: Side;
   onClose: () => void;
 };
 

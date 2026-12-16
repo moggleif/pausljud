@@ -200,3 +200,67 @@ describe('#297 en penna för ändra-läget, i toppraden', () => {
     expect(teamPencil('away')).toBeTruthy();
   });
 });
+
+describe('#299 knappens blad visar sidan man tryckte på, låtarna först', () => {
+  const awayGoal = () =>
+    within(region('away')).getByRole('button', { name: new RegExp(sv['button.builtIn.goal']) });
+  const openSheet = async (button: () => HTMLElement) => {
+    renderMatch();
+    fireEvent.click(pencil());
+    fireEvent.click(button());
+    return within(await screen.findByRole('dialog'));
+  };
+  const before = (a: Node, b: Node) =>
+    !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('#299 en lagknapp i Borta öppnar bara bortasidans ljud', async () => {
+    const sheet = await openSheet(awayGoal);
+    expect(sheet.getByRole('group', { name: sv['editor.side.away'] })).toBeTruthy();
+    expect(sheet.queryByRole('group', { name: sv['editor.side.home'] })).toBeNull();
+  });
+
+  it('#299 en lagknapp i Hemma öppnar bara hemmasidans ljud', async () => {
+    const sheet = await openSheet(goal);
+    expect(sheet.getByRole('group', { name: sv['editor.side.home'] })).toBeTruthy();
+    expect(sheet.queryByRole('group', { name: sv['editor.side.away'] })).toBeNull();
+  });
+
+  it('#299 sökfältet kommer före låtlistan och före Snabbtangent', async () => {
+    const sheet = await openSheet(goal);
+    const search = sheet.getByLabelText(sv['editor.trackLink']);
+    const firstRemove = sheet.getAllByRole('button', { name: sv['editor.removeClip'] })[0]!;
+    expect(before(search, firstRemove)).toBe(true);
+    expect(before(search, sheet.getByLabelText(sv['editor.hotkey']))).toBe(true);
+  });
+
+  it('#299 Snabbtangent, Intro, Låtval, Spela nästa och Spela högst ligger under Mer, hopfällt', async () => {
+    const sheet = await openSheet(goal);
+    for (const key of [
+      'editor.hotkey',
+      'editor.intro',
+      'editor.pick',
+      'editor.autoContinue',
+      'editor.maxSeconds',
+    ] as const) {
+      const details = sheet.getByLabelText(sv[key]).closest('details');
+      expect(details, key).not.toBeNull();
+      expect(details!.open, key).toBe(false);
+      expect(details!.querySelector('summary')?.textContent, key).toBe(
+        (sv as Record<string, string>)['editor.more'],
+      );
+    }
+  });
+
+  it('#299 varje låt tas bort med en liten ✕ som heter Ta bort låten', async () => {
+    const sheet = await openSheet(goal);
+    const remove = sheet.getAllByRole('button', { name: sv['editor.removeClip'] });
+    expect(remove.length).toBeGreaterThan(0);
+    for (const button of remove) expect(button.textContent).toBe('✕');
+  });
+
+  it('#299 texten Mer finns på båda språken', async () => {
+    const { en } = await import('../../i18n/en');
+    expect((sv as Record<string, string>)['editor.more']).toBeTruthy();
+    expect((en as Record<string, string>)['editor.more']).toBeTruthy();
+  });
+});
