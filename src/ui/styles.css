@@ -778,11 +778,16 @@ button.danger {
   flex: 1 1 200px;
 }
 
+/* Namnet och antalet låtar på en egen rad, knapparna under (#305). */
 .editor-text {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 1 calc(100% - 46px);
   min-width: 0;
+}
+
+.editor-row > .editor-actions {
+  margin-left: 46px;
 }
 
 .editor-summary {

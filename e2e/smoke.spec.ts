@@ -671,6 +671,30 @@ test.describe('#284 Installera bara på mobilen, vid varje besök', () => {
   });
 });
 
+test.describe('#305 Knappar-vyn på telefonen', () => {
+  test('#305 namnet och antalet låtar står på egna rader, och knapparna under', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fakeSpotify(page);
+    await page.goto('./');
+    await openView(page, 'buttons');
+    const row = page.locator('.editor-row').first();
+    await expect(row).toBeVisible();
+    const name = (await row.locator('.editor-name').boundingBox())!;
+    const summary = (await row.locator('.editor-summary').boundingBox())!;
+    const actions = (await row.locator('.editor-actions').boundingBox())!;
+    const lineHeight = await row
+      .locator('.editor-summary')
+      .evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+    // Namnet och antalet låtar ryms på en rad var, utan ett ord per rad.
+    expect(summary.height).toBeLessThan(lineHeight * 1.5);
+    expect(name.width).toBeGreaterThan(150);
+    expect(actions.y).toBeGreaterThanOrEqual(summary.y + summary.height - 1);
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
 test.describe('#249 dela med en länk', () => {
   async function sharedCode() {
     const data = withDefaultButtons(parseAppData({ schemaVersion: SCHEMA_VERSION }));

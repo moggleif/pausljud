@@ -300,3 +300,23 @@ describe('#216 längsta speltid per knapp', () => {
     }
   });
 });
+
+describe('#305 Knappar-vyn öppnar samma blad som matchvyn', () => {
+  it('#305 Ändra öppnar knappens blad som en dialog, och Klar stänger det', async () => {
+    await show();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const goal = screen.getAllByRole('listitem')[0]!;
+    fireEvent.click(within(goal).getByRole('button', { name: sv['editor.edit'] }));
+    const sheet = screen.getByRole('dialog', { name: sv['button.builtIn.goal'] });
+    fireEvent.click(within(sheet).getByRole('button', { name: sv['editor.done'] }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('#305 Ny knapp öppnar bladet, och ✕ stänger det', async () => {
+    await show({ defaults: false });
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    const sheet = screen.getByRole('dialog');
+    fireEvent.click(within(sheet).getByRole('button', { name: sv['nav.close'] }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
