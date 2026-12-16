@@ -743,7 +743,14 @@ button.danger {
   cursor: pointer;
 }
 
-.browser-check summary h2 {
+/* Spela på och webbläsarkontrollen som delar av Spotify-kortet (#319). */
+.card-part {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+}
+
+.browser-check summary h3 {
   display: inline;
   margin: 0;
 }

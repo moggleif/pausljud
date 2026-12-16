@@ -55,7 +55,7 @@ function BrowserCheck({
   return <BrowserCheckCard report={report} open={open} />;
 }
 
-/** Webbläsarkontrollen, Spotify-kortet och valet av enhet, som hör till inställningarna. */
+/** Spotify-kortet med valet av enhet och webbläsarkontrollen i samma kort (#319). */
 function SpotifyParts(props: SettingsPageProps) {
   const loaded = props.spotify.value;
   return (
@@ -66,9 +66,12 @@ function SpotifyParts(props: SettingsPageProps) {
         redirectUri={props.redirectUri}
         copyText={props.copyText}
         scrollIntoView={props.target === 'spotify'}
-      />
-      {loaded?.session.loggedIn.value && <PlaybackCard session={loaded.session} web={loaded.web} />}
-      <BrowserCheck report={props.report.value} loaded={loaded} />
+      >
+        {loaded?.session.loggedIn.value && (
+          <PlaybackCard session={loaded.session} web={loaded.web} />
+        )}
+        <BrowserCheck report={props.report.value} loaded={loaded} />
+      </SpotifyCard>
     </>
   );
 }

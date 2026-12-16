@@ -122,7 +122,7 @@ export function TeamField({ control, side }: { control: SettingsControl; side: '
 
 /**
  * Det som ställs in före matchen (#81), ett kort per sak (#269): Spotify-delarna som barn först
- * (#175), sedan profilen, matchen, ljudet och Allmänt.
+ * (#175), sedan matchen, ljudet, profilen och Allmänt (#319).
  */
 export function SettingsView({
   control,
@@ -141,13 +141,6 @@ export function SettingsView({
   return (
     <>
       {children}
-      {profiles && (
-        <section class="card">
-          <h2>{t('profile.title')}</h2>
-          <ProfileField control={profiles} />
-          {share}
-        </section>
-      )}
       <section class="card">
         <h2>{t('settings.match')}</h2>
         <TeamField control={control} side="home" />
@@ -155,6 +148,13 @@ export function SettingsView({
         <FullscreenField control={control} />
       </section>
       <SoundCard control={control} />
+      {profiles && (
+        <section class="card">
+          <h2>{t('profile.title')}</h2>
+          <ProfileField control={profiles} />
+          {share}
+        </section>
+      )}
       <section class="card">
         <h2>{t('settings.general')}</h2>
         <LanguageField />
