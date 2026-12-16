@@ -1,4 +1,4 @@
-import type { Clip, Sound, Track } from './types';
+import type { Clip, Track } from './types';
 
 /**
  * Förvalda låtar i mallarna (#211): id, namn, artist och längd i sekunder, hämtade
@@ -69,28 +69,6 @@ const CATALOG = {
     'Queen, David Bowie',
     245,
   ],
-  // Bandymallen (#334): europeisk fotboll, svensk bandy och svenska sånger, hämtade 2026-12-16.
-  meraMal: ['7aiSqi6tdGhMYTGAbCKoTd', 'Mera mål!', 'Markoolio', 228],
-  vindarna: ['1nSyBcZr8IS9wZcFyvqqE7', 'När vindarna viskar mitt namn', 'Roger Pontare', 185],
-  inMedBollen: ['0uLrTZSJVLlwEUt3rKAYCB', 'In Med Bollen', 'Markoolio', 205],
-  maria: ['5Mc3bWerXKgFW3IFz5kDKN', 'Maria (I Like It Loud) - Radio Edit', 'Scooter', 220],
-  chaChaCha: ['5RX8T3EoTuXcybAxe6oPAw', 'Cha Cha Cha', 'Käärijä', 175],
-  bastu: ['2gThkoApt6B7ajBWZRLAVv', 'Bara Bada Bastu', 'KAJ', 167],
-  goWest: ['7h7jDKii3IQ3NVHy7ihkAW', 'Go West - 2003 Remaster', 'Pet Shop Boys', 304],
-  weWillRockYou: ['1f2P91hGKVwzYgXevMfSXv', 'We Will Rock You - 2011 Remaster', 'Queen', 123],
-  blue: ['4opweCCzIEW52bho3mHzNu', 'Blue (Da Ba Dee) - Original Version', 'Eiffel 65', 280],
-  freestyler: ['4AafaHmuU6ivDggtFdl4wd', 'Freestyler - Radio Edit', "Bomfunk MC's", 246],
-  euphoria: ['1xN7BpTAWnZkuSLOtRP6Qc', 'Euphoria - Single Version', 'Loreen', 182],
-  rockin: ['6YlOxoHWLjH6uVQvxUIUug', "Rockin' All Over The World", 'Status Quo', 215],
-  gimme: ['3vkQ5DAB1qQMYO4Mr9zJN6', 'Gimme! Gimme! Gimme! (A Man After Midnight)', 'ABBA', 293],
-  fangad: ['1ynNSYxc0RkdSLsKGcuODE', 'Fångad av en stormvind - Swedish Version', 'Carola', 181],
-  waterloo: ['3Dy4REq8O09IlgiwuHQ3sk', 'Waterloo', 'ABBA', 169],
-  tattoo: ['1DmW5Ep6ywYwxc2HMT5BG6', 'Tattoo', 'Loreen', 183],
-  sirius: ['4OV0sRTFrZLXaZZ1sS9hLn', 'Sirius', 'The Alan Parsons Project', 115],
-  rhythm: ['6is6RTrRHjTUj35HbY4SCd', 'Rhythm Is a Dancer - 7" Edit', 'SNAP!', 222],
-  betterOffAlone: ['5XVjNRubJUW0iPhhSWpLCj', 'Better Off Alone', 'Alice Deejay', 215],
-  heroes: ['3wt5z7tWj7FJFtmkVzSENF', 'Heroes', 'Måns Zelmerlöw', 191],
-  popular: ['6qOZqzzmFBu8nyAA7qOVWZ', 'Popular', 'Eric Saade', 181],
 } as const satisfies Record<string, readonly [string, string, string, number]>;
 
 type Song = keyof typeof CATALOG;
@@ -106,36 +84,10 @@ const toTrack = ([id, name, artists, seconds]: (typeof CATALOG)[Song]): Track =>
 const ALL: readonly Track[] = Object.values(CATALOG).map(toTrack);
 const PRESET_URIS = new Set(ALL.map((t) => t.uri));
 
-const uriOf = (song: Song) => `spotify:track:${CATALOG[song][0]}`;
-const keyOf = ({ trackUri, startMs, endMs }: Clip) => `${trackUri}|${startMs}|${endMs}`;
-
-/** En hel låt, eller en del av den med starttid och längd (#334). */
-type PresetClip = Song | Clip;
-
-/** Delarna som mallarna lägger in, så att en orörd del inte räknas som egen (#334). */
-const TIMED_KEYS = new Set<string>();
-
-/**
- * En del av en låt, från refrängen eller riffet (#334). Tiderna kommer från tidssynkade
- * låttexter för en inspelning med samma längd som Spotify-låten.
- */
-const part = (song: Song, startSeconds: number, lengthSeconds: number | null = null): Clip => {
-  const startMs = startSeconds * 1000;
-  const clip = {
-    trackUri: uriOf(song),
-    startMs,
-    endMs: lengthSeconds === null ? null : startMs + lengthSeconds * 1000,
-  };
-  TIMED_KEYS.add(keyOf(clip));
-  return clip;
-};
-
 /** Låtarna för en knapps hemmasida, eller den enda sidan, och för bortasidan. */
 export interface PresetSound {
-  home: readonly PresetClip[];
-  away: readonly PresetClip[];
-  /** Ny låt varje gång, i tur och ordning (#334). Saknas: alltid den första. */
-  pick?: Sound['pick'];
+  home: readonly Song[];
+  away: readonly Song[];
   /** Spelas först, till exempel inmarschlåten (#214). */
   intro?: Song;
   /** Långa knappar spelar nästa låt av sig själva (#214). */
@@ -188,82 +140,19 @@ export const PRESET_POWER_PLAY = both('thunderstruck', 'kernkraft');
 export const PRESET_THREE_POINTER = both('jump', 'boomBoomPow');
 export const PRESET_FREE_THROW = both('underPressure', 'eyeOfTheTiger');
 
-/*
- * Bandymallen (#334): mål från europeisk fotboll och svenska fotbollslåtar, inga sommarlåtar
- * och inget amerikanskt. Mållåtarna spelas bara vid mål.
- */
-const goalPart = (song: Song, start: number) => part(song, start, 20);
-const cornerParts = () =>
-  (['thunderstruck', 'weWillRockYou', 'sandstorm'] as const).map((s) => part(s, 0, 25));
-const penaltyParts = () => [
-  part('snickerbo', 15.5, 12),
-  part('badBoys', 26, 12),
-  part('anotherOne', 41, 12),
-];
+/** Hela låten, så som mallen lägger in den. */
+export const presetClip = (song: Song): Clip => ({
+  trackUri: `spotify:track:${CATALOG[song][0]}`,
+  startMs: 0,
+  endMs: null,
+});
 
-export const BANDY_GOAL: PresetSound = {
-  home: [
-    goalPart('meraMal', 24.5),
-    goalPart('sevenNationArmy', 0),
-    goalPart('vindarna', 58),
-    goalPart('freedFromDesire', 57.5),
-    goalPart('kernkraft', 0),
-    goalPart('inMedBollen', 13.5),
-    goalPart('fjallen', 4),
-    goalPart('maria', 93),
-    goalPart('chaChaCha', 33),
-    goalPart('komIgenLena', 76),
-    goalPart('song2', 13.5),
-    goalPart('bastu', 39.5),
-  ],
-  away: [part('fiveHundredMiles', 35.5, 15), part('goWest', 66, 15)],
-  pick: 'sequence',
-};
-/** Hörnan ska vara tyst när den slås, inom 5 s efter signalen. */
-export const BANDY_CORNER: PresetSound = {
-  home: cornerParts(),
-  away: cornerParts(),
-  pick: 'sequence',
-};
-export const BANDY_PENALTY: PresetSound = {
-  home: penaltyParts(),
-  away: penaltyParts(),
-  pick: 'sequence',
-};
-export const BANDY_WIN: PresetSound = {
-  home: [part('champions', 33.5), part('euphoria', 32), 'rockin', 'dontStopMeNow'],
-  away: [part('fiveHundredMiles', 35.5), 'dontStopMeNow'],
-  pick: 'sequence',
-};
-/** En timeout i bandy är en minut. */
-export const BANDY_TIMEOUT: PresetSound = {
-  home: (['finalCountdown', 'blue', 'freestyler'] as const).map((s) => part(s, 0, 55)),
-  away: [],
-  pick: 'sequence',
-};
-export const BANDY_BREAK = playlist([
-  'dancingQueen',
-  'hejMonica',
-  'gimme',
-  'fangad',
-  'waterloo',
-  'mammaMia',
-  'tattoo',
-]);
-export const BANDY_WARMUP = playlist(['rhythm', 'betterOffAlone', 'heroes', 'popular'], 'sirius');
-export const BANDY_AFTER_MATCH = playlist(['rockin', 'champions', 'dontStopMeNow', 'dancingQueen']);
+/** Hela låtarna, så som mallen lägger in dem. */
+export const presetClips = (songs: readonly Song[]): Clip[] => songs.map(presetClip);
 
-/** Låten eller delen, så som mallen lägger in den. */
-export const presetClip = (preset: PresetClip): Clip =>
-  typeof preset === 'string' ? { trackUri: uriOf(preset), startMs: 0, endMs: null } : { ...preset };
-
-/** Låtarna eller delarna, så som mallen lägger in dem. */
-export const presetClips = (presets: readonly PresetClip[]): Clip[] => presets.map(presetClip);
-
-/** En förvald låt eller del som ingen har ändrat, och som därför inte behöver sparas (#211, #334). */
+/** En förvald låt som ingen har ändrat, och som därför inte behöver sparas (#211). */
 export const isPresetClip = (clip: Clip): boolean =>
-  (PRESET_URIS.has(clip.trackUri) && clip.startMs === 0 && clip.endMs === null) ||
-  TIMED_KEYS.has(keyOf(clip));
+  PRESET_URIS.has(clip.trackUri) && clip.startMs === 0 && clip.endMs === null;
 
 /** Biblioteksposterna för de förvalda låtarna bland `uris`, var och en en gång. */
 export const presetTracksFor = (uris: Iterable<string>): Track[] => {
