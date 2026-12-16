@@ -27,7 +27,7 @@ import {
 export { ModelError } from './errors';
 
 /** Höjs när strukturen ändras, och då läggs en migrering till i `migrate.ts`. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const DEFAULT_SETTINGS: Settings = { volume: 80, fadeMs: 2_000 };
 const DEFAULT_COLOR = '#2f5fb3';
@@ -88,7 +88,7 @@ function parseSound(value: unknown, trackUris: ReadonlySet<string>): Sound {
     clips: asArray(s.clips)
       .map((c) => parseClip(c, trackUris))
       .filter((c) => c !== null),
-    pick: oneOf(s.pick, PICK_MODES, 'first'),
+    pick: oneOf(s.pick, PICK_MODES, 'sequence'),
     autoContinue: s.autoContinue === true,
     ...maxPlayTime(s.maxMs),
   };

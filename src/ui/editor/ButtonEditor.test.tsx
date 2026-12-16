@@ -193,10 +193,10 @@ describe('#169 lagknappar och allmänna knappar i inställningarna', () => {
     await waitFor(() => expect(s.control.buttons.value[0]?.away.clips).toHaveLength(1));
     expect(s.control.buttons.value[0]?.clips).toEqual([]);
     fireEvent.change(side('away').getByLabelText(sv['editor.pick']), {
-      target: { value: 'sequence' },
+      target: { value: 'random' },
     });
-    expect(s.control.buttons.value[0]?.away.pick).toBe('sequence');
-    expect(s.control.buttons.value[0]?.pick).toBe('first');
+    expect(s.control.buttons.value[0]?.away.pick).toBe('random');
+    expect(s.control.buttons.value[0]?.pick).toBe('sequence');
   });
 
   it('#169 en allmän knapp har bara ett ljud', async () => {

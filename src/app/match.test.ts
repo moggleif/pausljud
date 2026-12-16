@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { EnginePlayRequest } from '../audio/engine';
 import { createSelector } from '../audio/selection';
 import { EMPTY_SOUND, soundKey } from '../model/sides';
+import { presetTracks, templateButtons } from '../model/templates';
 import type { Button, Profile } from '../model/types';
 import { createMatchControl } from './match';
 
@@ -79,5 +81,30 @@ describe('#18 knapptryck i matchvyn', () => {
         queue: [expect.objectContaining({ uri: SONG, startMs: 9_000 })],
       }),
     );
+  });
+
+  it('#329 Mål, STOPP, Mål spelar nästa låt i knappens lista', async () => {
+    const buttons = templateButtons('bandy');
+    const goal = buttons.find((b) => b.builtIn === 'goal');
+    expect(goal?.clips.length).toBeGreaterThan(1);
+    const bandy: Profile = { ...profile, buttons, tracks: presetTracks(buttons) };
+    const played: string[] = [];
+    const engine = {
+      play: vi.fn(async (r: EnginePlayRequest) => {
+        played.push(r.queue[0]?.uri ?? '');
+      }),
+      stop: vi.fn(async () => {}),
+    };
+    const control = createMatchControl({
+      profile: () => bandy,
+      engine: () => engine,
+      selector: createSelector(),
+    });
+    await control.press('goal');
+    await engine.stop();
+    await control.press('goal');
+    await engine.stop();
+    await control.press('goal');
+    expect(played).toEqual(goal?.clips.slice(0, 3).map((c) => c.trackUri));
   });
 });

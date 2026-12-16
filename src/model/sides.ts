@@ -5,7 +5,7 @@ export const EMPTY_SOUND: Sound = {
   hotkey: null,
   intro: null,
   clips: [],
-  pick: 'first',
+  pick: 'sequence',
   autoContinue: false,
 };
 
