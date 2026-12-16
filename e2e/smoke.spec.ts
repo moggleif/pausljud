@@ -423,15 +423,18 @@ test.describe('#280 dela Pausljud', () => {
     await fakeSpotify(page);
     await loggedIn(page);
     await page.goto('./');
-    const share = page.getByRole('button', { name: sv['share.app'] });
+    // Dela-ikonen öppnar en meny med vad man vill dela (#324).
+    const menu = (sv as Record<string, string>)['share.menu'] ?? '—';
+    const share = page.getByRole('button', { name: menu, exact: true });
     await expect(share).toBeVisible();
     await share.click();
+    await page.getByRole('button', { name: sv['share.app'] }).click();
     await expect(page.getByText(sv['share.copied'])).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       new URL('./', baseURL).href,
     );
     await openSettings(page);
-    await expect(page.getByRole('button', { name: sv['share.app'] })).toBeVisible();
+    await expect(page.getByRole('button', { name: menu, exact: true })).toBeVisible();
   });
 });
 
@@ -658,7 +661,8 @@ test.describe('#290 Installera som liten grön knapp i toppraden', () => {
     await expect(page.getByText(sv['install.text'])).toHaveCount(0);
     const left = async (name: string) =>
       (await page.getByRole('button', { name, exact: true }).boundingBox())!.x;
-    const share = await left(sv['share.app']);
+    // Dela-ikonen heter Dela sedan den öppnar en meny (#324).
+    const share = await left((sv as Record<string, string>)['share.menu'] ?? '—');
     const menu = await left(sv['nav.menu']);
     const own = (await install.boundingBox())!;
     expect(own.x).toBeGreaterThan(share);
