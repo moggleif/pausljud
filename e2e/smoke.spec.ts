@@ -594,6 +594,27 @@ test.describe('#315 start och slut med färg', () => {
   });
 });
 
+test.describe('#321 färg och form i Inställningar', () => {
+  test('#321 korten har var sin färg och ikon, och sidan klarar WCAG AA', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await openSettings(page);
+    await expect(page.getByRole('heading', { name: sv['data.title'] })).toBeVisible();
+    const looks = await page.locator('section.card[data-card]').evaluateAll((cards) =>
+      cards.map((card) => ({
+        border: getComputedStyle(card).borderLeftColor,
+        icon: getComputedStyle(card.querySelector('h2')!, '::before').content,
+      })),
+    );
+    expect(looks).toHaveLength(6);
+    expect(new Set(looks.map((l) => l.border)).size).toBe(6);
+    for (const look of looks) expect(look.icon).not.toBe('none');
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
 test.describe('#222 Om Pausljud', () => {
   test('#222 Om-sidan nås från menyn, hämtar inget utifrån och stängs med ✕', async ({ page }) => {
     const errors = collectErrors(page);
