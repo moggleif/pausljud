@@ -423,15 +423,18 @@ test.describe('#280 dela Pausljud', () => {
     await fakeSpotify(page);
     await loggedIn(page);
     await page.goto('./');
-    const share = page.getByRole('button', { name: sv['share.app'] });
+    // Dela-ikonen öppnar en meny med vad man vill dela (#324).
+    const menu = (sv as Record<string, string>)['share.menu'] ?? '—';
+    const share = page.getByRole('button', { name: menu, exact: true });
     await expect(share).toBeVisible();
     await share.click();
+    await page.getByRole('button', { name: sv['share.app'] }).click();
     await expect(page.getByText(sv['share.copied'])).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       new URL('./', baseURL).href,
     );
     await openSettings(page);
-    await expect(page.getByRole('button', { name: sv['share.app'] })).toBeVisible();
+    await expect(page.getByRole('button', { name: menu, exact: true })).toBeVisible();
   });
 });
 
@@ -591,6 +594,27 @@ test.describe('#315 start och slut med färg', () => {
   });
 });
 
+test.describe('#321 färg och form i Inställningar', () => {
+  test('#321 korten har var sin färg och ikon, och sidan klarar WCAG AA', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await openSettings(page);
+    await expect(page.getByRole('heading', { name: sv['data.title'] })).toBeVisible();
+    const looks = await page.locator('section.card[data-card]').evaluateAll((cards) =>
+      cards.map((card) => ({
+        border: getComputedStyle(card).borderLeftColor,
+        icon: getComputedStyle(card.querySelector('h2')!, '::before').content,
+      })),
+    );
+    expect(looks).toHaveLength(6);
+    expect(new Set(looks.map((l) => l.border)).size).toBe(6);
+    for (const look of looks) expect(look.icon).not.toBe('none');
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
 test.describe('#222 Om Pausljud', () => {
   test('#222 Om-sidan nås från menyn, hämtar inget utifrån och stängs med ✕', async ({ page }) => {
     const errors = collectErrors(page);
@@ -658,7 +682,8 @@ test.describe('#290 Installera som liten grön knapp i toppraden', () => {
     await expect(page.getByText(sv['install.text'])).toHaveCount(0);
     const left = async (name: string) =>
       (await page.getByRole('button', { name, exact: true }).boundingBox())!.x;
-    const share = await left(sv['share.app']);
+    // Dela-ikonen heter Dela sedan den öppnar en meny (#324).
+    const share = await left((sv as Record<string, string>)['share.menu'] ?? '—');
     const menu = await left(sv['nav.menu']);
     const own = (await install.boundingBox())!;
     expect(own.x).toBeGreaterThan(share);

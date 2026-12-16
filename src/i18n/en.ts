@@ -7,6 +7,8 @@ export const en: Record<MessageKey, string> = {
   'lang.switchTo': 'Svenska',
   'app.loading': 'Loading …',
   'share.app': 'Share Pausljud',
+  'share.menu': 'Share',
+  'share.profile': 'Share my buttons and songs',
   'share.text': 'Music from the scorer’s table at youth games, at the press of a button.',
   'share.copied': 'Link copied!',
   'update.check': 'Check for a new version',
@@ -67,6 +69,7 @@ export const en: Record<MessageKey, string> = {
     'A Client ID is 32 characters long and contains only digits and the letters a–f.',
   'spotify.clientId.localOnly':
     'Your Client ID and login are stored only in this browser. Nothing is sent anywhere except directly to Spotify.',
+  'spotify.notConnected': 'Not connected to Spotify yet',
   'spotify.connect': 'Connect to Spotify',
   'spotify.disconnect': 'Disconnect Spotify',
   'spotify.showGuide': 'Show the instructions again',

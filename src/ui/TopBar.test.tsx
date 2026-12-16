@@ -278,3 +278,76 @@ describe('#290 Installera som liten grön knapp i toppraden', () => {
     }
   });
 });
+
+describe('#324 dela-ikonen öppnar en meny med vad man vill dela', () => {
+  const svText = sv as Record<string, string>;
+  function showMenu({ file = false } = {}) {
+    const share = vi.fn(async () => 'copied' as const);
+    const link = vi.fn(async () => 'copied' as const);
+    const shareFile = vi.fn(async () => {});
+    renderWithI18n(
+      <TopBar
+        view="match"
+        onNavigate={() => undefined}
+        version="0.4.0"
+        share={{
+          share,
+          url: 'https://pausljud.se/',
+          profile: { link, file: file ? shareFile : undefined },
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: svText['share.menu'] ?? '—' }));
+    return { share, link, shareFile };
+  }
+  const item = (key: string) => screen.getByRole('button', { name: svText[key] ?? key });
+
+  it('#324 dela-ikonen öppnar en meny med Dela Pausljud och Dela mina knappar och låtar', () => {
+    showMenu();
+    expect(
+      screen
+        .getByRole('button', { name: svText['share.menu'] ?? '—' })
+        .getAttribute('aria-expanded'),
+    ).toBe('true');
+    expect(item('share.app')).toBeTruthy();
+    expect(item('share.profile')).toBeTruthy();
+  });
+
+  it('#324 Dela Pausljud delar adressen', async () => {
+    const s = showMenu();
+    fireEvent.click(item('share.app'));
+    expect(s.share).toHaveBeenCalledOnce();
+    expect(s.link).not.toHaveBeenCalled();
+    expect(await screen.findByText(sv['share.copied'])).toBeTruthy();
+  });
+
+  it('#324 Dela mina knappar och låtar delar länken till profilen', async () => {
+    const s = showMenu();
+    fireEvent.click(item('share.profile'));
+    expect(s.link).toHaveBeenCalledOnce();
+    expect(s.share).not.toHaveBeenCalled();
+    expect(await screen.findByText(svText['profile.share.copied'] ?? '—')).toBeTruthy();
+  });
+
+  it('#324 Dela som fil finns bara när profilen har egna ljudfiler', () => {
+    showMenu();
+    expect(screen.queryByRole('button', { name: svText['profile.shareFile'] ?? '—' })).toBeNull();
+    cleanup();
+    const s = showMenu({ file: true });
+    fireEvent.click(item('profile.shareFile'));
+    expect(s.shareFile).toHaveBeenCalledOnce();
+  });
+
+  it('#324 menyn stängs med Esc', () => {
+    showMenu();
+    fireEvent.keyDown(item('share.app'), { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: sv['share.app'] })).toBeNull();
+  });
+
+  it('#324 texterna finns på svenska och engelska', () => {
+    for (const key of ['share.menu', 'share.profile']) {
+      expect(svText[key], key).toBeTruthy();
+      expect((en as Record<string, string>)[key], key).toBeTruthy();
+    }
+  });
+});

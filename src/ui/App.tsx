@@ -7,6 +7,7 @@ import type { LoadModelTrack, TrackSearch } from './editor/TrackAdder';
 import type { ClipPreview } from './clip/ClipEditor';
 import { useI18n } from './i18nContext';
 import { TopBar, type View } from './TopBar';
+import { isLocalUri } from '../audio/local/formats';
 import type { UpdateMessage } from '../app/appUpdate';
 import type { BrowserReport } from '../browser/check';
 import { AboutPage } from './AboutPage';
@@ -288,6 +289,14 @@ function StopArea({ onStop, showStopKeys = true, enginePlaying, match }: AppProp
   );
 }
 
+/** Dela den valda profilen från dela-ikonen, med filen när den har egna ljudfiler (#324). */
+function profileShare({ data, settings }: AppProps) {
+  const link = data?.shareLink;
+  if (!data || !link) return undefined;
+  const local = settings?.profile.value.tracks.some((track) => isLocalUri(track.uri)) ?? false;
+  return { link, file: local ? () => data.share(true) : undefined };
+}
+
 export function App(props: AppProps) {
   const [view, setView] = useState<View>(props.initialView ?? 'settings');
   const [target, setTarget] = useState<Target | null>(null);
@@ -307,7 +316,7 @@ export function App(props: AppProps) {
           version={props.version ?? ''}
           update={props.update}
           intro={props.guide && { show: props.guide.open, done: props.guide.done.value }}
-          share={props.share}
+          share={props.share && { ...props.share, profile: profileShare(props) }}
           install={overlayOpen(props) ? undefined : props.install}
           edit={editing.edit}
         />

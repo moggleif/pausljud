@@ -5,6 +5,8 @@ export const sv = {
   'lang.switchTo': 'English',
   'app.loading': 'Laddar …',
   'share.app': 'Dela Pausljud',
+  'share.menu': 'Dela',
+  'share.profile': 'Dela mina knappar och låtar',
   'share.text': 'Musik från sekretariatet på barnmatcher, med ett knapptryck.',
   'share.copied': 'Länken är kopierad!',
   'update.check': 'Leta efter ny version',
@@ -66,6 +68,7 @@ export const sv = {
     'Ett Client ID är 32 tecken långt och består bara av siffror och bokstäverna a–f.',
   'spotify.clientId.localOnly':
     'Ditt Client ID och din inloggning sparas bara i den här webbläsaren. Inget skickas någon annanstans än direkt till Spotify.',
+  'spotify.notConnected': 'Inte ansluten till Spotify än',
   'spotify.connect': 'Anslut till Spotify',
   'spotify.disconnect': 'Koppla från Spotify',
   'spotify.showGuide': 'Visa instruktionerna igen',

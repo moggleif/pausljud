@@ -49,7 +49,7 @@ function EraseField({ control }: { control: DataControl }) {
   const [asking, setAsking] = useState(false);
   if (!asking)
     return (
-      <button type="button" class="secondary" onClick={() => setAsking(true)}>
+      <button type="button" class="secondary destructive" onClick={() => setAsking(true)}>
         {t('data.erase')}
       </button>
     );
@@ -202,7 +202,7 @@ export function DataCard({
 }) {
   const { t } = useI18n();
   return (
-    <section class="card">
+    <section class="card" data-card="data">
       <h2>{t('data.title')}</h2>
       <PersistenceHint persistence={persistence} />
       <AudioUsage bytes={control.audioBytes?.value} />

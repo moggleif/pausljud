@@ -10,7 +10,12 @@ function RemoveProfile({ control }: { control: ProfilesControl }) {
   const onlyOne = control.profiles.value.length < 2;
   if (!asking)
     return (
-      <button type="button" class="secondary" disabled={onlyOne} onClick={() => setAsking(true)}>
+      <button
+        type="button"
+        class="secondary destructive"
+        disabled={onlyOne}
+        onClick={() => setAsking(true)}
+      >
         {t('profile.remove')}
       </button>
     );

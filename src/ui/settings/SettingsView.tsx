@@ -78,7 +78,7 @@ export function VolumeField({ control }: { control: SettingsControl }) {
 function SoundCard({ control }: { control: SettingsControl }) {
   const { t } = useI18n();
   return (
-    <section class="card">
+    <section class="card" data-card="sound">
       <h2>{t('settings.sound')}</h2>
       <VolumeField control={control} />
       <FadeField control={control} />
@@ -122,7 +122,7 @@ export function TeamField({ control, side }: { control: SettingsControl; side: '
 
 /**
  * Det som ställs in före matchen (#81), ett kort per sak (#269): Spotify-delarna som barn först
- * (#175), sedan profilen, matchen, ljudet och Allmänt.
+ * (#175), sedan matchen, ljudet, profilen och Allmänt (#319).
  */
 export function SettingsView({
   control,
@@ -141,21 +141,21 @@ export function SettingsView({
   return (
     <>
       {children}
-      {profiles && (
-        <section class="card">
-          <h2>{t('profile.title')}</h2>
-          <ProfileField control={profiles} />
-          {share}
-        </section>
-      )}
-      <section class="card">
+      <section class="card" data-card="match">
         <h2>{t('settings.match')}</h2>
         <TeamField control={control} side="home" />
         <TeamField control={control} side="away" />
         <FullscreenField control={control} />
       </section>
       <SoundCard control={control} />
-      <section class="card">
+      {profiles && (
+        <section class="card" data-card="profile">
+          <h2>{t('profile.title')}</h2>
+          <ProfileField control={profiles} />
+          {share}
+        </section>
+      )}
+      <section class="card" data-card="general">
         <h2>{t('settings.general')}</h2>
         <LanguageField />
       </section>

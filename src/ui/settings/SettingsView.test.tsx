@@ -124,19 +124,6 @@ describe('#218 helskärm i matchläget', () => {
 describe('#269 inställningarna i ordning, ett kort per sak', () => {
   const cardOf = (el: Element) => el.closest('section')?.querySelector('h2')?.textContent;
 
-  it('#269 korten kommer i ordningen Spotify, Profiler, Matchen, Ljud, Allmänt', async () => {
-    await renderSettings();
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    const order = [
-      sv['spotify.title'],
-      sv['profile.title'],
-      sv['settings.match'],
-      sv['settings.sound'],
-      sv['settings.general'],
-    ];
-    expect(headings.filter((h) => order.includes(h))).toEqual(order);
-  });
-
   it('#269 profilvalet finns bara i profilkortet, och matchkortet har lagen', async () => {
     await renderSettings();
     expect(screen.getAllByLabelText(sv['profile.select'])).toHaveLength(1);
@@ -214,5 +201,79 @@ describe('#303 dela profilen från Profil-kortet', () => {
       expect(svText[key], key).toBeTruthy();
       expect((en as Record<string, string>)[key], key).toBeTruthy();
     }
+  });
+});
+
+// Ordningen från #269 (Spotify, Profiler, Matchen, Ljud, Allmänt) ändrades i #319.
+describe('#319 Inställningar i ny ordning', () => {
+  it('#319 korten kommer i ordningen Spotify, Matchen, Ljud, Profil, Allmänt, Data', async () => {
+    await renderSettings({
+      backup: vi.fn(async () => {}),
+      share: vi.fn(async () => {}),
+      prepareImport: vi.fn(() => 'notPausljud' as const),
+      eraseAll: vi.fn(async () => {}),
+      lastBackup: signal<Date | null>(null),
+    });
+    await screen.findByRole('heading', { name: sv['data.title'] });
+    const order = [
+      sv['spotify.title'],
+      sv['settings.match'],
+      sv['settings.sound'],
+      sv['profile.title'],
+      sv['settings.general'],
+      sv['data.title'],
+    ];
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(headings.filter((h) => order.includes(h))).toEqual(order);
+  });
+});
+
+describe('#321 färg och form i Inställningar', () => {
+  const svText = sv as Record<string, string>;
+  const data = () => ({
+    backup: vi.fn(async () => {}),
+    share: vi.fn(async () => {}),
+    prepareImport: vi.fn(() => 'notPausljud' as const),
+    eraseAll: vi.fn(async () => {}),
+    lastBackup: signal<Date | null>(null),
+  });
+
+  it('#321 varje kort har sin ikon och färg', async () => {
+    await renderSettings(data());
+    await screen.findByRole('heading', { name: sv['data.title'] });
+    const cards = [
+      [sv['spotify.title'], 'spotify'],
+      [sv['settings.match'], 'match'],
+      [sv['settings.sound'], 'sound'],
+      [sv['profile.title'], 'profile'],
+      [sv['settings.general'], 'general'],
+      [sv['data.title'], 'data'],
+    ] as const;
+    for (const [title, card] of cards) {
+      const heading = screen.getByRole('heading', { level: 2, name: title });
+      expect(heading.closest('section')?.dataset.card, title).toBe(card);
+    }
+  });
+
+  it('#321 Spotify-kortet visar inte ansluten med orange !', async () => {
+    await renderSettings();
+    const status = screen.getByText(svText['spotify.notConnected'] ?? '—').closest('.status');
+    expect(status?.classList.contains('unknown')).toBe(true);
+    expect(status?.querySelector('.icon')?.textContent).toBe('!');
+  });
+
+  it('#321 Ta bort profilen och Radera all data är röda', async () => {
+    await renderSettings(data());
+    await screen.findByRole('heading', { name: sv['data.title'] });
+    for (const key of ['profile.remove', 'data.erase'] as const) {
+      expect(screen.getByRole('button', { name: sv[key] }).classList.contains('destructive')).toBe(
+        true,
+      );
+    }
+  });
+
+  it('#321 texten finns på båda språken', () => {
+    expect(svText['spotify.notConnected']).toBeTruthy();
+    expect((en as Record<string, string>)['spotify.notConnected']).toBeTruthy();
   });
 });
