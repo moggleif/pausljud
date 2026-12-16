@@ -264,3 +264,38 @@ describe('#299 knappens blad visar sidan man tryckte på, låtarna först', () =
     expect((en as Record<string, string>)['editor.more']).toBeTruthy();
   });
 });
+
+describe('#317 låtlistan visar klippets start och slut', () => {
+  const svText = sv as Record<string, string>;
+
+  it('#317 en låt utan klipp visar Hela låten, och en med klipp sin start och sitt slut', async () => {
+    const { control } = renderMatch();
+    const button = control.buttons.value.find((b) => b.group === 'team')!;
+    const [first, second] = button.clips;
+    for (const clip of [first!, second!]) {
+      control.addTrack({
+        uri: clip.trackUri,
+        name: 'Låt',
+        artists: '',
+        durationMs: 200_000,
+        image: '',
+      });
+    }
+    control.changeSound(button.id, 'home', {
+      clips: [
+        { ...first!, startMs: 42_000, endMs: 70_500 },
+        { ...second!, startMs: 0, endMs: null },
+      ],
+    });
+    fireEvent.click(pencil());
+    fireEvent.click(goal());
+    const sheet = within(await screen.findByRole('dialog'));
+    const summaries = sheet
+      .getAllByRole('listitem')
+      .map((li) => li.querySelector('.clip-times summary')?.textContent)
+      .filter(Boolean);
+    expect(summaries[0]).toBe('0:42–1:10,5');
+    expect(summaries[1]).toBe(svText['clip.whole']);
+    expect(svText['clip.whole']).toBe('Hela låten');
+  });
+});

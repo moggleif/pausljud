@@ -1,6 +1,7 @@
 import type { ButtonsControl } from '../../app/buttons';
 import { soundOf } from '../../model/sides';
 import type { Button, Clip, Side, Sound, Track } from '../../model/types';
+import { formatTime } from '../../util/time';
 import { useI18n } from '../i18nContext';
 import { ClipEditor, type ClipPreview } from '../clip/ClipEditor';
 import { TrackAdder, type LoadModelTrack, type TrackSearch } from './TrackAdder';
@@ -21,6 +22,17 @@ interface Props extends TrackSearch {
   preview?: ClipPreview;
 }
 
+/** Tiden utan ",0" när den är på hela sekunder, till exempel 0:42 eller 1:10,5. */
+const shortTime = (ms: number, decimal: string) =>
+  formatTime(ms, decimal).replace(`${decimal}0`, '');
+
+/** Hela låten, eller klippets start och slut, så att det syns i listan (#317). */
+function clipRange(clip: Clip, whole: string, decimal: string): string {
+  if (clip.startMs === 0 && clip.endMs === null) return whole;
+  const end = clip.endMs === null ? '' : shortTime(clip.endMs, decimal);
+  return `${shortTime(clip.startMs, decimal)}–${end}`;
+}
+
 /** Start och slut för ett klipp, hopfällt tills det behövs (#23). */
 function ClipTimes({
   clip,
@@ -38,7 +50,7 @@ function ClipTimes({
   if (!track) return null;
   return (
     <details class="clip-times">
-      <summary>{t('clip.edit')}</summary>
+      <summary>{clipRange(clip, t('clip.whole'), t('settings.decimal'))}</summary>
       <ClipEditor clip={clip} track={track} preview={preview} onChange={onChange} />
     </details>
   );
