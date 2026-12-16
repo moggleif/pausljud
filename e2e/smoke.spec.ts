@@ -541,6 +541,32 @@ test.describe('#220 pennan i matchvyn', () => {
   });
 });
 
+test.describe('#313 STOPP över knappens blad', () => {
+  test('#313 med bladet öppet går STOPP att trycka på medan något spelar', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await homeGoal(page).click();
+    const stop = page.getByRole('button', { name: new RegExp(sv['stop.label']) });
+    await expect(stop).toBeVisible();
+    await page.getByRole('banner').getByRole('button', { name: sv['match.editMode'] }).click();
+    await homeGoal(page).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    // Det som ligger överst mitt i STOPP är STOPP själv, inte bladet.
+    const box = (await stop.boundingBox())!;
+    const onTop = await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.closest('.stopbar') !== null,
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+    );
+    expect(onTop).toBe(true);
+    await stop.click({ timeout: 2_000 });
+    await expect
+      .poll(() => page.evaluate(() => (window as { __pauses?: number }).__pauses))
+      .toBe(1);
+  });
+});
+
 test.describe('#222 Om Pausljud', () => {
   test('#222 Om-sidan nås från menyn, hämtar inget utifrån och stängs med ✕', async ({ page }) => {
     const errors = collectErrors(page);
