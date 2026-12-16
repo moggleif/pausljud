@@ -101,8 +101,9 @@ describe('#6 validering av profilen', () => {
   });
 
   it('#329 ett ljud som saknar låtval får i tur och ordning', () => {
-    const { pick: _, ...withoutPick } = button();
-    const p = parseProfile(raw(profile({ buttons: [withoutPick as Button] })));
+    const stored = raw(profile()) as { buttons: Record<string, unknown>[] };
+    delete stored.buttons[0]!.pick;
+    const p = parseProfile(stored);
     expect(firstButton(p).pick).toBe('sequence');
   });
 
