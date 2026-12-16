@@ -21,11 +21,11 @@ interface MatchViewProps {
   onTeamChange?: (side: Side, name: string) => void;
   /** Öppnar Knappar, när ingen knapp har ljud än (#179). */
   onAddSounds?: () => void;
-  /** Pennan och ändra-läget, när knapparna kan ändras (#220). */
+  /** Ändra-läget, när knapparna kan ändras (#220). Pennan står i toppraden (#297). */
   edit?: MatchEdit;
   /** Matchlägesraden ovanför knapparna (#183). */
   children?: ComponentChildren;
-  /** Enhetsvalet under knapparna, före pennan (#257). */
+  /** Enhetsvalet under knapparna (#257). */
   footer?: ComponentChildren;
 }
 
@@ -187,21 +187,6 @@ function MatchButton({ placed, playing, onPress, onEdit }: MatchButtonProps) {
   );
 }
 
-/** Pennan som slår på och av ändra-läget, under knapparna (#220, #257). */
-function EditToggle({ edit }: { edit: MatchEdit }) {
-  const { t } = useI18n();
-  return (
-    <button
-      type="button"
-      class={edit.active ? 'secondary edit-mode on' : 'secondary edit-mode'}
-      aria-pressed={edit.active}
-      onClick={edit.toggle}
-    >
-      <span aria-hidden="true">✏️</span> {t('match.editMode')}
-    </button>
-  );
-}
-
 interface ColumnProps {
   group: Column;
   placed: Placed[];
@@ -264,10 +249,7 @@ export function MatchView(props: MatchViewProps) {
           />
         ))}
       </div>
-      <div class="match-foot">
-        {props.footer}
-        {props.edit && <EditToggle edit={props.edit} />}
-      </div>
+      <div class="match-foot">{props.footer}</div>
     </div>
   );
 }

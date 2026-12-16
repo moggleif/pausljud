@@ -23,6 +23,8 @@ interface TopBarProps {
   install?: Pick<InstallControl, 'kind' | 'install'>;
   /** Dela Pausljud, som i Libell (#280). */
   share?: { share: () => Promise<ShareOutcome>; url: string };
+  /** Pennan som slår på och av ändra-läget i matchvyn (#297). */
+  edit?: { active: boolean; toggle: () => void };
 }
 
 const TOAST_MS = 3_000;
@@ -143,6 +145,23 @@ function Identity({ version, update, share }: Pick<TopBarProps, 'version' | 'upd
   );
 }
 
+/** Pennan för ändra-läget, bredvid menyn i matchvyn (#297). */
+function EditToggle({ edit }: { edit: NonNullable<TopBarProps['edit']> }) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      class={edit.active ? 'secondary edit-mode on' : 'secondary edit-mode'}
+      aria-label={t('match.editMode')}
+      title={t('match.editMode')}
+      aria-pressed={edit.active}
+      onClick={edit.toggle}
+    >
+      <span aria-hidden="true">✏️</span>
+    </button>
+  );
+}
+
 const MENU_ID = 'main-menu';
 
 /** Visa introduktionen, grön tills guiden gåtts igenom till slut (#243). */
@@ -234,7 +253,7 @@ function CloseButton({ onNavigate }: Pick<TopBarProps, 'onNavigate'>) {
  * ✕ tillbaka till matchen (#218). Språket väljs i Inställningar (#265).
  */
 export function TopBar(props: TopBarProps) {
-  const { view, onNavigate, version, update, intro, share, install } = props;
+  const { view, onNavigate, version, update, intro, share, install, edit } = props;
   const { t } = useI18n();
   // Under matchen behövs bara menyn, så att knapparna får plats (#183).
   const compact = view === 'match';
@@ -245,6 +264,7 @@ export function TopBar(props: TopBarProps) {
         {!compact && <p class="tagline">{t('app.tagline')}</p>}
       </div>
       <div class="topbar-actions">
+        {compact && edit && <EditToggle edit={edit} />}
         {install && <InstallButton install={install} />}
         {compact ? (
           <Menu onNavigate={onNavigate} intro={intro} />

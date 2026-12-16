@@ -143,7 +143,8 @@ export const en: Record<MessageKey, string> = {
   'guide.reading.buttons':
     'Tap a button to play its sound. Another button switches the sound right away.',
   'guide.reading.stop': 'While something plays, STOP shows at the bottom. Esc and space stop too.',
-  'guide.reading.pencil': 'The pencil turns on edit mode, where tapping a button opens it.',
+  'guide.reading.pencil':
+    'The pencil ✏️ at the top right turns on edit mode, where tapping a button opens it.',
   'guide.reading.menu': 'The ☰ menu at the top right has Buttons, Settings and About Pausljud.',
   'guide.start.text':
     'Match mode enables sound and keeps the screen awake. It also starts when you tap the first button.',

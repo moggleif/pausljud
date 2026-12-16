@@ -142,7 +142,8 @@ export const sv = {
     'Tryck på en knapp så spelar dess ljud. En ny knapp byter ljudet direkt.',
   'guide.reading.stop':
     'Medan något spelar syns STOPP längst ner. Esc och mellanslag stoppar också.',
-  'guide.reading.pencil': 'Pennan slår på ändra-läget, där ett tryck på en knapp öppnar den.',
+  'guide.reading.pencil':
+    'Pennan ✏️ uppe till höger slår på ändra-läget, där ett tryck på en knapp öppnar den.',
   'guide.reading.menu': 'Menyn ☰ uppe till höger har Knappar, Inställningar och Om Pausljud.',
   'guide.start.text':
     'Matchläget aktiverar ljudet och håller skärmen vaken. Det startar också när du trycker på första knappen.',
