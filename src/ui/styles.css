@@ -732,6 +732,52 @@ footer {
   padding: 6px 10px;
 }
 
+/* Ett kort per sak, med ikon och färgad kant (#321). Ikonen läses inte upp. */
+.card[data-card] {
+  border-left: 5px solid var(--card-color);
+}
+
+.card[data-card] > h2::before {
+  content: var(--card-icon) / '';
+  margin-right: 8px;
+}
+
+[data-card='spotify'] {
+  --card-color: var(--accent);
+  --card-icon: '🎵';
+}
+
+[data-card='match'] {
+  --card-color: #2f7de1;
+  --card-icon: '🏟️';
+}
+
+[data-card='sound'] {
+  --card-color: #9b5de5;
+  --card-icon: '🔊';
+}
+
+[data-card='profile'] {
+  --card-color: var(--warn);
+  --card-icon: '👤';
+}
+
+[data-card='general'] {
+  --card-color: var(--muted);
+  --card-icon: '⚙️';
+}
+
+[data-card='data'] {
+  --card-color: #14b8a6;
+  --card-icon: '💾';
+}
+
+/* Knappar som tar bort något är röda (#321). */
+button.destructive {
+  color: var(--error);
+  border-color: var(--error);
+}
+
 button.danger {
   background: var(--stop);
   color: #fff;

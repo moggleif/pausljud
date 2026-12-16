@@ -78,7 +78,7 @@ export function VolumeField({ control }: { control: SettingsControl }) {
 function SoundCard({ control }: { control: SettingsControl }) {
   const { t } = useI18n();
   return (
-    <section class="card">
+    <section class="card" data-card="sound">
       <h2>{t('settings.sound')}</h2>
       <VolumeField control={control} />
       <FadeField control={control} />
@@ -141,7 +141,7 @@ export function SettingsView({
   return (
     <>
       {children}
-      <section class="card">
+      <section class="card" data-card="match">
         <h2>{t('settings.match')}</h2>
         <TeamField control={control} side="home" />
         <TeamField control={control} side="away" />
@@ -149,13 +149,13 @@ export function SettingsView({
       </section>
       <SoundCard control={control} />
       {profiles && (
-        <section class="card">
+        <section class="card" data-card="profile">
           <h2>{t('profile.title')}</h2>
           <ProfileField control={profiles} />
           {share}
         </section>
       )}
-      <section class="card">
+      <section class="card" data-card="general">
         <h2>{t('settings.general')}</h2>
         <LanguageField />
       </section>

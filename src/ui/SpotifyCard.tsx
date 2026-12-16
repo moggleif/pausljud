@@ -63,7 +63,7 @@ function LoggedIn({ session, guide }: { session: SpotifyCardSession; guide: Comp
         </span>
         <span>{t('spotify.loggedInAs', { name: session.userName.value ?? '…' })}</span>
       </p>
-      <button type="button" class="secondary" onClick={() => session.disconnect()}>
+      <button type="button" class="secondary destructive" onClick={() => session.disconnect()}>
         {t('spotify.disconnect')}
       </button>
       <details class="guide-again">
@@ -92,13 +92,19 @@ export function SpotifyCard({
   const guide = <SpotifyGuide redirectUri={redirectUri} copyText={copyText} />;
 
   return (
-    <section class="card" ref={ref}>
+    <section class="card" data-card="spotify" ref={ref}>
       <h2>{t('spotify.title')}</h2>
       {error && <AuthError error={error} redirectUri={redirectUri} copyText={copyText} />}
       {session.loggedIn.value ? (
         <LoggedIn session={session} guide={guide} />
       ) : (
         <>
+          <p class="status unknown">
+            <span class="icon" aria-hidden="true">
+              !
+            </span>
+            <span>{t('spotify.notConnected')}</span>
+          </p>
           <p>{t('spotify.intro')}</p>
           <p class="hint">{t('spotify.localAlternative')}</p>
           {guide}
