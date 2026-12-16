@@ -1,4 +1,12 @@
 import {
+  BANDY_AFTER_MATCH,
+  BANDY_BREAK,
+  BANDY_CORNER,
+  BANDY_GOAL,
+  BANDY_PENALTY,
+  BANDY_TIMEOUT,
+  BANDY_WARMUP,
+  BANDY_WIN,
   PRESET_AFTER_MATCH,
   PRESET_BREAK,
   PRESET_CORNER,
@@ -116,14 +124,16 @@ const second = (
 
 /** Lagknapparna först, sedan de allmänna, så som redigeraren visar dem. */
 const TEMPLATES: Record<Sport, readonly Template[]> = {
-  bandy: aroundMatch([
-    { ...goal, icon: '🏑' },
-    second('corner', { icon: '🚩', hotkey: 'h' }, PRESET_CORNER),
-    penalty,
-    win,
-    timeout,
-    pause,
-  ]),
+  bandy: [
+    { ...warmup, preset: BANDY_WARMUP },
+    { ...goal, icon: '🏑', preset: BANDY_GOAL },
+    second('corner', { icon: '🚩', hotkey: 'h' }, BANDY_CORNER),
+    { ...penalty, preset: BANDY_PENALTY },
+    { ...win, preset: BANDY_WIN },
+    { ...timeout, preset: BANDY_TIMEOUT },
+    { ...pause, preset: BANDY_BREAK },
+    { ...afterMatch, preset: BANDY_AFTER_MATCH },
+  ],
   floorball: aroundMatch([{ ...goal, icon: '🏑' }, penalty, win, timeout, pause]),
   icehockey: aroundMatch([
     { ...goal, icon: '🏒' },
@@ -168,9 +178,11 @@ const toButtons = (templates: readonly Template[]): Button[] =>
     intro: preset.intro ? presetClip(preset.intro) : null,
     clips: presetClips(preset.home),
     autoContinue: preset.autoContinue ?? false,
+    pick: preset.pick ?? EMPTY_SOUND.pick,
     ...t,
     away: {
       ...EMPTY_SOUND,
+      pick: preset.pick ?? EMPTY_SOUND.pick,
       clips: t.group === 'team' ? presetClips(preset.away) : [],
       hotkey: awayHotkey ?? null,
     },

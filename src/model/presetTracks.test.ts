@@ -25,12 +25,21 @@ describe('#211 förvalda låtar i knappmallarna', () => {
   it.each(SETS)('#211 varje knapp i %s har låtar på alla sina sidor', (_, buttons) => {
     for (const placed of placedButtons(buttons())) {
       expect(placed.sound.clips.length).toBeGreaterThan(0);
-      for (const clip of placed.sound.clips) {
-        expect(clip.trackUri).toMatch(SPOTIFY_TRACK);
-        expect(clip).toMatchObject({ startMs: 0, endMs: null });
-      }
+      for (const clip of placed.sound.clips) expect(clip.trackUri).toMatch(SPOTIFY_TRACK);
     }
   });
+
+  // Bandymallen har egna starttider sedan #334. De andra mallarna spelar hela låtar.
+  it.each(SETS.filter(([name]) => name !== 'bandy'))(
+    '#211 låtarna i %s spelas från början till slut',
+    (_, buttons) => {
+      for (const placed of placedButtons(buttons())) {
+        for (const clip of placed.sound.clips) {
+          expect(clip).toMatchObject({ startMs: 0, endMs: null });
+        }
+      }
+    },
+  );
 
   it.each(SETS)('#211 låtarna i %s går igenom valideringen', (_, buttons) => {
     const list = buttons();
