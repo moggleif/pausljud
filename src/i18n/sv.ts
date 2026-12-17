@@ -164,7 +164,7 @@ export const sv = {
   'about.source': 'Pausljud är fri och öppen källkod med MIT-licens.',
   'about.source.link': 'Källkoden på GitHub',
   'about.version': 'Version {version}',
-  'settings.fullscreen': 'Helskärm när matchläget startar',
+  'settings.fullscreen': 'Helskärm i matchläget',
   'settings.match': 'Matchen',
   'settings.homeTeam': 'Hemmalag',
   'settings.awayTeam': 'Bortalag',

@@ -195,3 +195,14 @@ describe('#177 lagringsraden i Data-kortet', () => {
     expect(screen.getByText(sv['storage.persisted'])).toBeTruthy();
   });
 });
+
+describe('#339 av/på-rad för inloggningen i säkerhetskopian', () => {
+  it('#339 Ta med Spotify-inloggningen är en brytare, och ett tryck på texten växlar den', async () => {
+    show();
+    const toggle = screen.getByRole<HTMLInputElement>('switch', { name: sv['data.includeLogin'] });
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(screen.getByText(sv['data.includeLogin']));
+    expect(toggle.checked).toBe(true);
+    expect(await screen.findByText(sv['data.includeLogin.warning'])).toBeTruthy();
+  });
+});

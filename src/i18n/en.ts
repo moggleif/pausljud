@@ -165,7 +165,7 @@ export const en: Record<MessageKey, string> = {
   'about.source': 'Pausljud is free and open source under the MIT license.',
   'about.source.link': 'Source code on GitHub',
   'about.version': 'Version {version}',
-  'settings.fullscreen': 'Full screen when match mode starts',
+  'settings.fullscreen': 'Full screen in match mode',
   'settings.match': 'The match',
   'settings.homeTeam': 'Home team',
   'settings.awayTeam': 'Away team',

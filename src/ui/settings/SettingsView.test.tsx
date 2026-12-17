@@ -277,3 +277,15 @@ describe('#321 färg och form i Inställningar', () => {
     expect((en as Record<string, string>)['spotify.notConnected']).toBeTruthy();
   });
 });
+
+describe('#339 av/på-rad för helskärm', () => {
+  it('#339 helskärm är en brytare, och ett tryck på texten växlar den', async () => {
+    const s = await renderSettings();
+    const toggle = screen.getByRole<HTMLInputElement>('switch', {
+      name: sv['settings.fullscreen'],
+    });
+    expect(toggle.checked).toBe(true);
+    fireEvent.click(screen.getByText(sv['settings.fullscreen']));
+    expect(s.store.data.value.settings.fullscreen).toBe(false);
+  });
+});

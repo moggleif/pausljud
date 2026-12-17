@@ -670,6 +670,30 @@ test.describe('#337 versionen och sidfoten', () => {
   });
 });
 
+test.describe('#339 av/på-rader', () => {
+  test('#339 helskärm är en stor brytare som blir grön när den är på, och sidan klarar WCAG AA', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await openSettings(page);
+    const toggle = page.getByRole('switch', { name: sv['settings.fullscreen'] });
+    await expect(toggle).toBeChecked();
+    const box = await toggle.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    const color = () => toggle.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const on = await color();
+    // Grönt som de andra gröna knapparna (--accent).
+    expect(on).toBe('rgb(29, 185, 84)');
+    await page.getByText(sv['settings.fullscreen']).click();
+    await expect(toggle).not.toBeChecked();
+    expect(await color()).not.toBe(on);
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
 test.describe('#222 Om Pausljud', () => {
   test('#222 Om-sidan nås från menyn, hämtar inget utifrån och stängs med ✕', async ({ page }) => {
     const errors = collectErrors(page);

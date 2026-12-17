@@ -1,3 +1,4 @@
+import { Toggle } from '../Toggle';
 import type { ShareLinkResult } from '../../io/shareLink';
 import type { ReadonlySignal } from '@preact/signals';
 import { useState } from 'preact/hooks';
@@ -170,15 +171,12 @@ function BackupField({ control }: { control: DataControl }) {
   return (
     <>
       <p class="hint">{t('data.backup.hint')}</p>
-      <div class="field checkbox">
-        <input
-          id="include-login"
-          type="checkbox"
-          checked={includeLogin}
-          onChange={(e) => setIncludeLogin(e.currentTarget.checked)}
-        />
-        <label for="include-login">{t('data.includeLogin')}</label>
-      </div>
+      <Toggle
+        id="include-login"
+        label={t('data.includeLogin')}
+        checked={includeLogin}
+        onChange={setIncludeLogin}
+      />
       {includeLogin && (
         <p class="hint warn" role="alert">
           {t('data.includeLogin.warning')}
