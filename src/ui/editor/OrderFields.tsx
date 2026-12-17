@@ -5,7 +5,7 @@ import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 
 /** Frågar en gång innan en knapp tas bort (#22). */
-export function ConfirmRemove({
+function ConfirmRemove({
   name,
   onConfirm,
   onCancel,

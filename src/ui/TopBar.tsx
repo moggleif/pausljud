@@ -6,10 +6,11 @@ import type { ShareOutcome } from '../app/shareApp';
 import type { ShareLinkResult } from '../io/shareLink';
 import { useI18n } from './i18nContext';
 
-export type View = 'match' | 'buttons' | 'settings' | 'about';
+export type View = 'match' | 'settings' | 'about';
 
 /** Vyerna i menyn. Matchen är startsidan och nås med ✕ (#218). */
-const MENU_VIEWS = ['buttons', 'settings', 'about'] as const;
+// Knappar ändras med pennan i matchvyn sedan #350.
+const MENU_VIEWS = ['settings', 'about'] as const;
 
 interface TopBarProps {
   view: View;
