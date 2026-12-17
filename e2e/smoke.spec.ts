@@ -615,6 +615,61 @@ test.describe('#321 färg och form i Inställningar', () => {
   });
 });
 
+test.describe('#337 versionen och sidfoten', () => {
+  test('#337 namnet har inget luftigt radavstånd, så versionen står tätt under', async ({
+    page,
+  }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    const name = page.getByRole('banner').locator('.name');
+    const tight = await name.evaluate((el) => {
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      return el.getBoundingClientRect().height / size;
+    });
+    expect(tight).toBeLessThanOrEqual(1.25);
+  });
+
+  test('#337 sidfoten ligger längst ner, liten, centrerad och med en linje ovanför', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 1600 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('link', { name: sv['app.github'] })).toBeVisible();
+    const look = await footer.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        gap: window.innerHeight - el.getBoundingClientRect().bottom,
+        align: style.textAlign,
+        size: parseFloat(style.fontSize),
+        line: parseFloat(style.borderTopWidth),
+      };
+    });
+    expect(look.gap).toBeGreaterThanOrEqual(0);
+    expect(look.gap).toBeLessThanOrEqual(40);
+    expect(look.align).toBe('center');
+    expect(look.size).toBeLessThan(15);
+    expect(look.line).toBeGreaterThanOrEqual(1);
+  });
+
+  test('#337 med långt innehåll kommer sidfoten efter innehållet', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await openSettings(page);
+    const after = await page.evaluate(
+      () =>
+        document.querySelector('footer')!.getBoundingClientRect().top >=
+        document.querySelector('main')!.getBoundingClientRect().bottom,
+    );
+    expect(after).toBe(true);
+  });
+});
+
 test.describe('#222 Om Pausljud', () => {
   test('#222 Om-sidan nås från menyn, hämtar inget utifrån och stängs med ✕', async ({ page }) => {
     const errors = collectErrors(page);
