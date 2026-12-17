@@ -9,6 +9,7 @@ import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 import type { ClipPreview } from '../clip/ClipEditor';
 import { ClipList, IntroField } from './ClipList';
+import { OrderFields } from './OrderFields';
 import type { LoadModelTrack, TrackSearch } from './TrackAdder';
 
 export type { LoadModelTrack } from './TrackAdder';
@@ -287,6 +288,7 @@ export function ButtonForm({
         <LooksFields button={button} control={control} />
         <GroupField button={button} control={control} />
       </details>
+      {!isNew && <OrderFields button={button} control={control} onRemoved={onDone} />}
       <button type="submit" class="primary">
         {t('editor.done')}
       </button>

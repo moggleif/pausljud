@@ -7,36 +7,13 @@ import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 import type { ClipPreview } from '../clip/ClipEditor';
 import { ButtonForm, type LoadModelTrack } from './ButtonForm';
+import { ConfirmRemove } from './OrderFields';
 import type { TrackSearch } from './TrackAdder';
 
 interface RowProps {
   button: Button;
   control: ButtonsControl;
   onEdit: (id: string) => void;
-}
-
-function ConfirmRemove({
-  name,
-  onConfirm,
-  onCancel,
-}: {
-  name: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}) {
-  const { t } = useI18n();
-  const question = t('editor.confirmQuestion', { name });
-  return (
-    <span class="editor-actions" role="group" aria-label={question}>
-      <span>{question}</span>
-      <button type="button" class="danger" onClick={onConfirm}>
-        {t('editor.confirmRemove')}
-      </button>
-      <button type="button" class="secondary" onClick={onCancel}>
-        {t('editor.cancel')}
-      </button>
-    </span>
-  );
 }
 
 /** Antal låtar på knappens sidor, och en markering när en sida saknar ljud (#193). */
