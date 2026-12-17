@@ -320,3 +320,16 @@ describe('#305 Knappar-vyn öppnar samma blad som matchvyn', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
+
+describe('#339 av/på-rad för nästa låt', () => {
+  it('#339 Spela nästa låt är en brytare per sida, och ett tryck på texten växlar den', async () => {
+    const s = await show({ defaults: false });
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    const toggle = side('home').getByRole<HTMLInputElement>('switch', {
+      name: sv['editor.autoContinue'],
+    });
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(side('home').getByText(sv['editor.autoContinue']));
+    expect(s.control.buttons.value[0]).toMatchObject({ autoContinue: true });
+  });
+});
