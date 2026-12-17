@@ -204,9 +204,10 @@ describe('#303 dela profilen från Profil-kortet', () => {
   });
 });
 
-// Ordningen från #269 (Spotify, Profiler, Matchen, Ljud, Allmänt) ändrades i #319.
-describe('#319 Inställningar i ny ordning', () => {
-  it('#319 korten kommer i ordningen Spotify, Matchen, Ljud, Profil, Allmänt, Data', async () => {
+// Ordningen från #269 ändrades i #319 (Spotify, Matchen, Ljud, Profil) och sedan i #341:
+// profilen väljer sport och knappar, så den kommer före matchen igen.
+describe('#341 Inställningar i ordningen Spotify, Profil, Matchen', () => {
+  it('#341 korten kommer i ordningen Spotify, Profil, Matchen, Ljud, Allmänt, Data', async () => {
     await renderSettings({
       backup: vi.fn(async () => {}),
       share: vi.fn(async () => {}),
@@ -217,9 +218,9 @@ describe('#319 Inställningar i ny ordning', () => {
     await screen.findByRole('heading', { name: sv['data.title'] });
     const order = [
       sv['spotify.title'],
+      sv['profile.title'],
       sv['settings.match'],
       sv['settings.sound'],
-      sv['profile.title'],
       sv['settings.general'],
       sv['data.title'],
     ];
