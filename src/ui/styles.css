@@ -889,28 +889,103 @@ button.danger {
   border-top: 1px solid var(--card-border);
 }
 
+/* Knappen i sin färg överst i bladet (#343). */
 .editor-form h3 {
-  margin: 0 0 8px;
+  margin: 0 56px 8px 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--button-color);
+  color: #fff;
 }
 
-/* Ljudet för en sida av en lagknapp, eller för en allmän knapp (#169). */
-.sound {
+/* Ljudet för en sida (#169) och utseendet är kort med knappens färg i kanten (#343). */
+.sound,
+.looks {
   border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border-left: 5px solid var(--button-color);
+  border-radius: var(--radius);
   margin: 16px 0;
-  padding: 8px 12px;
+  padding: 12px 14px;
+  background: var(--bg);
 }
 
 .sound > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
   font-weight: 700;
-  padding: 0 4px;
+  font-size: 1.1rem;
 }
 
+.sound > legend + * {
+  clear: both;
+}
+
+.sound > legend::before {
+  content: '🎵' / '';
+  margin-right: 8px;
+}
+
+.looks > summary::before {
+  content: '🎨' / '';
+  margin-right: 8px;
+}
+
+/* Låtarna utan egen ruta i kortet (#343). */
 .clips {
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.clips > legend {
+  padding: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.more {
+  border-top: 1px solid var(--card-border);
+}
+
+/* Färgerna som rutor, den valda med ✓ (#343). */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 12px 0;
-  padding: 8px 12px;
+  padding: 0;
+  border: 0;
+}
+
+.swatches > legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.swatch input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  background: var(--button-color);
+  cursor: pointer;
+}
+
+.swatch input:checked {
+  border-color: #fff;
+}
+
+.swatch input:checked::after {
+  content: '✓' / '';
+  color: #fff;
+  font-weight: 700;
 }
 
 .clip-list,

@@ -94,7 +94,8 @@ describe('#22 knappredigeraren', () => {
     const s = await show({ defaults: false });
     fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
     fireEvent.input(screen.getByLabelText(sv['editor.name']), { target: { value: 'Mål' } });
-    fireEvent.change(screen.getByLabelText(sv['editor.color']), { target: { value: '#8a2be2' } });
+    // Färgen väljs bland färgade rutor sedan #343, inte i en lista.
+    fireEvent.click(screen.getByRole('radio', { name: sv['editor.colors.3'] }));
     fireEvent.input(screen.getByLabelText(sv['editor.icon']), { target: { value: '⚽' } });
     fireEvent.change(screen.getByLabelText(sv['editor.group']), { target: { value: 'general' } });
     fireEvent.change(screen.getByLabelText(sv['editor.group']), { target: { value: 'team' } });
@@ -331,5 +332,36 @@ describe('#339 av/på-rad för nästa låt', () => {
     expect(toggle.checked).toBe(false);
     fireEvent.click(side('home').getByText(sv['editor.autoContinue']));
     expect(s.control.buttons.value[0]).toMatchObject({ autoContinue: true });
+  });
+});
+
+describe('#343 knappens blad med färg och form', () => {
+  it('#343 färgen väljs bland färgade rutor som har färgens namn', async () => {
+    const s = await show({ defaults: false });
+    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    const colors = within(screen.getByRole('group', { name: sv['editor.color'] }));
+    const radios = colors.getAllByRole<HTMLInputElement>('radio');
+    expect(radios).toHaveLength(8);
+    for (let i = 0; i < 8; i += 1) {
+      const name = sv[`editor.colors.${i}` as 'editor.colors.0'];
+      expect(colors.getByRole('radio', { name })).toBe(radios[i]);
+    }
+    fireEvent.click(colors.getByRole('radio', { name: sv['editor.colors.5'] }));
+    expect(s.control.buttons.value[0]?.color).toBe('#00707a');
+    expect(
+      colors.getByRole<HTMLInputElement>('radio', { name: sv['editor.colors.5'] }).checked,
+    ).toBe(true);
+  });
+
+  it('#343 överst står knappen i sin färg med ikon och namn', async () => {
+    const s = await show();
+    const goalRow = screen
+      .getAllByRole('listitem')
+      .find((li) => li.querySelector('.editor-name')?.textContent === sv['button.builtIn.goal'])!;
+    fireEvent.click(within(goalRow).getByRole('button', { name: sv['editor.edit'] }));
+    const goal = s.control.buttons.value.find((b) => b.builtIn === 'goal');
+    const heading = screen.getByRole('heading', { level: 3, name: sv['button.builtIn.goal'] });
+    expect(heading.style.getPropertyValue('--button-color')).toBe(goal?.color);
+    expect(heading.textContent).toContain(goal?.icon);
   });
 });

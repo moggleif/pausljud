@@ -544,6 +544,42 @@ test.describe('#220 pennan i matchvyn', () => {
   });
 });
 
+test.describe('#343 knappens blad med färg och form', () => {
+  test('#343 bladet visar knappen i sin färg, delarna är kort med ikon och kant, och klarar WCAG AA', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await page.getByRole('banner').getByRole('button', { name: sv['match.editMode'] }).click();
+    await homeGoal(page).click();
+    const sheet = page.getByRole('dialog');
+    const heading = sheet.getByRole('heading', { name: sv['button.builtIn.goal'] });
+    await expect(heading).toBeVisible();
+    const look = await sheet.evaluate((el) => {
+      const style = (q: string, pseudo?: string) => getComputedStyle(el.querySelector(q)!, pseudo);
+      return {
+        heading: style('h3').backgroundColor,
+        soundBorder: style('fieldset.sound').borderLeftColor,
+        soundIcon: style('fieldset.sound > legend', '::before').content,
+        clipsBorder: parseFloat(style('fieldset.clips').borderTopWidth),
+        looksBorder: parseFloat(style('details.looks').borderLeftWidth),
+        looksIcon: style('details.looks > summary', '::before').content,
+      };
+    });
+    expect(look.heading).not.toBe('rgba(0, 0, 0, 0)');
+    expect(look.soundBorder).toBe(look.heading);
+    expect(look.soundIcon).not.toBe('none');
+    expect(look.clipsBorder).toBe(0);
+    expect(look.looksBorder).toBeGreaterThanOrEqual(3);
+    expect(look.looksIcon).not.toBe('none');
+    await sheet.getByText(sv['editor.looks']).click();
+    await expect(sheet.getByRole('radio', { name: sv['editor.colors.1'] })).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
 test.describe('#313 STOPP över knappens blad', () => {
   test('#313 med bladet öppet går STOPP att trycka på medan något spelar', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
