@@ -518,25 +518,6 @@ footer {
   margin: 0;
 }
 
-/* Enhetsvalet i matchvyn (#189). */
-.device-select.compact {
-  flex: 0 1 auto;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-}
-
-.device-select.compact .row {
-  flex-wrap: nowrap;
-  gap: 6px;
-}
-
-.device-select.compact select {
-  max-width: 14rem;
-}
-
 .match-groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
