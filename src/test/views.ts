@@ -1,8 +1,8 @@
 import { fireEvent, screen } from '@testing-library/preact';
 import { sv } from '../i18n/sv';
 
-type ViewName = 'match' | 'buttons' | 'settings';
-type Texts = Pick<typeof sv, 'nav.menu' | 'nav.close' | 'nav.buttons' | 'nav.settings'>;
+type ViewName = 'match' | 'settings';
+type Texts = Pick<typeof sv, 'nav.menu' | 'nav.close' | 'nav.settings'>;
 
 /**
  * Byter vy som en användare gör: ✕ tillbaka till matchen och därifrån menyn (#218).

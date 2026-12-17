@@ -114,37 +114,16 @@ describe('#19 STOPP i alla vyer', () => {
       />,
     );
     // STOPP-fältet syns när något spelar (#218).
-    for (const view of ['match', 'buttons', 'settings'] as const) {
+    // Knappar-vyn togs bort i #350.
+    for (const view of ['match', 'settings'] as const) {
       openView(view);
       fireEvent.click(screen.getByRole('button', { name: new RegExp(sv['stop.label']) }));
     }
-    expect(onStop).toHaveBeenCalledTimes(3);
+    expect(onStop).toHaveBeenCalledTimes(2);
   });
 });
 
-describe('#146 knappvyn laddas när den öppnas', () => {
-  it('#146 knappredigeraren visas när vyn Knappar öppnas', async () => {
-    const control = createButtonsControl(
-      { data: signal(parseAppData({ schemaVersion: SCHEMA_VERSION })), update: vi.fn() },
-      () => 'id',
-    );
-    renderWithI18n(
-      <App
-        report={signal(null)}
-        spotify={signal<LoadedSpotify | null>(null)}
-        pendingSession={cardSession(false, null)}
-        clientId={() => ''}
-        redirectUri="https://moggleif.github.io/pausljud/"
-        copyText={vi.fn(async () => {})}
-        onStop={vi.fn()}
-        buttons={{ control, loadTrack: vi.fn() }}
-        initialView="buttons"
-      />,
-    );
-    expect(await screen.findByRole('heading', { name: sv['editor.title'] })).toBeTruthy();
-  });
-});
-
+// #146 knappvyn togs bort i #350. Bladet laddas när pennan öppnar en knapp (smoketest #146).
 describe('#183 kompakt matchvy', () => {
   function renderMatch(status: StorageStatus = 'ready') {
     return renderWithI18n(
@@ -238,10 +217,13 @@ describe('#179 matchvyn leder rätt', () => {
     expect(screen.getByRole('button', { name: sv['nav.close'] })).toBeTruthy();
   });
 
-  it('#179 knappen Lägg till låtar öppnar Knappar', async () => {
+  // Knappar-vyn togs bort i #350, så knappen slår på pennan i stället.
+  it('#350 knappen Lägg till låtar slår på pennan', () => {
     renderMatchApp();
     fireEvent.click(screen.getByRole('button', { name: sv['match.addSounds'] }));
-    expect(await screen.findByRole('heading', { name: sv['editor.title'] })).toBeTruthy();
+    const pencil = screen.getByRole('button', { name: new RegExp(sv['match.editMode']) });
+    expect(pencil.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText(sv['match.editMode.hint'])).toBeTruthy();
   });
 });
 

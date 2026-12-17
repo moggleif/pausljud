@@ -45,7 +45,7 @@ async function accessibilityViolations(page: Page) {
 const LOGGED_IN_AS = sv['spotify.loggedInAs'].replace('{name}', 'Anna');
 
 /** Byter vy som en användare gör: ✕ tillbaka till matchen och därifrån menyn (#218). */
-async function openView(page: Page, view: 'buttons' | 'settings') {
+async function openView(page: Page, view: 'settings') {
   const close = page.getByRole('button', { name: sv['nav.close'], exact: true });
   if (await close.isVisible()) await close.click();
   await page.getByRole('button', { name: sv['nav.menu'], exact: true }).click();
@@ -234,15 +234,17 @@ test.describe('#81 vyerna', () => {
 const isEditorChunk = (url: string) => /\/assets\/ButtonEditor-[^/]+\.js$/.test(url);
 
 test.describe('#146 knappredigeraren laddas först när den behövs', () => {
-  test('#146 redigeraren hämtas först när vyn Knappar öppnas', async ({ page }) => {
+  test('#146 redigeraren hämtas först när pennan öppnar en knapp', async ({ page }) => {
     await fakeSpotify(page);
     const scripts = localScripts(page);
     await page.goto('./');
     await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(scripts.filter(isEditorChunk)).toEqual([]);
-    await openView(page, 'buttons');
-    await expect(page.getByRole('heading', { name: sv['editor.title'] })).toBeVisible();
+    // Knappar-vyn togs bort i #350, så redigeraren hämtas när pennan öppnar en knapp.
+    await page.getByRole('banner').getByRole('button', { name: sv['match.editMode'] }).click();
+    await homeGoal(page).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
     expect(scripts.filter(isEditorChunk)).toHaveLength(1);
   });
 });
@@ -492,9 +494,11 @@ test.describe('#218 knapparna först', () => {
     await page.goto('./');
     const menu = page.getByRole('button', { name: sv['nav.menu'], exact: true });
     await menu.click();
-    await page.getByRole('button', { name: sv['nav.buttons'], exact: true }).focus();
+    await page.getByRole('button', { name: sv['nav.settings'], exact: true }).focus();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: sv['nav.buttons'], exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: sv['nav.settings'], exact: true })).toHaveCount(
+      0,
+    );
     await expect(menu).toBeFocused();
   });
 
@@ -730,6 +734,23 @@ test.describe('#339 av/på-rader', () => {
   });
 });
 
+test.describe('#350 pennan är enda stället att ändra knappar', () => {
+  test('#350 menyn har inte Knappar, och pennan kan flytta och ta bort', async ({ page }) => {
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await page.getByRole('button', { name: sv['nav.menu'], exact: true }).click();
+    await expect(page.getByRole('button', { name: sv['nav.settings'], exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Knappar', exact: true })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.getByRole('banner').getByRole('button', { name: sv['match.editMode'] }).click();
+    await homeGoal(page).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.getByRole('button', { name: sv['editor.moveDown'] })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: sv['editor.removeButton'] })).toBeVisible();
+  });
+});
+
 test.describe('#222 Om Pausljud', () => {
   test('#222 Om-sidan nås från menyn, hämtar inget utifrån och stängs med ✕', async ({ page }) => {
     const errors = collectErrors(page);
@@ -858,30 +879,6 @@ test.describe('#284 Installera bara på mobilen, vid varje besök', () => {
       await offerInstall(page);
       await expect(installButton(page)).toBeVisible();
     });
-  });
-});
-
-test.describe('#305 Knappar-vyn på telefonen', () => {
-  test('#305 namnet och antalet låtar står på egna rader, och knapparna under', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await fakeSpotify(page);
-    await page.goto('./');
-    await openView(page, 'buttons');
-    const row = page.locator('.editor-row').first();
-    await expect(row).toBeVisible();
-    const name = (await row.locator('.editor-name').boundingBox())!;
-    const summary = (await row.locator('.editor-summary').boundingBox())!;
-    const actions = (await row.locator('.editor-actions').boundingBox())!;
-    const lineHeight = await row
-      .locator('.editor-summary')
-      .evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
-    // Namnet och antalet låtar ryms på en rad var, utan ett ord per rad.
-    expect(summary.height).toBeLessThan(lineHeight * 1.5);
-    expect(name.width).toBeGreaterThan(150);
-    expect(actions.y).toBeGreaterThanOrEqual(summary.y + summary.height - 1);
-    expect(await accessibilityViolations(page)).toEqual([]);
   });
 });
 

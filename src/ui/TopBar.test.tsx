@@ -62,7 +62,8 @@ describe('#228 leta efter ny version från namnet', () => {
 });
 
 describe('#218 menyn ersätter flikraden', () => {
-  it('#218 matchvyn har ingen flikrad, och menyknappen öppnar Knappar och Inställningar', () => {
+  // Knappar togs bort ur menyn i #350.
+  it('#218 matchvyn har ingen flikrad, och menyknappen öppnar Inställningar', () => {
     const onNavigate = vi.fn();
     renderWithI18n(<TopBar view="match" onNavigate={onNavigate} version="" />);
     expect(screen.queryByRole('button', { name: sv['nav.match'] })).toBeNull();
@@ -71,13 +72,13 @@ describe('#218 menyn ersätter flikraden', () => {
     expect(menu.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(menu);
     expect(menu.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('button', { name: sv['nav.buttons'] })).toBeTruthy();
+    expect(screen.getByRole('button', { name: sv['nav.about'] })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: sv['nav.settings'] }));
     expect(onNavigate).toHaveBeenCalledWith('settings');
   });
 
-  it('#218 ✕ stänger Knappar och Inställningar tillbaka till matchen', () => {
-    for (const view of ['buttons', 'settings'] as const) {
+  it('#218 ✕ stänger Inställningar och Om tillbaka till matchen', () => {
+    for (const view of ['settings', 'about'] as const) {
       const onNavigate = vi.fn();
       renderWithI18n(<TopBar view={view} onNavigate={onNavigate} version="" />);
       expect(screen.queryByRole('button', { name: sv['nav.menu'] })).toBeNull();
@@ -91,11 +92,11 @@ describe('#218 menyn ersätter flikraden', () => {
     renderWithI18n(<TopBar view="match" onNavigate={vi.fn()} version="" />);
     const menu = screen.getByRole('button', { name: sv['nav.menu'] });
     fireEvent.click(menu);
-    const item = screen.getByRole('button', { name: sv['nav.buttons'] });
+    const item = screen.getByRole('button', { name: sv['nav.settings'] });
     item.focus();
     fireEvent.keyDown(item, { key: 'Escape' });
     expect(menu.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('button', { name: sv['nav.buttons'] })).toBeNull();
+    expect(screen.queryByRole('button', { name: sv['nav.settings'] })).toBeNull();
     expect(document.activeElement).toBe(menu);
   });
 
@@ -349,5 +350,14 @@ describe('#324 dela-ikonen öppnar en meny med vad man vill dela', () => {
       expect(svText[key], key).toBeTruthy();
       expect((en as Record<string, string>)[key], key).toBeTruthy();
     }
+  });
+});
+
+describe('#350 pennan är enda stället att ändra knappar', () => {
+  it('#350 menyn har Inställningar och Om Pausljud men inte Knappar', () => {
+    renderWithI18n(<TopBar view="match" onNavigate={vi.fn()} version="" />);
+    fireEvent.click(screen.getByRole('button', { name: sv['nav.menu'] }));
+    const items = screen.getAllByRole('listitem').map((li) => li.textContent);
+    expect(items).toEqual([sv['nav.settings'], sv['nav.about']]);
   });
 });
