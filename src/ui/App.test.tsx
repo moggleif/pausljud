@@ -326,7 +326,7 @@ describe('#187 lagnamn i matchvyn', () => {
   });
 });
 
-describe('#189 välj Spotify-enhet från matchvyn', () => {
+describe('#352 Spela på bara i Inställningar', () => {
   function renderLoggedInMatch(spotify: LoadedSpotify | null) {
     const data = parseAppData({ schemaVersion: SCHEMA_VERSION });
     renderWithI18n(
@@ -349,49 +349,26 @@ describe('#189 välj Spotify-enhet från matchvyn', () => {
     );
   }
 
-  it('#189 inloggad visar matchvyn vald enhet, och byte och uppdatering går till sessionen', () => {
-    const spotify = loadedSpotify();
-    const selectTarget = vi.fn();
-    const refreshDevices = vi.fn(async () => {});
-    spotify.session.selectTarget = selectTarget;
-    spotify.session.refreshDevices = refreshDevices;
-    spotify.session.devices.value = [
-      { id: 'tel', name: 'Annas telefon', type: 'Smartphone', active: false, restricted: false },
-    ];
-    renderLoggedInMatch(spotify);
-    const select = screen.getByLabelText<HTMLSelectElement>(sv['panel.device']);
-    expect(select.selectedOptions[0]?.textContent).toContain(sv['panel.device.web']);
-    fireEvent.change(select, { target: { value: 'tel' } });
-    expect(selectTarget).toHaveBeenCalledWith({ kind: 'connect', deviceId: 'tel' });
-    fireEvent.click(screen.getByRole('button', { name: sv['panel.device.refresh'] }));
-    expect(refreshDevices).toHaveBeenCalledOnce();
-  });
-
-  it('#257 med bara webbläsaren som val visas inget enhetsval i matchvyn', () => {
-    const spotify = loadedSpotify();
-    spotify.session.devices.value = [];
-    renderLoggedInMatch(spotify);
-    expect(screen.queryByLabelText(sv['panel.device'])).toBeNull();
-  });
-
-  it('#257 med fler val ligger Spela på efter knapparna', () => {
+  // Spela på i matchvyn (#189, #257) togs bort i #352: valet finns bara i Inställningar.
+  it('#352 matchvyn visar inte Spela på, även när det finns fler enheter', () => {
     const spotify = loadedSpotify();
     spotify.session.devices.value = [
       { id: 'tel', name: 'Annas telefon', type: 'Smartphone', active: false, restricted: false },
     ];
     renderLoggedInMatch(spotify);
-    const select = screen.getByLabelText(sv['panel.device']);
-    const general = screen.getByRole('region', {
-      name: new RegExp(`^${sv['match.group.general']}`),
-    });
-    expect(!!(general.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(
-      true,
-    );
+    expect(screen.queryByLabelText(sv['panel.device'])).toBeNull();
+    expect(screen.queryByRole('button', { name: sv['panel.device.refresh'] })).toBeNull();
   });
 
-  it('#189 utan inloggning visas inget enhetsval i matchvyn', () => {
-    renderLoggedInMatch(null);
-    expect(screen.queryByLabelText(sv['panel.device'])).toBeNull();
+  it('#352 Spela på finns kvar i Spotify-kortet i Inställningar', async () => {
+    const spotify = loadedSpotify();
+    spotify.session.devices.value = [
+      { id: 'tel', name: 'Annas telefon', type: 'Smartphone', active: false, restricted: false },
+    ];
+    renderLoggedInMatch(spotify);
+    openView('settings');
+    const device = await screen.findByLabelText(sv['panel.device']);
+    expect(device.closest('section')?.querySelector('h2')?.textContent).toBe(sv['spotify.title']);
   });
 });
 
