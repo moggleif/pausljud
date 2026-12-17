@@ -36,20 +36,7 @@ function LooksFields({ button, control }: FormProps) {
           onInput={(e) => change({ name: e.currentTarget.value })}
         />
       </div>
-      <div class="field">
-        <label for="button-color">{t('editor.color')}</label>
-        <select
-          id="button-color"
-          value={button.color}
-          onChange={(e) => change({ color: e.currentTarget.value })}
-        >
-          {BUTTON_COLORS.map((color, index) => (
-            <option key={color} value={color}>
-              {t(`editor.colors.${index}` as 'editor.colors.0')}
-            </option>
-          ))}
-        </select>
-      </div>
+      <ColorField color={button.color} onChange={(color) => change({ color })} />
       <div class="field">
         <label for="button-icon">{t('editor.icon')}</label>
         <input
@@ -60,6 +47,28 @@ function LooksFields({ button, control }: FormProps) {
         />
       </div>
     </>
+  );
+}
+
+/** Färgen väljs bland färgade rutor med färgens namn för skärmläsare (#343). */
+function ColorField({ color, onChange }: { color: string; onChange: (color: string) => void }) {
+  const { t } = useI18n();
+  return (
+    <fieldset class="swatches">
+      <legend>{t('editor.color')}</legend>
+      {BUTTON_COLORS.map((c, index) => (
+        <label key={c} class="swatch" style={{ '--button-color': c }}>
+          <input
+            type="radio"
+            name="button-color"
+            value={c}
+            checked={color === c}
+            onChange={() => onChange(c)}
+          />
+          <span class="visually-hidden">{t(`editor.colors.${index}` as 'editor.colors.0')}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
 
@@ -234,7 +243,10 @@ function sidesToShow(button: Button, isNew: boolean, side?: Side): Side[] {
   return side && !isNew ? [side] : ['home', 'away'];
 }
 
-/** Formuläret för en knapp: utseende, grupp, och ljud för varje sida (#169). */
+/**
+ * Formuläret för en knapp: utseende, grupp, och ljud för varje sida (#169). Knappen står i sin
+ * färg överst, och delarna är kort med knappens färg i kanten (#343).
+ */
 export function ButtonForm({
   onDone,
   ...props
@@ -257,12 +269,14 @@ export function ButtonForm({
   return (
     <form
       class="editor-form"
+      style={{ '--button-color': button.color }}
       onSubmit={(e) => {
         e.preventDefault();
         onDone();
       }}
     >
-      <h3 ref={heading} tabIndex={-1}>
+      <h3 ref={heading} tabIndex={-1} style={{ '--button-color': button.color }}>
+        <span aria-hidden="true">{button.icon}</span>{' '}
         {buttonLabel(button, t) || t('editor.unnamed')}
       </h3>
       {sides.map((s) => (
