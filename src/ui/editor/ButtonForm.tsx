@@ -1,3 +1,4 @@
+import { Toggle } from '../Toggle';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ButtonsControl } from '../../app/buttons';
 import { duplicateHotkeys, hotkeyFromInput } from '../../app/hotkeys';
@@ -154,15 +155,12 @@ function PlayFields(props: SideProps) {
           ))}
         </select>
       </div>
-      <div class="field checkbox">
-        <input
-          id={autoId}
-          type="checkbox"
-          checked={sound.autoContinue}
-          onChange={(e) => change({ autoContinue: e.currentTarget.checked })}
-        />
-        <label for={autoId}>{t('editor.autoContinue')}</label>
-      </div>
+      <Toggle
+        id={autoId}
+        label={t('editor.autoContinue')}
+        checked={sound.autoContinue}
+        onChange={(autoContinue) => change({ autoContinue })}
+      />
       <MaxPlayTime {...props} />
     </>
   );

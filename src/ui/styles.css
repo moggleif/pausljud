@@ -932,15 +932,46 @@ button.danger {
   flex: 1 1 0;
 }
 
-.field.checkbox {
+/* Av/på-rad: texten till vänster, en stor brytare till höger, grön när den är på (#339). */
+.toggle {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin: 8px 0;
+  cursor: pointer;
 }
-.field.checkbox input {
+.toggle input {
+  appearance: none;
+  position: relative;
   flex: none;
-  width: auto;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 15px;
+  background: #2a313c;
+  cursor: pointer;
+}
+.toggle input::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.toggle input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.toggle input:checked::before {
+  transform: translateX(22px);
 }
 
 .match-key {

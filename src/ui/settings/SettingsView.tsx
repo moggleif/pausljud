@@ -1,3 +1,4 @@
+import { Toggle } from '../Toggle';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { SettingsControl } from '../../app/settings';
@@ -90,16 +91,12 @@ function SoundCard({ control }: { control: SettingsControl }) {
 function FullscreenField({ control }: { control: SettingsControl }) {
   const { t } = useI18n();
   return (
-    <div class="field">
-      <label class="inline">
-        <input
-          type="checkbox"
-          checked={control.settings.value.fullscreen !== false}
-          onChange={(e) => control.setFullscreen(e.currentTarget.checked)}
-        />
-        {t('settings.fullscreen')}
-      </label>
-    </div>
+    <Toggle
+      id="fullscreen"
+      label={t('settings.fullscreen')}
+      checked={control.settings.value.fullscreen !== false}
+      onChange={(on) => control.setFullscreen(on)}
+    />
   );
 }
 
