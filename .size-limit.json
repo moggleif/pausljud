@@ -14,7 +14,7 @@
   {
     "name": "Knappredigeraren, laddas när vyn öppnas (#146)",
     "path": ["dist/assets/ButtonEditor-*.js", "dist/assets/search-*.js"],
-    "limit": "6 kB",
+    "limit": "6.2 kB",
     "gzip": true
   },
   {

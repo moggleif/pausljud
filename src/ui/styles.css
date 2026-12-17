@@ -927,6 +927,19 @@ button.danger {
   margin-right: 8px;
 }
 
+.order {
+  border: 1px solid var(--card-border);
+  border-left: 5px solid var(--button-color);
+  border-radius: var(--radius);
+  margin: 16px 0;
+  padding: 12px 14px;
+}
+
+.order > legend::before {
+  content: '↕️' / '';
+  margin-right: 8px;
+}
+
 .looks > summary::before {
   content: '🎨' / '';
   margin-right: 8px;
