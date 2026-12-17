@@ -29,7 +29,6 @@ import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
 import { useMatchEdit } from './match/useMatchEdit';
 import type { Profile } from '../model/types';
-import { DeviceSelect } from './DeviceSelect';
 import { StopBar } from './StopBar';
 import { NowPlaying } from './match/NowPlaying';
 import { useHotkeys } from './hotkeys/useHotkeys';
@@ -116,8 +115,6 @@ interface MatchSectionProps {
   go: Go;
   /** Lagnamnen ändras direkt i matchvyn (#187). */
   settings?: SettingsControl;
-  /** Enheten väljs också i matchvyn (#189). */
-  spotify: LoadedSpotify | null;
   /** Pennans ändra-läge och bladet med knappens formulär (#220). */
   editing: MatchEditing;
 }
@@ -133,15 +130,6 @@ function addSounds({ edit, active }: MatchEditing) {
   return () => edit.toggle();
 }
 
-/** Spela på i matchvyn, bara när det finns mer än webbläsaren att välja (#189, #257). */
-function MatchDevice({ spotify }: { spotify: LoadedSpotify | null }) {
-  if (!spotify?.session.loggedIn.value) return null;
-  const { session, web } = spotify;
-  const choices = session.devices.value.length > 0 || session.target.value.kind === 'connect';
-  if (!choices) return null;
-  return <DeviceSelect session={session} web={web} id="match-device" compact />;
-}
-
 /** Avsluta matchläge längst ner, när matchläget är på (#260). */
 function StopMatchMode({ mode }: { mode?: AppMatchMode }) {
   const { t } = useI18n();
@@ -153,7 +141,7 @@ function StopMatchMode({ mode }: { mode?: AppMatchMode }) {
   );
 }
 
-function MatchSection({ match, profiles, go, settings, spotify, editing }: MatchSectionProps) {
+function MatchSection({ match, profiles, go, settings, editing }: MatchSectionProps) {
   if (!match) return null;
   return (
     <>
@@ -173,7 +161,6 @@ function MatchSection({ match, profiles, go, settings, spotify, editing }: Match
         edit={editing.edit}
         footer={
           <>
-            <MatchDevice spotify={spotify} />
             <StopMatchMode mode={match.mode} />
           </>
         }
@@ -235,7 +222,6 @@ function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
         profiles={props.profiles}
         go={go}
         settings={props.settings}
-        spotify={props.spotify.value}
         editing={editing}
       />
     );
