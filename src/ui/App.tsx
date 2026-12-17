@@ -2,7 +2,6 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import type { SettingsControl } from '../app/settings';
 import type { ButtonsControl } from '../app/buttons';
-import { LazyButtonEditor } from './editor/LazyButtonEditor';
 import type { LoadModelTrack, TrackSearch } from './editor/TrackAdder';
 import type { ClipPreview } from './clip/ClipEditor';
 import { useI18n } from './i18nContext';
@@ -128,6 +127,12 @@ type MatchEditing = ReturnType<typeof useMatchEdit>;
 /** Lagnamnens pennor syns i ändra-läget, eller alltid när det inte finns något ändra-läge (#297). */
 const teamsEditable = (editing: MatchEditing) => !editing.edit || editing.active;
 
+/** Lägg till låtar slår på pennan, där knapparna ändras sedan #350. */
+function addSounds({ edit, active }: MatchEditing) {
+  if (!edit || active) return undefined;
+  return () => edit.toggle();
+}
+
 /** Spela på i matchvyn, bara när det finns mer än webbläsaren att välja (#189, #257). */
 function MatchDevice({ spotify }: { spotify: LoadedSpotify | null }) {
   if (!spotify?.session.loggedIn.value) return null;
@@ -159,7 +164,7 @@ function MatchSection({ match, profiles, go, settings, spotify, editing }: Match
         profile={match.profile.value}
         playing={match.playing.value}
         onPress={match.onPress}
-        onAddSounds={() => go('buttons')}
+        onAddSounds={addSounds(editing)}
         onTeamChange={
           settings && teamsEditable(editing)
             ? (side, name) => settings.setTeam(side, name)
@@ -234,7 +239,6 @@ function ViewContent({ view, props, target, go, editing }: ViewContentProps) {
         editing={editing}
       />
     );
-  if (view === 'buttons' && props.buttons) return <LazyButtonEditor {...props.buttons} />;
   if (view === 'about') return <AboutPage version={props.version ?? ''} />;
   return <LazySettingsPage {...props} target={target} />;
 }

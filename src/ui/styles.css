@@ -707,36 +707,6 @@ footer {
   }
 }
 
-.editor-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 12px;
-}
-
-.editor-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--card-border);
-}
-
-.editor-swatch {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: var(--button-color, #2f5fb3);
-}
-
-.editor-name {
-  flex: 1;
-  font-weight: 700;
-}
-
 .editor-actions {
   display: flex;
   flex-wrap: wrap;
@@ -852,27 +822,6 @@ button.danger {
 
 .start-text {
   flex: 1 1 200px;
-}
-
-/* Namnet och antalet låtar på en egen rad, knapparna under (#305). */
-.editor-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 calc(100% - 46px);
-  min-width: 0;
-}
-
-.editor-row > .editor-actions {
-  margin-left: 46px;
-}
-
-.editor-summary {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.editor-summary.warn {
-  color: var(--warn);
 }
 
 .looks summary,

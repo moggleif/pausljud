@@ -9,7 +9,7 @@ import type { Button, Profile } from '../../model/types';
 import { createAppStore } from '../../storage/appStore';
 import { openIndexedDb } from '../../storage/documents';
 import { renderWithI18n } from '../../test/renderWithI18n';
-import { ButtonEditor } from '../editor/ButtonEditor';
+import { EditHarness, openNew } from '../../test/editHarness';
 import { MatchView } from '../match/MatchView';
 import { useHotkeys } from './useHotkeys';
 
@@ -103,7 +103,7 @@ describe('#20 snabbtangenter i redigeraren', () => {
     await store.load();
     let next = 0;
     const control = createButtonsControl(store, () => `ny${++next}`);
-    renderWithI18n(<ButtonEditor control={control} loadTrack={vi.fn()} />);
+    renderWithI18n(<EditHarness buttons={{ control, loadTrack: vi.fn() }} />);
     return control;
   }
 
@@ -115,23 +115,23 @@ describe('#20 snabbtangenter i redigeraren', () => {
 
   it('#20 nya knappar får ett ledigt förslag', async () => {
     const control = await editor();
-    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    await openNew();
     fireEvent.click(screen.getByRole('button', { name: sv['editor.done'] }));
-    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    await openNew();
     expect(control.buttons.value.map((b) => b.hotkey)).toEqual(['1', '2']);
   });
 
   it('#20 samma tangent på två knappar ger varning', async () => {
     const control = await editor();
     control.add({ hotkey: 'm' });
-    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    await openNew();
     fireEvent.input(homeSide().getByLabelText(sv['editor.hotkey']), { target: { value: 'm' } });
     expect(screen.getByRole('alert').textContent).toBe(sv['editor.hotkey.duplicate']);
   });
 
   it('#20 mellanslag kan inte väljas och ger ett fel', async () => {
     const control = await editor();
-    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    await openNew();
     fireEvent.input(homeSide().getByLabelText(sv['editor.hotkey']), { target: { value: ' ' } });
     expect(screen.getByRole('alert').textContent).toBe(sv['editor.hotkey.reserved']);
     expect(control.buttons.value[0]?.hotkey).toBe('1');
@@ -139,7 +139,7 @@ describe('#20 snabbtangenter i redigeraren', () => {
 
   it('#169 bortasidan har en egen tangent och dubbletter räknas över båda sidor', async () => {
     const control = await editor();
-    fireEvent.click(screen.getByRole('button', { name: sv['editor.add'] }));
+    await openNew();
     fireEvent.input(awaySide().getByLabelText(sv['editor.hotkey']), { target: { value: 'b' } });
     expect(control.buttons.value[0]?.away.hotkey).toBe('b');
     expect(control.buttons.value[0]?.hotkey).toBe('1');

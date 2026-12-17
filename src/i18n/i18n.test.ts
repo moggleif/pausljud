@@ -56,3 +56,16 @@ describe('#5 svenska och engelska', () => {
     expect(i18n.t('app.title')).toBe(en['app.title']);
   });
 });
+
+describe('#350 texterna pekar på pennan, inte på Knappar', () => {
+  it('#350 inga texter skickar användaren till vyn Knappar', () => {
+    for (const key of [
+      'spotify.localAlternative',
+      'guide.reading.menu',
+      'match.noSound',
+    ] as const) {
+      expect(sv[key]).not.toMatch(/Knappar/);
+      expect(en[key]).not.toMatch(/Buttons/);
+    }
+  });
+});
