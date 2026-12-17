@@ -299,3 +299,59 @@ describe('#317 låtlistan visar klippets start och slut', () => {
     expect(svText['clip.whole']).toBe('Hela låten');
   });
 });
+
+describe('#345 flytta och ta bort knappen i bladet', () => {
+  const svText = sv as Record<string, string>;
+  const corner = () =>
+    within(region('home')).getByRole('button', { name: new RegExp(sv['button.builtIn.corner']) });
+  const teamNames = () =>
+    within(region('home'))
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+  const openCorner = async () => {
+    fireEvent.click(pencil());
+    fireEvent.click(corner());
+    return within(await screen.findByRole('dialog'));
+  };
+  const position = (n: number, count: number) =>
+    (svText['editor.position'] ?? '—').replace('{n}', String(n)).replace('{count}', String(count));
+
+  it('#345 bladet visar platsen och flyttar knappen upp och ned inom sin grupp', async () => {
+    renderMatch();
+    const sheet = await openCorner();
+    expect(sheet.getByText(position(2, 4))).toBeTruthy();
+    fireEvent.click(sheet.getByRole('button', { name: sv['editor.moveUp'] }));
+    expect(sheet.getByText(position(1, 4))).toBeTruthy();
+    const names = teamNames();
+    const at = (label: string) => names.findIndex((n) => n.includes(label));
+    expect(at(sv['button.builtIn.corner'])).toBeLessThan(at(sv['button.builtIn.goal']));
+    expect(
+      sheet.getByRole<HTMLButtonElement>('button', { name: sv['editor.moveUp'] }).disabled,
+    ).toBe(true);
+    fireEvent.click(sheet.getByRole('button', { name: sv['editor.moveDown'] }));
+    fireEvent.click(sheet.getByRole('button', { name: sv['editor.moveDown'] }));
+    expect(sheet.getByText(position(3, 4))).toBeTruthy();
+  });
+
+  it('#345 Ta bort knappen är röd, frågar en gång och stänger bladet', async () => {
+    const { control } = renderMatch();
+    const sheet = await openCorner();
+    const remove = sheet.getByRole('button', { name: svText['editor.removeButton'] ?? '—' });
+    expect(remove.classList.contains('destructive')).toBe(true);
+    fireEvent.click(remove);
+    const question = sv['editor.confirmQuestion'].replace('{name}', sv['button.builtIn.corner']);
+    expect(sheet.getByText(question)).toBeTruthy();
+    fireEvent.click(sheet.getByRole('button', { name: sv['editor.confirmRemove'] }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(control.buttons.value.some((b) => b.builtIn === 'corner')).toBe(false);
+  });
+
+  it('#345 frågan går att avbryta, och då finns knappen kvar', async () => {
+    const { control } = renderMatch();
+    const sheet = await openCorner();
+    fireEvent.click(sheet.getByRole('button', { name: svText['editor.removeButton'] ?? '—' }));
+    fireEvent.click(sheet.getByRole('button', { name: sv['editor.cancel'] }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(control.buttons.value.some((b) => b.builtIn === 'corner')).toBe(true);
+  });
+});
