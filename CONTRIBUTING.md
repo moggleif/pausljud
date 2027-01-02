@@ -50,7 +50,7 @@ npm run build && npm run smoke
 
 ## Grindar
 
-Alla grindar är steg i CI-jobbet **Ren kod och tester** i `.github/workflows/pages.yml`. Jobbet måste heta exakt så, eftersom det är den obligatoriska kontrollen för `main`.
+Grindarna körs samtidigt i jobben **Kod och enhetstester**, **Bygge och röktest** och **Mutationstestning** i `.github/workflows/pages.yml`. Jobbet **Ren kod och tester** blir grönt bara om alla är gröna. Det måste heta exakt så, eftersom det är den obligatoriska kontrollen för `main`. En ny grind läggs som steg i ett av jobben, eller som ett nytt jobb i `needs` för **Ren kod och tester** som också kontrolleras där.
 
 | Grind                    | Kommando                               | Vad den stoppar                                                                                                                                                                                                             |
 | ------------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,19 +69,21 @@ Alla grindar är steg i CI-jobbet **Ren kod och tester** i `.github/workflows/pa
 
 Golven för täckning och mutationspoäng höjs när testerna blir bättre och sänks aldrig.
 
+Mutationstestningen kör bara testerna i `src/spotify`, `src/audio` och `src/model` (`vitest.mutation.config.ts`), så kärnlogiken behöver egna tester och kan inte luta sig mot gränssnittstesterna. I en PR körs varje mapp i ett eget jobb och ska klara golvet för sig. Kör en mapp lokalt med `MUTATION_PART=model npm run mutation`.
+
 En ny grind ska visa att den stoppar ett fel: lägg in en tillfällig överträdelse som får CI att fallera, länka den röda körningen i PR-beskrivningen och ta bort överträdelsen med `git revert`.
 
 ### Obligatoriska kontroller för `main`
 
 Regeln för `main` kräver de här kontrollerna innan sammanslagning:
 
-- **Ren kod och tester**, som innehåller alla grindar ovan utom den veckovisa mutationstestningen
+- **Ren kod och tester**, som väger ihop alla grindar ovan utom den veckovisa mutationstestningen
 - **Analyze (javascript-typescript)** och **Analyze (actions)** från CodeQL
 
 ### CI
 
 - Repot använder SHA-256 som hashformat. `actions/checkout` måste vara v6 eller senare.
-- Publiceringen till GitHub Pages väntar på hela jobbet, även röktestet.
+- Publiceringen till GitHub Pages väntar på **Ren kod och tester**, alltså även röktestet.
 - Dependabot föreslår uppdateringar av npm-paket och GitHub Actions varje vecka.
 
 ## Versioner och releaser
@@ -137,13 +139,13 @@ The smoke test needs Playwright's Chromium the first time: `npx playwright insta
 
 ### Gates
 
-Every gate is a step in the CI job **Ren kod och tester** in `.github/workflows/pages.yml`. The job must keep exactly that name, since it is the required check for `main`. See the Swedish table above for the full list: audit, TDD order (PRs only), formatting, lint, architecture, dead code, tests with coverage, accessibility, mutation testing (when core logic changes, and weekly on `main`), build, size budget and the smoke test. Coverage and mutation floors are raised as tests improve and never lowered.
+The gates run in parallel jobs in `.github/workflows/pages.yml`, and the job **Ren kod och tester** is green only when all of them are. It must keep exactly that name, since it is the required check for `main`. Mutation testing only runs the tests in `src/spotify`, `src/audio` and `src/model`; in a PR each folder is its own job and must reach the floor on its own. See the Swedish table above for the full list: audit, TDD order (PRs only), formatting, lint, architecture, dead code, tests with coverage, accessibility, mutation testing (when core logic changes, and weekly on `main`), build, size budget and the smoke test. Coverage and mutation floors are raised as tests improve and never lowered.
 
 A new gate must show that it stops an error: add a temporary violation that makes CI fail, link the red run in the PR description, and remove it with `git revert`.
 
 **Required checks for `main`:** **Ren kod och tester**, plus CodeQL's **Analyze (javascript-typescript)** and **Analyze (actions)**.
 
-**CI notes:** the repository uses SHA-256 object format, so `actions/checkout` must be v6 or later. Deployment to GitHub Pages waits for the whole job, including the smoke test.
+**CI notes:** the repository uses SHA-256 object format, so `actions/checkout` must be v6 or later. Deployment to GitHub Pages waits for **Ren kod och tester**, including the smoke test.
 
 ### Versions and releases
 

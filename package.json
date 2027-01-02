@@ -62,5 +62,13 @@
     "vite-prerender-plugin": {
       "node-html-parser": "^9.1.0"
     }
+  },
+  "knip": {
+    "vitest": {
+      "config": [
+        "vite.config.ts",
+        "vitest.mutation.config.ts"
+      ]
+    }
   }
 }
