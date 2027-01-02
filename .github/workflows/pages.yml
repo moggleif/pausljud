@@ -39,9 +39,10 @@ jobs:
       - id: version
         run: node scripts/version/cli.ts
 
-  build:
-    name: Ren kod och tester
-    needs: version
+  # Grindarna körs i tre jobb samtidigt, så att svaret kommer inom ungefär tre minuter (#378).
+  # Jobbet Ren kod och tester väger ihop dem och är den obligatoriska kontrollen.
+  gates:
+    name: Kod och enhetstester
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -73,23 +74,60 @@ jobs:
         with:
           name: coverage
           path: coverage
-      - name: Mutationstesta kärnlogiken om den ändrats
-        id: mutation
-        if: github.event_name == 'pull_request'
+
+  mutation:
+    name: Mutationstestning (${{ matrix.part }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [spotify, audio, model]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Se om kärnlogiken eller mutationstestningen ändrats
+        id: core
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --name-only "$BASE_SHA" HEAD | grep -qE '^src/(spotify|audio|model)/'; then
-            npm run mutation
+          files=$(git diff --name-only "$BASE_SHA" HEAD)
+          if grep -qE '^(src/(spotify|audio|model)/|(stryker|vitest\.mutation)\.config\.)' <<< "$files"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Ingen kärnlogik ändrad, mutationstestningen hoppas över."
           fi
+      - uses: actions/setup-node@v7
+        if: steps.core.outputs.changed == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.core.outputs.changed == 'true'
+        run: npm ci
+      - name: Mutationstesta delen
+        if: steps.core.outputs.changed == 'true'
+        env:
+          MUTATION_PART: ${{ matrix.part }}
+        run: npm run mutation
       - name: Ladda upp mutationsrapporten
-        if: ${{ !cancelled() && steps.mutation.conclusion != 'skipped' && hashFiles('reports/mutation/index.html') != '' }}
+        if: ${{ !cancelled() && hashFiles('reports/mutation/index.html') != '' }}
         uses: actions/upload-artifact@v7
         with:
-          name: mutation-report
+          name: mutation-report-${{ matrix.part }}
           path: reports/mutation
+
+  smoke:
+    name: Bygge och röktest
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run build
         env:
           # Bara det som publiceras får en version. En PR byggs utan.
@@ -108,9 +146,28 @@ jobs:
         with:
           path: dist
 
+  build:
+    name: Ren kod och tester
+    needs: [gates, mutation, smoke]
+    # Måste alltid köras: en överhoppad obligatorisk kontroll räknas som godkänd av GitHub.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kontrollera att alla grindar är gröna
+        env:
+          GATES: ${{ needs.gates.result }}
+          SMOKE: ${{ needs.smoke.result }}
+          MUTATION: ${{ needs.mutation.result }}
+          # Mutationstestningen körs på PR:er, och varje vecka på main.
+          MUTATION_EXPECTED: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}
+        run: |
+          echo "Kod och enhetstester: $GATES, bygge och röktest: $SMOKE, mutationstestning: $MUTATION"
+          [ "$GATES" = success ] && [ "$SMOKE" = success ] && [ "$MUTATION" = "$MUTATION_EXPECTED" ]
+
   deploy:
     name: Publicera
-    if: github.event_name != 'pull_request'
+    # !cancelled() behövs för att den överhoppade mutationstestningen annars hoppar över även det här jobbet.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.build.result == 'success' }}
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -122,7 +179,7 @@ jobs:
 
   tag:
     name: Tagga versionen
-    if: github.event_name != 'pull_request'
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.deploy.result == 'success' }}
     needs: [version, deploy]
     runs-on: ubuntu-latest
     permissions:

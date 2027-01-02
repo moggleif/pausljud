@@ -1,7 +1,7 @@
 name: Mutationstestning varje vecka
 
 # Hela kärnlogiken mutationstestas varje vecka på main (#92). På PR:er körs samma
-# test i jobbet Ren kod och tester när src/spotify, src/audio eller src/model ändras.
+# test uppdelat per mapp i pages.yml när src/spotify, src/audio eller src/model ändras.
 on:
   schedule:
     - cron: '17 3 * * 1'
