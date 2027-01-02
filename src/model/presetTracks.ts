@@ -122,6 +122,71 @@ const CATALOG = {
     'Iron Maiden',
     233.506,
   ],
+  // Ur klubbens spellista Frillesås Bandy Pepp -26 (#374), hämtade 2027-01-02.
+  highwayToHell: ['2zYzyRzz6pRmhPzyfMEC8s', 'Highway to Hell', 'AC/DC', 208],
+  backInBlack: ['08mG3Y1vljYA6bvDt4Wqkj', 'Back In Black', 'AC/DC', 256],
+  hurricane: [
+    '5edrRmYMZufVJihOs5BDWt',
+    'Rock You Like a Hurricane - 2015 - Remaster',
+    'Scorpions',
+    254,
+  ],
+  smokeOnTheWater: ['5SAUIWdZ04OxYfJFDchC7S', 'Smoke on the Water', 'Deep Purple', 342],
+  liveItUp: ['52sfkCimUqTPaS8Gu6Ur2a', 'Live It Up', 'Airbourne', 265],
+  walkOfLife: ['5Hk4Mpex0s2ndUpDQ5v2rU', 'Walk Of Life - Remastered 1996', 'Dire Straits', 249],
+  sweetCaroline: ['0YSGP9TycUXueEBkR5BrIT', 'Sweet Caroline', 'Hermes House Band', 221],
+  countryRoads: [
+    '5TRkLVTWoMYgZPB4iZ7FPq',
+    'Country Roads - Radio Version',
+    'Hermes House Band',
+    198,
+  ],
+  getBack: [
+    '4ajbplh2IXiJkXjQiq5aqq',
+    'Get Back - Remastered 2015',
+    'The Beatles, Billy Preston',
+    192,
+  ],
+  friendship: ['6HFQqDgL7urLBuC2tei2ir', 'Frillesås Friendship', 'Janne Lucas', 135],
+  bandyBandy: ['4vSSWqLf0n3OSUhGJvMV5m', 'Bandy bandy', 'Galenskaparna & After Shave', 193],
+  heavensOnFire: ['1brpdmqkx3kSxyqzqXfW7J', "Heaven's On Fire", 'KISS', 201],
+  blackBetty: ['6kooDsorCpWVMGc994XjWN', 'Black Betty', 'Ram Jam', 240],
+  shookMe: ['2SiXAy7TuUkycRVbbWDEpo', 'You Shook Me All Night Long', 'AC/DC', 210],
+  livingAfterMidnight: ['0L0cLQEzOCONpJWzkq6NIP', 'Living After Midnight', 'Judas Priest', 211],
+  heavenNorHell: ['5Hgx4ssabqTTD1fmGFTmi2', 'Heaven Nor Hell', 'Volbeat', 323],
+  sharpDressedMan: ['1UBQ5GK8JaQjm5VbkBZY66', 'Sharp Dressed Man - 2008 Remaster', 'ZZ Top', 258],
+  bornToBeWild: ['5ktvFtE8knGvoTVzAdQUz2', 'Born To Be Wild - Single Version', 'Steppenwolf', 213],
+  moneytalks: ['5u5F7qLDvZjBSktaDp4HxB', 'Moneytalks', 'AC/DC', 226],
+  lickItUp: ['3cXiUuiGpFmZ8OdAWKk8Ck', 'Lick It Up', 'KISS', 237],
+  startMeUp: ['7zgjMRd2nsv5hXaqSFmdxz', 'Start Me Up - Remastered 2009', 'The Rolling Stones', 213],
+  badToTheBone: [
+    '3D8GbQSL80vlTL73j3OOwc',
+    'Bad To The Bone',
+    'George Thorogood & The Destroyers',
+    290,
+  ],
+  allNightLong: ['5XCjWXjcije81ImmEWiDAS', 'All Night Long', 'Rainbow', 227],
+  oldTimeRock: ['5EOoMWIB9iK4ZpcSex9Ec7', 'Old Time Rock & Roll', 'Bob Seger', 194],
+  allRightNow: ['1gcESexgftSuLuML57Y69q', 'All Right Now', 'Free', 331],
+  caroline: ['04YcK17ODgJEMF8MFFIn6D', 'Caroline', 'Status Quo', 259],
+  gimmeLovin: ['0OBwxFLu6Yj61s2OagYbgY', "Gimme All Your Lovin'", 'ZZ Top', 241],
+  sweetChild: ['7o2CTH4ctstm8TNelqjb51', "Sweet Child O' Mine", "Guns N' Roses", 355],
+  someKind: [
+    '1cU34sZG9kF4FYHCoAD0Ib',
+    'Some Kind Of Wonderful - Remastered 1999',
+    'Grand Funk Railroad',
+    203,
+  ],
+  monyMony: ['7gIQrP5rRbb0BX8lFEnTwg', 'Mony Mony', 'Billy Idol', 303],
+  lolaMontez: ['1wnq9TwifJ9ipLUFsm8vKx', 'Lola Montez', 'Volbeat', 268],
+  keepYourHands: [
+    '5tORtBzHUAnNrIw5Ql3kHZ',
+    'Keep Your Hands to Yourself',
+    'The Georgia Satellites',
+    205,
+  ],
+  laGrange: ['1uVimatzX0WS2hANRwe1Ci', 'La Grange - 2019 Remaster', 'ZZ Top', 233],
+  hardToHandle: ['05NYcsjJwOYq4jIiKPVj9p', 'Hard To Handle', 'The Black Crowes', 188],
 } as const satisfies Record<string, readonly [string, string, string, number]>;
 
 type Song = keyof typeof CATALOG;
@@ -218,7 +283,7 @@ export const PRESET_DRAW = playlist([
   'guldIUsa',
 ]);
 /** En timme medan publiken kommer och lagen värmer upp (#367). */
-const BEFORE_MATCH: Song[] = [
+export const PRESET_BEFORE_MATCH = playlist([
   'komIgenLena',
   'blue',
   'euphoria',
@@ -235,8 +300,7 @@ const BEFORE_MATCH: Song[] = [
   'rhythm',
   'runToTheHills',
   'vindarna',
-];
-export const PRESET_BEFORE_MATCH = playlist(BEFORE_MATCH);
+]);
 /** En timme efter Seger eller Oavgjort, medan man plockar ihop (#367). */
 export const PRESET_AFTER_MATCH = playlist([
   'rockin',
@@ -267,7 +331,7 @@ export const PRESET_FREE_THROW = both('underPressure', 'eyeOfTheTiger');
  * Mållåtarna spelas bara vid mål.
  */
 const goalPart = (song: Song, start: number) => part(song, start, 20);
-const cornerPart = (song: Song) => part(song, 0, 25);
+const cornerPart = (song: Song, start = 0) => part(song, start, 25);
 const penaltyParts = () => [
   part('snickerbo', 15.5, 12),
   part('badBoys', 26, 12),
@@ -290,10 +354,27 @@ export const BANDY_GOAL: PresetSound = {
   pick: 'sequence',
   maxMs: 20_000,
 };
-/** Hörnan ska vara tyst när den slås, inom 5 s efter signalen. */
+/**
+ * Tagg för hemmalaget, mjukare för bortalaget, och ingen låt på båda sidorna (#374).
+ * Delarna börjar på refrängen eller riffet, eftersom bara de första 15 sekunderna hörs.
+ */
 export const BANDY_CORNER: PresetSound = {
-  home: [cornerPart('thunderstruck'), cornerPart('sandstorm')],
-  away: [cornerPart('thunderstruck'), cornerPart('weWillRockYou'), cornerPart('sandstorm')],
+  home: [
+    cornerPart('thunderstruck'),
+    cornerPart('highwayToHell', 52.3),
+    cornerPart('sandstorm'),
+    cornerPart('backInBlack', 26.5),
+    cornerPart('hurricane', 66.7),
+    cornerPart('smokeOnTheWater', 34),
+    cornerPart('liveItUp', 116.1),
+  ],
+  away: [
+    cornerPart('weWillRockYou'),
+    cornerPart('walkOfLife', 79.9),
+    cornerPart('sweetCaroline', 65.5),
+    cornerPart('countryRoads', 33.1),
+    cornerPart('getBack', 22.9),
+  ],
   pick: 'sequence',
   maxMs: 15_000,
 };
@@ -316,7 +397,43 @@ export const BANDY_TIMEOUT: PresetSound = {
 export const BANDY_BREAK = playlist(['tnt', 'paradiseCity', 'runToTheHills']);
 export const BANDY_WARMUP = playlist(['bandyboll', 'vivaLaVida']);
 export const BANDY_DRAW = playlist(['rockin', 'dontStopMeNow', 'dancingQueen']);
-export const BANDY_BEFORE_MATCH = playlist(['bandyboll', ...BEFORE_MATCH]);
+/** En timme ur klubbens spellista: bandylåtarna först, sedan hårdrock (#374). */
+export const BANDY_BEFORE_MATCH = playlist([
+  'bandyboll',
+  'friendship',
+  'liveItUp',
+  'bandyBandy',
+  'heavensOnFire',
+  'blackBetty',
+  'shookMe',
+  'livingAfterMidnight',
+  'heavenNorHell',
+  'sharpDressedMan',
+  'bornToBeWild',
+  'moneytalks',
+  'lickItUp',
+  'startMeUp',
+  'badToTheBone',
+  'allNightLong',
+]);
+/** En timme ur samma spellista, med de gladare och lugnare låtarna (#374). */
+export const BANDY_AFTER_MATCH = playlist([
+  'walkOfLife',
+  'sweetCaroline',
+  'oldTimeRock',
+  'allRightNow',
+  'countryRoads',
+  'caroline',
+  'gimmeLovin',
+  'getBack',
+  'sweetChild',
+  'someKind',
+  'monyMony',
+  'lolaMontez',
+  'keepYourHands',
+  'laGrange',
+  'hardToHandle',
+]);
 
 /*
  * Delar som bandymallen hade före #361. De finns kvar i sparade profiler och ska
