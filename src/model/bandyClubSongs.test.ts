@@ -37,15 +37,14 @@ const AWAY: Start[] = [
 ];
 
 const BEFORE = [
-  'Hur en bandyboll ska slås (ja det vet ju Frillesås) - Radio Edit',
-  'Frillesås Friendship',
-  'Live It Up',
   'Bandy bandy',
+  'Live It Up',
   "Heaven's On Fire",
   'Black Betty',
   'You Shook Me All Night Long',
   'Living After Midnight',
   'Heaven Nor Hell',
+  'Smoke on the Water',
   'Sharp Dressed Man - 2008 Remaster',
   'Born To Be Wild - Single Version',
   'Moneytalks',
@@ -115,6 +114,26 @@ describe('#374 klubbens låtar före och efter matchen', () => {
   it('#374 Inför match och Efter match har inga gemensamma låtar', () => {
     const before = new Set(uris(button('beforeMatch').clips));
     expect(uris(button('afterMatch').clips).filter((uri) => before.has(uri))).toEqual([]);
+  });
+});
+
+describe('#374 klubbens egna låtar', () => {
+  it('#374 pausen spelar Frillesås-låten och Bandy bandy bland de tidigare låtarna', () => {
+    const { clips } = button('break');
+    expect(names(clips)).toEqual([
+      'Frillesås Friendship',
+      'T.N.T.',
+      'Bandy bandy',
+      'Paradise City',
+      'Run to the Hills - 2015 Remaster',
+    ]);
+    for (const clip of clips) expect(clip).toMatchObject({ startMs: 0, endMs: null });
+  });
+
+  it('#374 Hur en bandyboll ska slås spelas bara på inmarschen', () => {
+    const song = 'spotify:track:1oNATL2vugFqB7ooHIAvT1';
+    const playing = bandy().filter((b) => uris([...b.clips, ...b.away.clips]).includes(song));
+    expect(playing.map((b) => b.builtIn)).toEqual(['warmup']);
   });
 });
 

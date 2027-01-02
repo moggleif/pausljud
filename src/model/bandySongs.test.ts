@@ -89,16 +89,6 @@ describe('#361 Morgans låtar i bandymallen', () => {
       ],
     ],
     [
-      'break',
-      'home',
-      undefined,
-      [
-        ['7LRMbd3LEoV5wZJvXT1Lwb', 0, null],
-        ['6eN1f9KNmiWEhpE2RhQqB5', 0, null],
-        ['4Zc7TCHzuNwL0AFBlyLdyr', 0, null],
-      ],
-    ],
-    [
       // Utmarsch blev Oavgjort i #367 med samma låtar.
       'draw',
       'home',
