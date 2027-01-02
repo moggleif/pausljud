@@ -33,12 +33,13 @@ describe('#22 standardknappar', () => {
     // Inmarsch ramar in matchens knappar sedan #214, och Inför match och Efter match sedan #367.
     expect(data.profiles[0]?.buttons.map((b) => b.builtIn)).toEqual([
       'beforeMatch',
-      'warmup',
       'goal',
       'corner',
       'penalty',
       'win',
+      // Timeout står på första raden under lagen sedan #372.
       'timeout',
+      'warmup',
       'break',
       'draw',
       'afterMatch',
@@ -46,11 +47,11 @@ describe('#22 standardknappar', () => {
     expect(data.profiles[0]?.buttons.every((b) => b.name === '')).toBe(true);
     expect(data.profiles[0]?.buttons.map((b) => b.group)).toEqual([
       'general',
+      'team',
+      'team',
+      'team',
+      'team',
       'general',
-      'team',
-      'team',
-      'team',
-      'team',
       'general',
       'general',
       'general',

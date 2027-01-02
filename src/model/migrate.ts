@@ -1,4 +1,5 @@
 import { ModelError } from './errors';
+import { toButtonOrder } from './buttonOrder';
 import { toMatchFrame } from './matchFrame';
 import { isObject } from './sanitize';
 import { toSequencePick } from './sequencePick';
@@ -12,6 +13,7 @@ const MIGRATIONS: Migrations = {
   1: toTeamButtons,
   2: toSequencePick,
   3: toMatchFrame,
+  4: toButtonOrder,
 };
 
 type Versioned = Record<string, unknown> & { schemaVersion: number };

@@ -228,10 +228,39 @@ function MatchColumn({ group, placed, props }: ColumnProps) {
   );
 }
 
+/**
+ * Oavgjort mellan lagens Seger, på samma rad (#372). Null när Seger inte finns hos lagen,
+ * och då står Oavgjort under Allmänt.
+ */
+function drawBetweenWins(placed: readonly Placed[]): { draw: Placed; row: number } | null {
+  const win = placed
+    .filter((p) => p.column === 'home')
+    .findIndex((p) => p.button.builtIn === 'win');
+  const draw = placed.find((p) => p.column === 'general' && p.button.builtIn === 'draw');
+  return draw && win >= 0 ? { draw, row: win + 1 } : null;
+}
+
+/** Mitten mellan lagen, tom utom Oavgjort på raden med Seger (#372). */
+function MatchMiddle({ draw, row, props }: { draw: Placed; row: number; props: MatchViewProps }) {
+  return (
+    <div class="match-group match-middle" style={{ '--win-row': String(row) }}>
+      <div class="match-buttons">
+        <MatchButton
+          placed={draw}
+          playing={props.playing?.key === draw.key}
+          onPress={props.onPress}
+          onEdit={props.edit?.active ? props.edit.onEdit : undefined}
+        />
+      </div>
+    </div>
+  );
+}
+
 /** Vyn under matchen: stora knappar i tre grupper (#18). Det som spelar står i STOPP-fältet (#218). */
 export function MatchView(props: MatchViewProps) {
   const { t } = useI18n();
   const placed = placedButtons(props.profile.buttons);
+  const middle = drawBetweenWins(placed);
   const anySound = placed.some((p) => hasSound(p.sound));
   return (
     <div class={props.edit?.active ? 'match editing' : 'match'}>
@@ -244,11 +273,12 @@ export function MatchView(props: MatchViewProps) {
         {t('match.noSound')}
       </span>
       <div class="match-groups">
+        {middle && <MatchMiddle {...middle} props={props} />}
         {COLUMNS.map((group) => (
           <MatchColumn
             key={group}
             group={group}
-            placed={placed.filter((p) => p.column === group)}
+            placed={placed.filter((p) => p.column === group && p !== middle?.draw)}
             props={props}
           />
         ))}
