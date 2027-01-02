@@ -1,4 +1,5 @@
 import {
+  BANDY_AFTER_MATCH,
   BANDY_BEFORE_MATCH,
   BANDY_BREAK,
   BANDY_CORNER,
@@ -161,7 +162,7 @@ const TEMPLATES: Record<Sport, readonly Template[]> = {
     { ...warmup, preset: BANDY_WARMUP },
     { ...pause, preset: BANDY_BREAK },
     { ...draw, preset: BANDY_DRAW },
-    afterMatch,
+    { ...afterMatch, preset: BANDY_AFTER_MATCH },
   ],
   floorball: aroundMatch([{ ...goal, icon: '🏑' }, penalty, win]),
   icehockey: aroundMatch([

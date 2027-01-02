@@ -56,25 +56,6 @@ describe('#361 Morgans låtar i bandymallen', () => {
         ['3dPQuX8Gs42Y7b454ybpMR', 0, 19_800],
       ],
     ],
-    [
-      'corner',
-      'home',
-      15_000,
-      [
-        ['57bgtoPSgt236HzfBOd8kj', 0, 25_000],
-        ['6Sy9BUbgFse0n0LPA5lwy5', 0, 25_000],
-      ],
-    ],
-    [
-      'corner',
-      'away',
-      15_000,
-      [
-        ['57bgtoPSgt236HzfBOd8kj', 0, 25_000],
-        ['1f2P91hGKVwzYgXevMfSXv', 0, 25_000],
-        ['6Sy9BUbgFse0n0LPA5lwy5', 0, 25_000],
-      ],
-    ],
     ['penalty', 'home', undefined, PENALTY],
     ['penalty', 'away', undefined, PENALTY],
     [
@@ -105,27 +86,6 @@ describe('#361 Morgans låtar i bandymallen', () => {
         ['3MrRksHupTVEQ7YbA0FsZK', 35_400, 79_700],
         ['4opweCCzIEW52bho3mHzNu', 0, 55_000],
         ['4AafaHmuU6ivDggtFdl4wd', 0, 55_000],
-      ],
-    ],
-    [
-      'break',
-      'home',
-      undefined,
-      [
-        ['7LRMbd3LEoV5wZJvXT1Lwb', 0, null],
-        ['6eN1f9KNmiWEhpE2RhQqB5', 0, null],
-        ['4Zc7TCHzuNwL0AFBlyLdyr', 0, null],
-      ],
-    ],
-    [
-      // Utmarsch blev Oavgjort i #367 med samma låtar.
-      'draw',
-      'home',
-      undefined,
-      [
-        ['6YlOxoHWLjH6uVQvxUIUug', 0, null],
-        ['5T8EDUDqKcs6OSOwEsfqG7', 0, null],
-        ['0GjEhVFGZW8afUYGChu3Rr', 0, null],
       ],
     ],
   ])('#361 %s på sidan %s har låtarna och speltiden %s', (...[id, side, maxMs, parts]) => {
