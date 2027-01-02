@@ -518,10 +518,24 @@ footer {
   margin: 0;
 }
 
+/* Hemma till vänster, Borta till höger och tomt emellan. Allmänt ligger under (#365). */
 .match-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+}
+
+.match-group-away {
+  grid-column: 3;
+}
+
+.match-group-general {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
+.match-group-general .team-name {
+  display: none;
 }
 
 /* Ett långt lagnamn får inte göra kolumnen bredare (#257). Rubrikerna delar rad i rutnätet,
@@ -614,18 +628,23 @@ footer {
 
 .match-buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
+/* Samma tre kolumner som lagen, så att knapparna står i linje (#365). */
+.match-group-general .match-buttons {
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 16px;
+}
+
+/* Ikon, namn och tangent på en rad, så att allt ryms ovanför STOPP (#365). */
 .match-button {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 96px;
-  padding: 8px 12px;
+  gap: 8px;
+  min-height: clamp(56px, 7.5vh, 96px);
+  padding: 8px;
   border: 3px solid transparent;
   border-radius: var(--radius);
   background: var(--button-color, #2f5fb3);
@@ -646,7 +665,7 @@ footer {
 }
 
 .match-icon {
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   line-height: 1;
 }
 
@@ -657,29 +676,17 @@ footer {
     gap: 12px 10px;
   }
 
-  .match-group-general {
-    grid-column: 1 / -1;
-    order: 1;
-  }
-
-  .match-group-general .team-name {
-    display: none;
-  }
-
-  .match-buttons {
-    grid-template-columns: 1fr;
-    gap: 8px;
+  .match-group-away {
+    grid-column: 2;
   }
 
   .match-group-general .match-buttons {
     grid-template-columns: 1fr 1fr;
+    column-gap: 10px;
   }
 
   .match-button {
-    flex-direction: row;
     min-height: 56px;
-    gap: 8px;
-    padding: 8px;
     font-size: 1.05rem;
   }
 
