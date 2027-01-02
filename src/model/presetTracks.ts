@@ -91,6 +91,37 @@ const CATALOG = {
   betterOffAlone: ['5XVjNRubJUW0iPhhSWpLCj', 'Better Off Alone', 'Alice Deejay', 215],
   heroes: ['3wt5z7tWj7FJFtmkVzSENF', 'Heroes', 'Måns Zelmerlöw', 191],
   popular: ['6qOZqzzmFBu8nyAA7qOVWZ', 'Popular', 'Eric Saade', 181],
+  // Morgans låtar i bandymallen (#361), från appens egen sökning 2027-01-02.
+  bandyboll: [
+    '1oNATL2vugFqB7ooHIAvT1',
+    'Hur en bandyboll ska slås (ja det vet ju Frillesås) - Radio Edit',
+    'Jonas Hedlöf',
+    184.464,
+  ],
+  vivaLaVida: ['5qGZ1pC6GYYjzd51uIrors', 'Viva La Vida', 'Soppgirobygget', 147.428],
+  sevenNationArmyAway: [
+    '3dPQuX8Gs42Y7b454ybpMR',
+    'Seven Nation Army',
+    'The White Stripes',
+    232.106,
+  ],
+  popcorn: ['0jQ4Nb9ylfUheLP9EOpOFk', 'Popcorn', 'Crazy Frog', 192.373],
+  weWillRockYouWin: ['2ELSVi4kwWOXgxiIC592tJ', 'We Will Rock You', 'Queen', 121.234],
+  winner: ['3oEkrIfXfSh9zGnE7eBzSV', 'The Winner Takes It All', 'ABBA', 294.72],
+  hakunaMatata: [
+    '2GUFGAsD35p1fEFo3g1RRr',
+    'Hakuna Matata',
+    'Johan Halldén, Jan Rippe, Peter Ragmar, Frank Adahl',
+    212.44,
+  ],
+  tnt: ['7LRMbd3LEoV5wZJvXT1Lwb', 'T.N.T.', 'AC/DC', 215.096],
+  paradiseCity: ['6eN1f9KNmiWEhpE2RhQqB5', 'Paradise City', "Guns N' Roses", 405.6],
+  runToTheHills: [
+    '4Zc7TCHzuNwL0AFBlyLdyr',
+    'Run to the Hills - 2015 Remaster',
+    'Iron Maiden',
+    233.506,
+  ],
 } as const satisfies Record<string, readonly [string, string, string, number]>;
 
 type Song = keyof typeof CATALOG;
@@ -99,7 +130,7 @@ const toTrack = ([id, name, artists, seconds]: (typeof CATALOG)[Song]): Track =>
   uri: `spotify:track:${id}`,
   name,
   artists,
-  durationMs: seconds * 1000,
+  durationMs: Math.round(seconds * 1000),
   image: '',
 });
 
@@ -120,11 +151,11 @@ const TIMED_KEYS = new Set<string>();
  * låttexter för en inspelning med samma längd som Spotify-låten.
  */
 const part = (song: Song, startSeconds: number, lengthSeconds: number | null = null): Clip => {
-  const startMs = startSeconds * 1000;
+  const startMs = Math.round(startSeconds * 1000);
   const clip = {
     trackUri: uriOf(song),
     startMs,
-    endMs: lengthSeconds === null ? null : startMs + lengthSeconds * 1000,
+    endMs: lengthSeconds === null ? null : startMs + Math.round(lengthSeconds * 1000),
   };
   TIMED_KEYS.add(keyOf(clip));
   return clip;
@@ -136,6 +167,8 @@ export interface PresetSound {
   away: readonly PresetClip[];
   /** Ny låt varje gång, i tur och ordning (#334). Saknas: alltid den första. */
   pick?: Sound['pick'];
+  /** Längsta speltid på varje sida (#361). Saknas: ingen gräns. */
+  maxMs?: number;
   /** Spelas först, till exempel inmarschlåten (#214). */
   intro?: Song;
   /** Långa knappar spelar nästa låt av sig själva (#214). */
@@ -189,12 +222,11 @@ export const PRESET_THREE_POINTER = both('jump', 'boomBoomPow');
 export const PRESET_FREE_THROW = both('underPressure', 'eyeOfTheTiger');
 
 /*
- * Bandymallen (#334): mål från europeisk fotboll och svenska fotbollslåtar, inga sommarlåtar
- * och inget amerikanskt. Mållåtarna spelas bara vid mål.
+ * Bandymallen: Morgans egna val efter att ha provat de första förslagen (#334, #361).
+ * Mållåtarna spelas bara vid mål.
  */
 const goalPart = (song: Song, start: number) => part(song, start, 20);
-const cornerParts = () =>
-  (['thunderstruck', 'weWillRockYou', 'sandstorm'] as const).map((s) => part(s, 0, 25));
+const cornerPart = (song: Song) => part(song, 0, 25);
 const penaltyParts = () => [
   part('snickerbo', 15.5, 12),
   part('badBoys', 26, 12),
@@ -204,26 +236,25 @@ const penaltyParts = () => [
 export const BANDY_GOAL: PresetSound = {
   home: [
     goalPart('meraMal', 24.5),
-    goalPart('sevenNationArmy', 0),
-    goalPart('vindarna', 58),
     goalPart('freedFromDesire', 57.5),
-    goalPart('kernkraft', 0),
-    goalPart('inMedBollen', 13.5),
-    goalPart('fjallen', 4),
-    goalPart('maria', 93),
+    part('inMedBollen', 17.216, 17.284),
     goalPart('chaChaCha', 33),
-    goalPart('komIgenLena', 76),
     goalPart('song2', 13.5),
-    goalPart('bastu', 39.5),
   ],
-  away: [part('fiveHundredMiles', 35.5, 15), part('goWest', 66, 15)],
+  away: [
+    part('fiveHundredMiles', 35.5, 15),
+    part('goWest', 66, 15),
+    part('sevenNationArmyAway', 0, 19.8),
+  ],
   pick: 'sequence',
+  maxMs: 20_000,
 };
 /** Hörnan ska vara tyst när den slås, inom 5 s efter signalen. */
 export const BANDY_CORNER: PresetSound = {
-  home: cornerParts(),
-  away: cornerParts(),
+  home: [cornerPart('thunderstruck'), cornerPart('sandstorm')],
+  away: [cornerPart('thunderstruck'), cornerPart('weWillRockYou'), cornerPart('sandstorm')],
   pick: 'sequence',
+  maxMs: 15_000,
 };
 export const BANDY_PENALTY: PresetSound = {
   home: penaltyParts(),
@@ -231,27 +262,35 @@ export const BANDY_PENALTY: PresetSound = {
   pick: 'sequence',
 };
 export const BANDY_WIN: PresetSound = {
-  home: [part('champions', 33.5), part('euphoria', 32), 'rockin', 'dontStopMeNow'],
-  away: [part('fiveHundredMiles', 35.5), 'dontStopMeNow'],
+  home: ['popcorn', 'weWillRockYouWin', 'winner'],
+  away: [part('fiveHundredMiles', 35.5), 'dontStopMeNow', 'hakunaMatata'],
   pick: 'sequence',
 };
 /** En timeout i bandy är en minut. */
 export const BANDY_TIMEOUT: PresetSound = {
-  home: (['finalCountdown', 'blue', 'freestyler'] as const).map((s) => part(s, 0, 55)),
+  home: [part('finalCountdown', 35.4, 44.3), part('blue', 0, 55), part('freestyler', 0, 55)],
   away: [],
   pick: 'sequence',
 };
-export const BANDY_BREAK = playlist([
-  'dancingQueen',
-  'hejMonica',
-  'gimme',
-  'fangad',
-  'waterloo',
-  'mammaMia',
-  'tattoo',
-]);
-export const BANDY_WARMUP = playlist(['rhythm', 'betterOffAlone', 'heroes', 'popular'], 'sirius');
-export const BANDY_AFTER_MATCH = playlist(['rockin', 'champions', 'dontStopMeNow', 'dancingQueen']);
+export const BANDY_BREAK = playlist(['tnt', 'paradiseCity', 'runToTheHills']);
+export const BANDY_WARMUP = playlist(['bandyboll', 'vivaLaVida']);
+export const BANDY_AFTER_MATCH = playlist(['rockin', 'dontStopMeNow', 'dancingQueen']);
+
+/*
+ * Delar som bandymallen hade före #361. De finns kvar i sparade profiler och ska
+ * fortfarande räknas som orörda.
+ */
+goalPart('sevenNationArmy', 0);
+goalPart('vindarna', 58);
+goalPart('kernkraft', 0);
+goalPart('inMedBollen', 13.5);
+goalPart('fjallen', 4);
+goalPart('maria', 93);
+goalPart('komIgenLena', 76);
+goalPart('bastu', 39.5);
+part('champions', 33.5);
+part('euphoria', 32);
+part('finalCountdown', 0, 55);
 
 /** Låten eller delen, så som mallen lägger in den. */
 export const presetClip = (preset: PresetClip): Clip =>
