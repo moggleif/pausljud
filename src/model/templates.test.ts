@@ -58,7 +58,7 @@ describe('#33 mallar per sport', () => {
 
 describe('#169 mallarnas lagknappar', () => {
   const TEAM = ['goal', 'corner', 'powerPlay', 'basket', 'threePointer', 'penalty', 'win'];
-  const GENERAL = ['timeout', 'break', 'freeThrow', 'warmup', 'afterMatch'];
+  const GENERAL = ['timeout', 'break', 'freeThrow', 'beforeMatch', 'warmup', 'draw', 'afterMatch'];
 
   it.each(SPORTS)('#169 mallen %s har lagknappar och allmänna knappar enligt kraven', (sport) => {
     for (const b of templateButtons(sport)) {
