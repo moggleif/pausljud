@@ -1,4 +1,5 @@
 import { ModelError } from './errors';
+import { toMatchFrame } from './matchFrame';
 import { isObject } from './sanitize';
 import { toSequencePick } from './sequencePick';
 import { toTeamButtons } from './teamButtons';
@@ -10,6 +11,7 @@ export type Migrations = Readonly<Record<number, (doc: Record<string, unknown>) 
 const MIGRATIONS: Migrations = {
   1: toTeamButtons,
   2: toSequencePick,
+  3: toMatchFrame,
 };
 
 type Versioned = Record<string, unknown> & { schemaVersion: number };

@@ -33,6 +33,9 @@ export const BUILT_IN_BUTTONS = [
   'opponentBasket',
   // Tiden runt matchen (#214).
   'warmup',
+  // Inför och efter matchen, och Oavgjort som tidigare hette Utmarsch (#367).
+  'beforeMatch',
+  'draw',
   'afterMatch',
 ] as const;
 type BuiltInButton = (typeof BUILT_IN_BUTTONS)[number];

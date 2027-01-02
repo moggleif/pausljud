@@ -1,15 +1,18 @@
 import {
-  BANDY_AFTER_MATCH,
+  BANDY_BEFORE_MATCH,
   BANDY_BREAK,
   BANDY_CORNER,
+  BANDY_DRAW,
   BANDY_GOAL,
   BANDY_PENALTY,
   BANDY_TIMEOUT,
   BANDY_WARMUP,
   BANDY_WIN,
   PRESET_AFTER_MATCH,
+  PRESET_BEFORE_MATCH,
   PRESET_BREAK,
   PRESET_CORNER,
+  PRESET_DRAW,
   PRESET_FREE_THROW,
   PRESET_GOAL,
   PRESET_PENALTY,
@@ -84,19 +87,38 @@ const warmup: Template = {
   hotkey: 'i',
   preset: PRESET_WARMUP,
 };
+const beforeMatch: Template = {
+  builtIn: 'beforeMatch',
+  group: 'general',
+  color: GREY,
+  icon: '📣',
+  hotkey: 'n',
+  preset: PRESET_BEFORE_MATCH,
+};
+/** Spelas i stället för Seger när matchen slutar lika (#367). */
+const draw: Template = {
+  builtIn: 'draw',
+  group: 'general',
+  color: GREY,
+  icon: '🤝',
+  hotkey: 'o',
+  preset: PRESET_DRAW,
+};
 const afterMatch: Template = {
   builtIn: 'afterMatch',
   group: 'general',
   color: GREY,
   icon: '👋',
-  hotkey: 'o',
+  hotkey: 'e',
   preset: PRESET_AFTER_MATCH,
 };
 
-/** Inmarsch före och utmarsch efter matchens knappar, i alla mallar (#214). */
+/** Tiden före och efter matchens knappar, i den ordning den kommer (#214, #367). */
 const aroundMatch = (buttons: readonly Template[]): readonly Template[] => [
+  beforeMatch,
   warmup,
   ...buttons,
+  draw,
   afterMatch,
 ];
 const win: Template = {
@@ -125,6 +147,7 @@ const second = (
 /** Lagknapparna först, sedan de allmänna, så som redigeraren visar dem. */
 const TEMPLATES: Record<Sport, readonly Template[]> = {
   bandy: [
+    { ...beforeMatch, preset: BANDY_BEFORE_MATCH },
     { ...warmup, preset: BANDY_WARMUP },
     { ...goal, icon: '🏑', preset: BANDY_GOAL },
     second('corner', { icon: '🚩', hotkey: 'h' }, BANDY_CORNER),
@@ -132,7 +155,8 @@ const TEMPLATES: Record<Sport, readonly Template[]> = {
     { ...win, preset: BANDY_WIN },
     { ...timeout, preset: BANDY_TIMEOUT },
     { ...pause, preset: BANDY_BREAK },
-    { ...afterMatch, preset: BANDY_AFTER_MATCH },
+    { ...draw, preset: BANDY_DRAW },
+    afterMatch,
   ],
   floorball: aroundMatch([{ ...goal, icon: '🏑' }, penalty, win, timeout, pause]),
   icehockey: aroundMatch([
