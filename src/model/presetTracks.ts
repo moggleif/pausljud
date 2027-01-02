@@ -362,7 +362,6 @@ export const BANDY_CORNER: PresetSound = {
   home: [
     cornerPart('thunderstruck'),
     cornerPart('highwayToHell', 52.3),
-    cornerPart('sandstorm'),
     cornerPart('backInBlack', 26.5),
     cornerPart('hurricane', 66.7),
     cornerPart('smokeOnTheWater', 34),
@@ -402,7 +401,7 @@ export const BANDY_BREAK = playlist([
   'runToTheHills',
 ]);
 export const BANDY_WARMUP = playlist(['bandyboll', 'vivaLaVida']);
-export const BANDY_DRAW = playlist(['rockin', 'dontStopMeNow', 'dancingQueen']);
+export const BANDY_DRAW = playlist(['bandyBandy', 'rockin', 'dontStopMeNow', 'dancingQueen']);
 /** En timme ur klubbens spellista: Bandy bandy först, sedan hårdrock (#374). */
 export const BANDY_BEFORE_MATCH = playlist([
   'bandyBandy',
@@ -441,7 +440,7 @@ export const BANDY_AFTER_MATCH = playlist([
 ]);
 
 /*
- * Delar som bandymallen hade före #361. De finns kvar i sparade profiler och ska
+ * Delar som bandymallen hade före #361 och #374. De finns kvar i sparade profiler och ska
  * fortfarande räknas som orörda.
  */
 goalPart('sevenNationArmy', 0);
@@ -455,6 +454,7 @@ goalPart('bastu', 39.5);
 part('champions', 33.5);
 part('euphoria', 32);
 part('finalCountdown', 0, 55);
+cornerPart('sandstorm');
 
 /** Låten eller delen, så som mallen lägger in den. */
 export const presetClip = (preset: PresetClip): Clip =>
