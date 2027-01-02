@@ -394,20 +394,25 @@ export const BANDY_TIMEOUT: PresetSound = {
   away: [],
   pick: 'sequence',
 };
-export const BANDY_BREAK = playlist(['tnt', 'paradiseCity', 'runToTheHills']);
+export const BANDY_BREAK = playlist([
+  'friendship',
+  'tnt',
+  'bandyBandy',
+  'paradiseCity',
+  'runToTheHills',
+]);
 export const BANDY_WARMUP = playlist(['bandyboll', 'vivaLaVida']);
 export const BANDY_DRAW = playlist(['rockin', 'dontStopMeNow', 'dancingQueen']);
-/** En timme ur klubbens spellista: bandylåtarna först, sedan hårdrock (#374). */
+/** En timme ur klubbens spellista: Bandy bandy först, sedan hårdrock (#374). */
 export const BANDY_BEFORE_MATCH = playlist([
-  'bandyboll',
-  'friendship',
-  'liveItUp',
   'bandyBandy',
+  'liveItUp',
   'heavensOnFire',
   'blackBetty',
   'shookMe',
   'livingAfterMidnight',
   'heavenNorHell',
+  'smokeOnTheWater',
   'sharpDressedMan',
   'bornToBeWild',
   'moneytalks',
