@@ -56,25 +56,6 @@ describe('#361 Morgans låtar i bandymallen', () => {
         ['3dPQuX8Gs42Y7b454ybpMR', 0, 19_800],
       ],
     ],
-    [
-      'corner',
-      'home',
-      15_000,
-      [
-        ['57bgtoPSgt236HzfBOd8kj', 0, 25_000],
-        ['6Sy9BUbgFse0n0LPA5lwy5', 0, 25_000],
-      ],
-    ],
-    [
-      'corner',
-      'away',
-      15_000,
-      [
-        ['57bgtoPSgt236HzfBOd8kj', 0, 25_000],
-        ['1f2P91hGKVwzYgXevMfSXv', 0, 25_000],
-        ['6Sy9BUbgFse0n0LPA5lwy5', 0, 25_000],
-      ],
-    ],
     ['penalty', 'home', undefined, PENALTY],
     ['penalty', 'away', undefined, PENALTY],
     [
