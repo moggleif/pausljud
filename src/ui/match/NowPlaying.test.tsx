@@ -2,6 +2,7 @@
 import { cleanup, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Track } from '../../model/types';
+import { sv } from '../../i18n/sv';
 import { renderWithI18n } from '../../test/renderWithI18n';
 import { NowPlaying } from './NowPlaying';
 
@@ -26,5 +27,28 @@ describe('#18 det som spelas', () => {
   it('#18 utan låt som spelar visas ingen återstående tid', () => {
     renderWithI18n(<NowPlaying tracks={TRACKS} playing={null} now={0} />);
     expect(screen.getByRole('status').textContent).toBe('');
+  });
+});
+
+describe('#369 en spellista som spelar', () => {
+  const LIST = 'spotify:playlist:37i9dQZF1DXcBWIGoYBM5M';
+  const show = (name: string) =>
+    renderWithI18n(
+      <NowPlaying
+        tracks={TRACKS}
+        playlists={[{ uri: LIST, name }]}
+        playing={{ key: 'infor', uri: LIST, endsAt: null }}
+        now={0}
+      />,
+    );
+
+  it('#369 listans namn visas utan återstående tid', () => {
+    show('Uppvärmning');
+    expect(screen.getByRole('status').textContent).toBe('Spellista: Uppvärmning');
+  });
+
+  it('#369 en lista utan namn visas ändå', () => {
+    show('');
+    expect(screen.getByRole('status').textContent).toBe(sv['playlist.unnamed']);
   });
 });

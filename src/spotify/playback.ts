@@ -29,17 +29,30 @@ const playPath = (deviceId: string) => `/me/player/play?device_id=${encodeURICom
 const pausePath = (deviceId: string) =>
   `/me/player/pause?device_id=${encodeURIComponent(deviceId)}`;
 
+const isPlaylist = (uri: string) => uri.startsWith('spotify:playlist:');
+
+/** En låt spelas för sig, en spellista som sammanhang så att Spotify fortsätter i den (#369). */
+const playBody = (uri: string, positionMs: number) => ({
+  ...(isPlaylist(uri) ? { context_uri: uri } : { uris: [uri] }),
+  position_ms: positionMs,
+});
+
 interface PendingStart {
   id: number;
   uri: string;
   positionMs: number;
 }
 
+/** Rätt låt på rätt position, även när Spotify har bytt låten mot en likadan. */
+function isTrackAt({ position, track_window }: SdkPlaybackState, pending: PendingStart): boolean {
+  const track = track_window.current_track;
+  const sameTrack = track?.uri === pending.uri || track?.linked_from?.uri === pending.uri;
+  return sameTrack && position >= pending.positionMs - POSITION_TOLERANCE_MS;
+}
+
 function isPlaying(state: SdkPlaybackState | null, pending: PendingStart): boolean {
-  const track = state?.track_window.current_track;
-  if (!state || state.paused || !track) return false;
-  const sameTrack = track.uri === pending.uri || track.linked_from?.uri === pending.uri;
-  return sameTrack && state.position >= pending.positionMs - POSITION_TOLERANCE_MS;
+  if (!state || state.paused) return false;
+  return isPlaylist(pending.uri) ? state.context?.uri === pending.uri : isTrackAt(state, pending);
 }
 
 export interface PlaybackDeps {
@@ -127,7 +140,7 @@ export function createSpotifyPlayback({ api, web, volume, sleep = defaultSleep }
     await player.setVolume(0);
     muted.begin({ id, uri, positionMs });
     try {
-      await playWithRetry({ api, sleep }, deviceId, { uris: [uri], position_ms: positionMs });
+      await playWithRetry({ api, sleep }, deviceId, playBody(uri, positionMs));
     } catch (error) {
       if (id === attempt) {
         muted.cancel();
@@ -143,7 +156,7 @@ export function createSpotifyPlayback({ api, web, volume, sleep = defaultSleep }
       const id = ++attempt;
       muted.cancel();
       if (target.kind === 'web') return playInBrowser(id, uri, positionMs);
-      await api.request('PUT', playPath(target.deviceId), { uris: [uri], position_ms: positionMs });
+      await api.request('PUT', playPath(target.deviceId), playBody(uri, positionMs));
     },
 
     async stop(target: PlaybackTarget): Promise<void> {

@@ -43,8 +43,9 @@ export function createBackupStatus({
   };
 }
 
-/** Ett intro eller en låt som inte är en orörd förvald låt (#211, #214). */
+/** En länkad spellista, eller ett intro eller en låt som inte är ett orört förval (#211, #369). */
 const ownSound = (sound: Sound): boolean =>
+  sound.playlist !== undefined ||
   [sound.intro, ...sound.clips].some((clip) => clip !== null && !isPresetClip(clip));
 
 /** Någon knapp i profilen har en egen låt (#267). */

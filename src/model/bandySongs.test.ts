@@ -118,7 +118,8 @@ describe('#361 Morgans låtar i bandymallen', () => {
       ],
     ],
     [
-      'afterMatch',
+      // Utmarsch blev Oavgjort i #367 med samma låtar.
+      'draw',
       'home',
       undefined,
       [
@@ -135,7 +136,7 @@ describe('#361 Morgans låtar i bandymallen', () => {
     expect(sound.pick).toBe('sequence');
   });
 
-  it.each(['warmup', 'break', 'afterMatch'])(
+  it.each(['warmup', 'break', 'draw', 'afterMatch'])(
     '#361 %s fortsätter med nästa låt tills man stoppar',
     (id) => {
       const sound = soundOf(id, 'home');

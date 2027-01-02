@@ -10,6 +10,8 @@ export interface SdkPlaybackState {
   paused: boolean;
   position: number;
   duration: number;
+  /** Spellistan eller albumet som spelar (#369). */
+  context?: { uri: string | null };
   track_window: { current_track: SdkTrack | null };
 }
 

@@ -6,6 +6,7 @@ export interface PlayableClip {
   uri: string;
   startMs: number;
   endMs: number | null;
+  /** Infinity för en spellista, som inte har någon känd längd (#369). */
   durationMs: number;
   /** Tona ut i slutet. Ett intro spelas till slutet utan uttoning (#16). */
   fadeOut: boolean;
@@ -201,7 +202,7 @@ class AudioEngine {
       ...this.state.value,
       phase: 'playing',
       startedAt,
-      endsAt: startedAt + length,
+      endsAt: Number.isFinite(length) ? startedAt + length : null,
     };
     this.scheduleEnd(id, clip, request);
   }
@@ -218,6 +219,7 @@ class AudioEngine {
     const fades = limited || (clip.fadeOut && clip.endMs !== null);
     const fade = fades ? Math.min(this.deps.fadeMs(), length) : 0;
     clearTimeout(this.endTimer);
+    if (!Number.isFinite(length)) return;
     this.endTimer = setTimeout(() => {
       if (id !== this.generation) return;
       this.transitions = this.transitions.then(() => this.finishClip(id, fade, request));

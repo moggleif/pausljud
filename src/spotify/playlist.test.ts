@@ -6,7 +6,7 @@ import type { AppData } from '../model/types';
 import { fakeFetch } from '../test/fakeFetch';
 import { API_URL, createSpotifyApi } from './api';
 import { SpotifyError } from './errors';
-import { getPlaylistTracks, parsePlaylistId } from './playlist';
+import { getPlaylistName, getPlaylistTracks, parsePlaylistId } from './playlist';
 import { withoutPresetSongs } from '../test/withoutPresetSongs';
 
 const PLAYLIST = '37i9dQZF1DXcBWIGoYBM5M';
@@ -162,5 +162,24 @@ describe('#35 spellistan läggs till utan dubbletter', () => {
     expect(control.tracks.value.map((t) => t.name)).toEqual([A, B, C]);
     const goal = control.buttons.value.find((b) => b.id === 'goal')!;
     expect(goal.clips.map((c) => c.trackUri)).toEqual([A, B, C].map((id) => `spotify:track:${id}`));
+  });
+});
+
+describe('#369 spellistans namn', () => {
+  const META = `${API_URL}/playlists/${PLAYLIST}`;
+
+  it('#369 bara namnet hämtas', async () => {
+    const { net, spotify } = api();
+    net.once('GET', META, { json: { name: 'Uppvärmning' } });
+    expect(await getPlaylistName(spotify, PLAYLIST)).toBe('Uppvärmning');
+    expect(new URL(net.calls[0]!.url).searchParams.get('fields')).toBe('name');
+  });
+
+  it('#369 när Spotify inte lämnar ut listan blir namnet tomt', async () => {
+    const { net, spotify } = api();
+    net.once('GET', META, { status: 404 });
+    expect(await getPlaylistName(spotify, PLAYLIST)).toBe('');
+    net.once('GET', META, { json: {} });
+    expect(await getPlaylistName(spotify, PLAYLIST)).toBe('');
   });
 });

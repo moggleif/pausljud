@@ -178,3 +178,32 @@ describe('#11 uppspelning via Spotify Connect', () => {
     await expect(playback.stop(connect)).resolves.toBeUndefined();
   });
 });
+
+describe('#369 uppspelning av en spellista', () => {
+  const LIST = 'spotify:playlist:37i9dQZF1DXcBWIGoYBM5M';
+
+  it('#369 listan begärs som sammanhang, i webbläsaren och via Connect', async () => {
+    const { net, playback } = await setup();
+    net.on('PUT', PLAY, { status: 204 });
+    await playback.play({ uri: LIST, positionMs: 0, target: { kind: 'web' } });
+    await playback.play({
+      uri: LIST,
+      positionMs: 0,
+      target: { kind: 'connect', deviceId: 'DATOR' },
+    });
+    expect(body(net)).toEqual({ context_uri: LIST, position_ms: 0 });
+    expect(body(net, 1)).toEqual({ context_uri: LIST, position_ms: 0 });
+  });
+
+  it('#369 volymen höjs först när listan spelar', async () => {
+    const { net, player, playback } = await setup();
+    net.on('PUT', PLAY, { status: 204 });
+    await playback.play({ uri: LIST, positionMs: 0, target: { kind: 'web' } });
+    player.emitState({ uri: OTHER, context: { uri: null } });
+    expect(player.volume).toBe(0);
+    player.emitState({ uri: OTHER });
+    expect(player.volume).toBe(0);
+    player.emitState({ uri: OTHER, context: { uri: LIST } });
+    expect(player.volume).toBe(0.8);
+  });
+});

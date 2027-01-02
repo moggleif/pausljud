@@ -47,7 +47,7 @@ describe('#334 bättre låtar och starttider i bandymallen', () => {
     },
   );
 
-  it.each(['warmup', 'break', 'afterMatch'])('#334 %s spelar inga mållåtar', (id) => {
+  it.each(['warmup', 'break', 'draw', 'afterMatch'])('#334 %s spelar inga mållåtar', (id) => {
     const goal = button('goal');
     const goalSongs = new Set([...goal.clips, ...goal.away.clips].map((c) => c.trackUri));
     const b = button(id);

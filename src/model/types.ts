@@ -33,6 +33,9 @@ export const BUILT_IN_BUTTONS = [
   'opponentBasket',
   // Tiden runt matchen (#214).
   'warmup',
+  // Inför och efter matchen, och Oavgjort som tidigare hette Utmarsch (#367).
+  'beforeMatch',
+  'draw',
   'afterMatch',
 ] as const;
 type BuiltInButton = (typeof BUILT_IN_BUTTONS)[number];
@@ -53,6 +56,12 @@ export interface Clip {
   endMs: number | null;
 }
 
+/** En länkad spellista hos Spotify (#369). Namnet är tomt när Spotify inte lämnar ut det. */
+export interface Playlist {
+  uri: string;
+  name: string;
+}
+
 /** Det en knapp spelar, och tangenten som startar det. */
 export interface Sound {
   hotkey: string | null;
@@ -63,6 +72,10 @@ export interface Sound {
   autoContinue: boolean;
   /** Längsta speltid från knapptrycket, med intro och auto-fortsättning. Saknas: ingen gräns (#216). */
   maxMs?: number;
+  /** Den länkade spellistan, som finns kvar även när låtarna är valda (#369). */
+  playlist?: Playlist;
+  /** Spela listan i stället för låtarna (#369). */
+  usePlaylist?: boolean;
 }
 
 /**

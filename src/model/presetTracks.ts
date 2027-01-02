@@ -209,13 +209,54 @@ export const PRESET_WARMUP = playlist(
   ['jumpAround', 'kernkraft', 'freedFromDesire', 'letsGetItStarted', 'fjallen'],
   'thunderstruck',
 );
-/** Musik som rullar efter slutsignalen (#214). */
-export const PRESET_AFTER_MATCH = playlist([
+/** Musik som rullar efter slutsignalen när det blev oavgjort (#214, #367). */
+export const PRESET_DRAW = playlist([
   'celebration',
   'champions',
   'dontStopMeNow',
   'happy',
   'guldIUsa',
+]);
+/** En timme medan publiken kommer och lagen värmer upp (#367). */
+const BEFORE_MATCH: Song[] = [
+  'komIgenLena',
+  'blue',
+  'euphoria',
+  'kernkraft',
+  'finalCountdown',
+  'bastu',
+  'tnt',
+  'betterOffAlone',
+  'vivaLaVida',
+  'maria',
+  'heroes',
+  'freestyler',
+  'gimme',
+  'rhythm',
+  'runToTheHills',
+  'vindarna',
+];
+export const PRESET_BEFORE_MATCH = playlist(BEFORE_MATCH);
+/** En timme efter Seger eller Oavgjort, medan man plockar ihop (#367). */
+export const PRESET_AFTER_MATCH = playlist([
+  'rockin',
+  'dancingQueen',
+  'dontStopMeNow',
+  'euphoria',
+  'underPressure',
+  'waterloo',
+  'komIgenLena',
+  'tattoo',
+  'mammaMia',
+  'hejMonica',
+  'popular',
+  'fangad',
+  'gimme',
+  'paradiseCity',
+  'hakunaMatata',
+  'betterOffAlone',
+  'bastu',
+  'heroes',
 ]);
 export const PRESET_POWER_PLAY = both('thunderstruck', 'kernkraft');
 export const PRESET_THREE_POINTER = both('jump', 'boomBoomPow');
@@ -274,7 +315,8 @@ export const BANDY_TIMEOUT: PresetSound = {
 };
 export const BANDY_BREAK = playlist(['tnt', 'paradiseCity', 'runToTheHills']);
 export const BANDY_WARMUP = playlist(['bandyboll', 'vivaLaVida']);
-export const BANDY_AFTER_MATCH = playlist(['rockin', 'dontStopMeNow', 'dancingQueen']);
+export const BANDY_DRAW = playlist(['rockin', 'dontStopMeNow', 'dancingQueen']);
+export const BANDY_BEFORE_MATCH = playlist(['bandyboll', ...BEFORE_MATCH]);
 
 /*
  * Delar som bandymallen hade före #361. De finns kvar i sparade profiler och ska
