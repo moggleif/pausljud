@@ -346,6 +346,56 @@ test.describe('#365 Allmänt under lagen på datorn', () => {
   });
 });
 
+test.describe('#372 Oavgjort mellan Seger, och ordningen under lagen', () => {
+  const places = async (page: Page, size: { width: number; height: number }) => {
+    await page.setViewportSize(size);
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    const box = (
+      key: 'win' | 'draw' | 'beforeMatch' | 'timeout' | 'warmup' | 'break' | 'afterMatch',
+    ) =>
+      page
+        .locator('.match-button', { hasText: sv[`button.builtIn.${key}`] })
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    const [homeWin, awayWin] = await box('win');
+    const one = async (key: Parameters<typeof box>[0]) => (await box(key))[0]!;
+    return { homeWin: homeWin!, awayWin: awayWin!, one };
+  };
+
+  test('#372 på datorn står knapparna på sina platser', async ({ page }) => {
+    const { homeWin, awayWin, one } = await places(page, { width: 1280, height: 800 });
+    const draw = await one('draw');
+    expect(draw.top).toBeCloseTo(homeWin.top, 0);
+    expect(draw.bottom).toBeCloseTo(homeWin.bottom, 0);
+    expect(draw.left).toBeGreaterThan(homeWin.right);
+    expect(draw.right).toBeLessThan(awayWin.left);
+    const [before, timeout] = [await one('beforeMatch'), await one('timeout')];
+    expect(before.left).toBeCloseTo(homeWin.left, 0);
+    expect(timeout.left).toBeCloseTo(awayWin.left, 0);
+    expect(timeout.top).toBe(before.top);
+    const row = [await one('warmup'), await one('break'), await one('afterMatch')];
+    expect(row[0]!.top).toBeGreaterThan(before.top);
+    expect(new Set(row.map((b) => b.top)).size).toBe(1);
+    expect(row.map((b) => Math.round(b.left))).toEqual(
+      [homeWin, draw, awayWin].map((b) => Math.round(b.left)),
+    );
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+
+  test('#372 på telefonen har Oavgjort en egen rad under Seger', async ({ page }) => {
+    const { homeWin, awayWin, one } = await places(page, { width: 412, height: 915 });
+    const draw = await one('draw');
+    expect(draw.top).toBeGreaterThan(homeWin.bottom);
+    expect(draw.left).toBeCloseTo(homeWin.left, 0);
+    expect(draw.right).toBeCloseTo(awayWin.right, 0);
+    const [before, timeout] = [await one('beforeMatch'), await one('timeout')];
+    expect(before.top).toBeGreaterThan(draw.bottom);
+    expect(timeout.top).toBe(before.top);
+  });
+});
+
 test.describe('#185 hemma och borta bredvid varandra på mobilen', () => {
   test('#185 på en telefon står samma knapp på samma rad och allt ryms ovanför STOPP', async ({
     page,

@@ -85,7 +85,8 @@ describe('#263 bandy får timeout', () => {
   it('#263 bandymallen har en timeout-knapp före paus', () => {
     const ids = templateButtons('bandy').map((b) => b.builtIn);
     expect(ids).toContain('timeout');
-    expect(ids.indexOf('timeout')).toBe(ids.indexOf('break') - 1);
+    // Inmarsch står mellan dem sedan #372.
+    expect(ids.indexOf('timeout')).toBe(ids.indexOf('break') - 2);
   });
 
   it('#263 en sparad bandyprofil utan timeout ändras inte', () => {

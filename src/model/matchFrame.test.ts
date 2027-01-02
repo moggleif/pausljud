@@ -56,7 +56,9 @@ describe('#367 Inför match, Oavgjort och Efter match i mallarna', () => {
     '#367 %s börjar med Inför match och slutar med Oavgjort, Efter match',
     (_, make) => {
       const names = builtIns(make());
-      expect(names.slice(0, 2)).toEqual(['beforeMatch', 'warmup']);
+      // Inmarsch kommer efter Timeout sedan #372.
+      expect(names[0]).toBe('beforeMatch');
+      expect(names.indexOf('warmup')).toBe(names.indexOf('timeout') + 1);
       expect(names.slice(-2)).toEqual(['draw', 'afterMatch']);
     },
   );

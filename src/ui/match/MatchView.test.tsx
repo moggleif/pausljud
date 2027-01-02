@@ -315,3 +315,26 @@ describe('#272 lagnamnen på egen rad i matchvyn', () => {
     expect(document.querySelectorAll('.team-name')).toHaveLength(0);
   });
 });
+
+describe('#372 Oavgjort mellan Seger', () => {
+  const draw = button({ id: 'oav', builtIn: 'draw', group: 'general' });
+  const win = button({ id: 'seger', builtIn: 'win', group: 'team' });
+  const show = (list: Button[]) => {
+    const onPress = vi.fn();
+    renderWithI18n(<MatchView profile={profile(list)} playing={null} onPress={onPress} />);
+    return onPress;
+  };
+  const DRAW = { name: new RegExp(sv['button.builtIn.draw']) };
+
+  it('#372 med Seger står Oavgjort utanför Allmänt och går att trycka på', () => {
+    const onPress = show([win, draw]);
+    expect(region('general').queryByRole('button', DRAW)).toBeNull();
+    fireEvent.click(screen.getByRole('button', DRAW));
+    expect(onPress).toHaveBeenCalledWith('oav');
+  });
+
+  it('#372 utan Seger hos lagen står Oavgjort under Allmänt', () => {
+    show([draw, { ...win, group: 'general' }]);
+    expect(region('general').getByRole('button', DRAW)).toBeTruthy();
+  });
+});
