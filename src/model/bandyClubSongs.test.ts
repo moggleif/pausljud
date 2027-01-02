@@ -26,6 +26,10 @@ const HOME: Start[] = [
   ['5edrRmYMZufVJihOs5BDWt', 66_700],
   ['5SAUIWdZ04OxYfJFDchC7S', 34_000],
   ['52sfkCimUqTPaS8Gu6Ur2a', 116_100],
+  ['2SiXAy7TuUkycRVbbWDEpo', 61_300],
+  ['1brpdmqkx3kSxyqzqXfW7J', 41_600],
+  ['5ktvFtE8knGvoTVzAdQUz2', 80_100],
+  ['0L0cLQEzOCONpJWzkq6NIP', 57_400],
 ];
 const AWAY: Start[] = [
   ['1f2P91hGKVwzYgXevMfSXv', 0],
@@ -33,6 +37,11 @@ const AWAY: Start[] = [
   ['0YSGP9TycUXueEBkR5BrIT', 65_500],
   ['5TRkLVTWoMYgZPB4iZ7FPq', 33_100],
   ['4ajbplh2IXiJkXjQiq5aqq', 22_900],
+  ['5EOoMWIB9iK4ZpcSex9Ec7', 36_400],
+  ['04YcK17ODgJEMF8MFFIn6D', 80_000],
+  ['7zgjMRd2nsv5hXaqSFmdxz', 16_000],
+  ['1cU34sZG9kF4FYHCoAD0Ib', 48_000],
+  ['1gcESexgftSuLuML57Y69q', 47_800],
 ];
 
 const BEFORE = [
@@ -91,6 +100,10 @@ describe('#374 hörnans låtar i bandymallen', () => {
       expect(corner(side).maxMs).toBe(15_000);
     },
   );
+
+  it.each(['home', 'away'] as const)('#374 hörnan på sidan %s har tio olika låtar', (side) => {
+    expect(new Set(uris(corner(side).clips)).size).toBe(10);
+  });
 
   it('#374 hemma och borta har inga gemensamma hörnlåtar', () => {
     const home = new Set(uris(corner('home').clips));
