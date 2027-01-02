@@ -88,17 +88,6 @@ describe('#361 Morgans låtar i bandymallen', () => {
         ['4AafaHmuU6ivDggtFdl4wd', 0, 55_000],
       ],
     ],
-    [
-      // Utmarsch blev Oavgjort i #367 med samma låtar.
-      'draw',
-      'home',
-      undefined,
-      [
-        ['6YlOxoHWLjH6uVQvxUIUug', 0, null],
-        ['5T8EDUDqKcs6OSOwEsfqG7', 0, null],
-        ['0GjEhVFGZW8afUYGChu3Rr', 0, null],
-      ],
-    ],
   ])('#361 %s på sidan %s har låtarna och speltiden %s', (...[id, side, maxMs, parts]) => {
     const sound = soundOf(id, side);
     expect(sound.clips).toEqual(parts.map(clip));

@@ -22,7 +22,6 @@ type Start = [id: string, startMs: number];
 const HOME: Start[] = [
   ['57bgtoPSgt236HzfBOd8kj', 0],
   ['2zYzyRzz6pRmhPzyfMEC8s', 52_300],
-  ['6Sy9BUbgFse0n0LPA5lwy5', 0],
   ['08mG3Y1vljYA6bvDt4Wqkj', 26_500],
   ['5edrRmYMZufVJihOs5BDWt', 66_700],
   ['5SAUIWdZ04OxYfJFDchC7S', 34_000],
@@ -130,6 +129,17 @@ describe('#374 klubbens egna låtar', () => {
     for (const clip of clips) expect(clip).toMatchObject({ startMs: 0, endMs: null });
   });
 
+  it('#374 Oavgjort börjar med Bandy bandy', () => {
+    const { clips } = button('draw');
+    expect(names(clips)).toEqual([
+      'Bandy bandy',
+      "Rockin' All Over The World",
+      "Don't Stop Me Now - Remastered 2011",
+      'Dancing Queen',
+    ]);
+    for (const clip of clips) expect(clip).toMatchObject({ startMs: 0, endMs: null });
+  });
+
   it('#374 Hur en bandyboll ska slås spelas bara på inmarschen', () => {
     const song = 'spotify:track:1oNATL2vugFqB7ooHIAvT1';
     const playing = bandy().filter((b) => uris([...b.clips, ...b.away.clips]).includes(song));
@@ -141,7 +151,7 @@ describe('#374 förvalen räknas som orörda', () => {
   const thunderstruck = 'spotify:track:57bgtoPSgt236HzfBOd8kj';
   const sandstorm = 'spotify:track:6Sy9BUbgFse0n0LPA5lwy5';
 
-  it.each([thunderstruck, sandstorm])('#374 den tidigare bortahörnan %s', (trackUri) => {
+  it.each([thunderstruck, sandstorm])('#374 den tidigare hörnlåten %s', (trackUri) => {
     expect(isPresetClip({ trackUri, startMs: 0, endMs: 25_000 })).toBe(true);
   });
 
