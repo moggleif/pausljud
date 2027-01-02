@@ -563,6 +563,7 @@ function startApp(win: Window, root: HTMLElement) {
           loadTrack: async (id) => (await spotifyParts(loader)).loadTrack(id),
           search: async (query) => (await spotifyParts(loader)).searchTracks(query),
           loadPlaylist: async (id) => (await spotifyParts(loader)).loadPlaylist(id),
+          loadPlaylistName: async (id) => (await spotifyParts(loader)).loadPlaylistName(id),
           preview,
           previewTrack,
           addFiles: (files) => local.addFiles(files),

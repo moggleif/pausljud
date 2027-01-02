@@ -28,6 +28,7 @@ import type { SpotifyCardSession } from './SpotifyCard';
 import { MatchModeBar } from './match/MatchModeBar';
 import { MatchView, type MatchPlaying } from './match/MatchView';
 import { useMatchEdit } from './match/useMatchEdit';
+import { linkedPlaylists } from '../model/sides';
 import type { Profile } from '../model/types';
 import { StopBar } from './StopBar';
 import { NowPlaying } from './match/NowPlaying';
@@ -184,6 +185,7 @@ function MatchNowPlaying({ match }: { match: AppMatch }) {
   return (
     <NowPlaying
       tracks={match.profile.value.tracks}
+      playlists={linkedPlaylists(match.profile.value.buttons)}
       playing={match.playing.value}
       now={match.now.value}
     />

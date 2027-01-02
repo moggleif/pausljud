@@ -7,7 +7,7 @@ import { createAuth } from './spotify/auth';
 import { createSdkLoader, type SdkWindow } from './spotify/sdk';
 import { getTrack } from './spotify/tracks';
 import { searchTracks } from './spotify/search';
-import { getPlaylistTracks } from './spotify/playlist';
+import { getPlaylistName, getPlaylistTracks } from './spotify/playlist';
 import { createWebPlayer } from './spotify/webPlayer';
 
 /**
@@ -43,5 +43,6 @@ export function createSpotifyParts(win: Window, store: KeyValueStore) {
     loadTrack: (id: string) => getTrack(api, id),
     searchTracks: (query: string) => searchTracks(api, query),
     loadPlaylist: (id: string) => getPlaylistTracks(api, id),
+    loadPlaylistName: (id: string) => getPlaylistName(api, id),
   };
 }

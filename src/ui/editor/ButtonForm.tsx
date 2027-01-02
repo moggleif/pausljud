@@ -9,6 +9,7 @@ import { buttonLabel } from '../buttonLabel';
 import { useI18n } from '../i18nContext';
 import type { ClipPreview } from '../clip/ClipEditor';
 import { ClipList, IntroField } from './ClipList';
+import { PlaylistField, SourceChoice } from './PlaylistField';
 import { OrderFields } from './OrderFields';
 import type { LoadModelTrack, TrackSearch } from './TrackAdder';
 
@@ -144,7 +145,8 @@ function GroupField({ button, control }: FormProps) {
   );
 }
 
-function PlayFields(props: SideProps) {
+/** Hur knappen väljer bland sina låtar (#17). */
+function PickFields(props: SideProps) {
   const { t } = useI18n();
   const { sound, change } = useSound(props);
   const pickId = `button-pick-${props.side}`;
@@ -171,7 +173,6 @@ function PlayFields(props: SideProps) {
         checked={sound.autoContinue}
         onChange={(autoContinue) => change({ autoContinue })}
       />
-      <MaxPlayTime {...props} />
     </>
   );
 }
@@ -224,15 +225,21 @@ function useLegend({ button, side, control }: SideProps): string {
 function SoundFields(props: SoundProps) {
   const { t } = useI18n();
   const { button, side, control, ...rest } = props;
+  // Bara allmänna knappar spelar länge nog för en spellista (#369).
+  const choosable = button.group === 'general';
+  const fromPlaylist = choosable && soundOf(button, side).usePlaylist === true;
+  const Songs = fromPlaylist ? PlaylistField : ClipList;
   return (
     <fieldset class="sound">
       <legend>{useLegend(props)}</legend>
-      <ClipList button={button} side={side} control={control} {...rest} />
+      {choosable && <SourceChoice button={button} side={side} control={control} />}
+      <Songs button={button} side={side} control={control} {...rest} />
       <details class="more">
         <summary>{t('editor.more')}</summary>
         <HotkeyField button={button} side={side} control={control} />
         <IntroField button={button} side={side} control={control} preview={rest.preview} />
-        <PlayFields button={button} side={side} control={control} />
+        {!fromPlaylist && <PickFields button={button} side={side} control={control} />}
+        <MaxPlayTime button={button} side={side} control={control} />
       </details>
     </fieldset>
   );

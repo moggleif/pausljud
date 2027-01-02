@@ -13,6 +13,18 @@ export function parsePlaylistId(input: string): string | null {
   return PLAYLIST_LINK.exec(input.trim())?.[1] ?? null;
 }
 
+const URI_PREFIX = 'spotify:playlist:';
+export const playlistUri = (id: string) => `${URI_PREFIX}${id}`;
+export const playlistIdOf = (uri: string) => uri.slice(URI_PREFIX.length);
+export const playlistUrl = (id: string) => `https://open.spotify.com/playlist/${id}`;
+
+/** Spellistans namn, eller tomt när Spotify inte lämnar ut det. Listan går att spela ändå (#369). */
+export async function getPlaylistName(api: SpotifyApi, id: string): Promise<string> {
+  const path = `/playlists/${id}?fields=name`;
+  const list = await api.request<{ name?: string }>('GET', path).catch(() => null);
+  return list?.name ?? '';
+}
+
 interface PlaylistItem {
   /** Fältet heter `item` sedan februari 2026 och hette tidigare `track`. */
   item?: (Partial<ApiTrack> & { type?: string }) | null;

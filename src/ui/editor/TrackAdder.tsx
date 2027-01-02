@@ -32,6 +32,8 @@ export interface TrackSearch {
   previewTrack?: (track: Track) => void;
   /** Hämtar låtarna i en spellista (#35). */
   loadPlaylist?: (id: string) => Promise<Track[]>;
+  /** Hämtar namnet på en länkad spellista (#369). */
+  loadPlaylistName?: (id: string) => Promise<string>;
   /** Sparar egna ljudfiler och ger dem som låtar, och namnen på filer som inte godtogs (#30). */
   addFiles?: (files: File[]) => Promise<{ tracks: Track[]; rejected: string[] }>;
 }

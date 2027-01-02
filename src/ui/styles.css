@@ -1329,3 +1329,15 @@ button.link {
   gap: 8px;
   padding-top: 12px;
 }
+
+/* Valet mellan låtar och en länkad spellista (#369). */
+.source label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.source input {
+  width: auto;
+}

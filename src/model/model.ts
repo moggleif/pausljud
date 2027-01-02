@@ -45,6 +45,7 @@ const TIME_RANGE = [0, MAX_TIME_MS] as const;
 
 /** En Spotify-låt, eller en egen ljudfil (#30). */
 const TRACK_URI = /^(?:spotify:track:[A-Za-z0-9]{22}|local:[\w-]{1,64})$/;
+const PLAYLIST_URI = /^spotify:playlist:[A-Za-z0-9]{22}$/;
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 const ID = /^[\w-]+$/;
 
@@ -80,6 +81,16 @@ const maxPlayTime = (value: unknown): { maxMs?: number } => {
   return ms > 0 ? { maxMs: ms } : {};
 };
 
+/** Den länkade spellistan och valet att spela den (#369). */
+function playlistFields(s: Unknown): Pick<Sound, 'playlist' | 'usePlaylist'> {
+  const list = asObject(s.playlist);
+  const uri = matching(list.uri, PLAYLIST_URI, '');
+  return {
+    ...(uri && { playlist: { uri, name: text(list.name, MAX_NAME * 4) } }),
+    ...(s.usePlaylist === true && { usePlaylist: true }),
+  };
+}
+
 function parseSound(value: unknown, trackUris: ReadonlySet<string>): Sound {
   const s = asObject(value);
   return {
@@ -91,6 +102,7 @@ function parseSound(value: unknown, trackUris: ReadonlySet<string>): Sound {
     pick: oneOf(s.pick, PICK_MODES, 'sequence'),
     autoContinue: s.autoContinue === true,
     ...maxPlayTime(s.maxMs),
+    ...playlistFields(s),
   };
 }
 
