@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FakeAudioBackend } from '../test/fakeAudio';
 import { createRoutedBackend } from './router';
 
@@ -12,6 +12,10 @@ function setup() {
   return { spotify, local, backend };
 }
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('#30 lokala filer och Spotify i samma motor', () => {
   it('#30 lokala låtar spelas av de lokala filerna och Spotify-låtar av Spotify', async () => {
     const s = setup();
@@ -24,6 +28,8 @@ describe('#30 lokala filer och Spotify i samma motor', () => {
   });
 
   it('#30 position och volym går till källan som spelar', async () => {
+    // Positionen räknas med klockan, så den får inte ticka mellan de två avläsningarna.
+    vi.useFakeTimers({ toFake: ['Date'] });
     const s = setup();
     await s.backend.play({ uri: LOCAL, positionMs: 1_000 });
     await s.backend.setVolume(0.5);
