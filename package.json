@@ -58,6 +58,9 @@
     },
     "typed-rest-client": {
       "qs": "^6.17.1"
+    },
+    "vite-prerender-plugin": {
+      "node-html-parser": "^9.1.0"
     }
   }
 }
