@@ -320,6 +320,32 @@ test.describe('#183 kompakt matchvy', () => {
   });
 });
 
+test.describe('#365 Allmänt under lagen på datorn', () => {
+  test('#365 på 1280×800 är mitten tom och Allmänt ligger under Hemma och Borta', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await fakeSpotify(page);
+    await loggedIn(page);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: sv['match.group.general'] })).toBeVisible();
+    const box = (group: string) =>
+      page
+        .getByRole('region', { name: new RegExp(`^${group}`) })
+        .evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+    const home = await box(sv['match.group.home']);
+    const away = await box(sv['match.group.away']);
+    const general = await box(sv['match.group.general']);
+    expect(away.top).toBe(home.top);
+    // En hel kolumn är tom mellan lagen.
+    expect(away.left - home.right).toBeGreaterThanOrEqual(home.width);
+    expect(general.top).toBeGreaterThanOrEqual(Math.max(home.bottom, away.bottom));
+    expect(general.left).toBe(home.left);
+    expect(general.right).toBe(away.right);
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
 test.describe('#185 hemma och borta bredvid varandra på mobilen', () => {
   test('#185 på en telefon står samma knapp på samma rad och allt ryms ovanför STOPP', async ({
     page,
