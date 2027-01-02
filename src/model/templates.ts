@@ -113,11 +113,16 @@ const afterMatch: Template = {
   preset: PRESET_AFTER_MATCH,
 };
 
-/** Tiden före och efter matchens knappar, i den ordning den kommer (#214, #367). */
+/**
+ * Tiden runt matchen (#214, #367). Under lagen blir det en rad med Inför match och Timeout
+ * och en med Inmarsch, Paus och Efter match (#372).
+ */
 const aroundMatch = (buttons: readonly Template[]): readonly Template[] => [
   beforeMatch,
-  warmup,
   ...buttons,
+  timeout,
+  warmup,
+  pause,
   draw,
   afterMatch,
 ];
@@ -148,24 +153,22 @@ const second = (
 const TEMPLATES: Record<Sport, readonly Template[]> = {
   bandy: [
     { ...beforeMatch, preset: BANDY_BEFORE_MATCH },
-    { ...warmup, preset: BANDY_WARMUP },
     { ...goal, icon: '🏑', preset: BANDY_GOAL },
     second('corner', { icon: '🚩', hotkey: 'h' }, BANDY_CORNER),
     { ...penalty, preset: BANDY_PENALTY },
     { ...win, preset: BANDY_WIN },
     { ...timeout, preset: BANDY_TIMEOUT },
+    { ...warmup, preset: BANDY_WARMUP },
     { ...pause, preset: BANDY_BREAK },
     { ...draw, preset: BANDY_DRAW },
     afterMatch,
   ],
-  floorball: aroundMatch([{ ...goal, icon: '🏑' }, penalty, win, timeout, pause]),
+  floorball: aroundMatch([{ ...goal, icon: '🏑' }, penalty, win]),
   icehockey: aroundMatch([
     { ...goal, icon: '🏒' },
     second('powerPlay', { icon: '⚡', hotkey: 'k' }, PRESET_POWER_PLAY),
     penalty,
     win,
-    timeout,
-    pause,
   ]),
   basketball: aroundMatch([
     { ...goal, builtIn: 'basket', icon: '🏀' },
@@ -179,8 +182,6 @@ const TEMPLATES: Record<Sport, readonly Template[]> = {
       hotkey: 'f',
       preset: PRESET_FREE_THROW,
     },
-    timeout,
-    pause,
   ]),
 };
 
@@ -190,8 +191,6 @@ const DEFAULT_TEMPLATE: readonly Template[] = aroundMatch([
   second('corner', { icon: '🚩', hotkey: 'h' }, PRESET_CORNER),
   penalty,
   win,
-  timeout,
-  pause,
 ]);
 
 const maxPlayTime = ({ maxMs }: PresetSound) => (maxMs === undefined ? {} : { maxMs });

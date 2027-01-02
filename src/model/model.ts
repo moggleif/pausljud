@@ -27,7 +27,7 @@ import {
 export { ModelError } from './errors';
 
 /** Höjs när strukturen ändras, och då läggs en migrering till i `migrate.ts`. */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 const DEFAULT_SETTINGS: Settings = { volume: 80, fadeMs: 2_000 };
 const DEFAULT_COLOR = '#2f5fb3';

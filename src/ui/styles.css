@@ -11,6 +11,7 @@
   --stop: #d91e1e;
   --radius: 14px;
   --stopbar-height: 112px;
+  --button-height: clamp(56px, 7.5vh, 96px);
   color-scheme: dark;
 }
 
@@ -529,9 +530,27 @@ footer {
   grid-column: 3;
 }
 
+/* Oavgjort i mitten, på samma rad som Seger (#372). */
+.match-middle {
+  grid-column: 2;
+}
+
+.match-middle .match-buttons {
+  grid-row: 2;
+  grid-auto-rows: minmax(var(--button-height), auto);
+  align-content: start;
+}
+
+.match-middle .match-button {
+  grid-row: var(--win-row);
+}
+
 .match-group-general {
   grid-column: 1 / -1;
-  order: 1;
+}
+
+.match-groups > .match-group-general {
+  grid-row: 3 / span 2;
 }
 
 .match-group-general .team-name {
@@ -543,7 +562,7 @@ footer {
 .match-group {
   min-width: 0;
   display: grid;
-  grid-row: span 2;
+  grid-row: 1 / span 2;
   grid-template-rows: subgrid;
   row-gap: 0;
 }
@@ -637,13 +656,20 @@ footer {
   column-gap: 16px;
 }
 
+/* En halvfull sista rad blir i stället en lucka i mitten av den första (#372). */
+@media (min-width: 700px) {
+  .match-group-general .match-button:nth-child(2):nth-last-child(3n + 1 of .match-button) {
+    grid-column: 3;
+  }
+}
+
 /* Ikon, namn och tangent på en rad, så att allt ryms ovanför STOPP (#365). */
 .match-button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: clamp(56px, 7.5vh, 96px);
+  min-height: var(--button-height);
   padding: 8px;
   border: 3px solid transparent;
   border-radius: var(--radius);
@@ -680,13 +706,30 @@ footer {
     grid-column: 2;
   }
 
+  /* Ingen mitt på telefonen: Oavgjort får en egen rad under Seger (#372). */
+  .match-middle {
+    display: block;
+    grid-area: 3 / 1 / auto / -1;
+  }
+
+  .match-groups > .match-group-general {
+    grid-row: 4 / span 2;
+  }
+
+  .match-middle .match-button {
+    grid-row: auto;
+  }
+
   .match-group-general .match-buttons {
     grid-template-columns: 1fr 1fr;
     column-gap: 10px;
   }
 
+  .match-buttons {
+    --button-height: 56px;
+  }
+
   .match-button {
-    min-height: 56px;
     font-size: 1.05rem;
   }
 
