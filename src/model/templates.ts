@@ -170,6 +170,8 @@ const DEFAULT_TEMPLATE: readonly Template[] = aroundMatch([
   pause,
 ]);
 
+const maxPlayTime = ({ maxMs }: PresetSound) => (maxMs === undefined ? {} : { maxMs });
+
 const toButtons = (templates: readonly Template[]): Button[] =>
   templates.map(({ awayHotkey, preset, ...t }) => ({
     id: t.builtIn ?? 'button',
@@ -179,12 +181,14 @@ const toButtons = (templates: readonly Template[]): Button[] =>
     clips: presetClips(preset.home),
     autoContinue: preset.autoContinue ?? false,
     pick: preset.pick ?? EMPTY_SOUND.pick,
+    ...maxPlayTime(preset),
     ...t,
     away: {
       ...EMPTY_SOUND,
       pick: preset.pick ?? EMPTY_SOUND.pick,
       clips: t.group === 'team' ? presetClips(preset.away) : [],
       hotkey: awayHotkey ?? null,
+      ...maxPlayTime(preset),
     },
   }));
 

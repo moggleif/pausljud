@@ -8,6 +8,8 @@ const SETS: [string, () => Button[]][] = [
   ['standard', defaultButtons],
   ...SPORTS.map((sport): [string, () => Button[]] => [sport, () => templateButtons(sport)]),
 ];
+/** Bandymallen har Morgans egna, kortare listor som börjar om (#361). */
+const LONG_SETS = SETS.filter(([name]) => name !== 'bandy');
 const MINUTE_MS = 60_000;
 
 /** Hur länge knappens låtar räcker när de spelas efter varandra. */
@@ -32,7 +34,7 @@ describe('#214 knappar för inmarsch och efter match, och en längre paus', () =
     }
   });
 
-  it.each(SETS)('#214 Inmarsch i %s har intro och minst 10 minuters låtar', (_, make) => {
+  it.each(LONG_SETS)('#214 Inmarsch i %s har intro och minst 10 minuters låtar', (_, make) => {
     const buttons = make();
     const warmup = find(buttons, 'warmup');
     expect(warmup.intro).not.toBeNull();
@@ -47,7 +49,7 @@ describe('#214 knappar för inmarsch och efter match, och en längre paus', () =
     expect(playTimeMs(buttons, after)).toBeGreaterThanOrEqual(10 * MINUTE_MS);
   });
 
-  it.each(SETS)('#214 Paus i %s räcker minst 15 minuter', (_, make) => {
+  it.each(LONG_SETS)('#214 Paus i %s räcker minst 15 minuter', (_, make) => {
     const buttons = make();
     const pause = find(buttons, 'break');
     expect(pause.autoContinue).toBe(true);
